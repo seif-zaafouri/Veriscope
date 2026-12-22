@@ -66,3 +66,5 @@ model downloads and timings. The app still uses lexical search by default.
 [LangGraph comparison workflow](agent/README.md) adds bounded evidence search, checkpointing and abstention.
 
 [Selective page retrieval](risk/README.md) measures abstention and calibration against annotated table locations.
+
+[Table-aware PDF search](tables/README.md) ranks caption and numeric blocks separately from page text.

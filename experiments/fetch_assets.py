@@ -13,9 +13,16 @@ def check(path, expected):
             raise ValueError(f"Unexpected contents for {path}. Check the upstream revision.")
 
 
-def fetch(root, pdfs=False):
+def fetch(root, pdfs=False, tables=False):
     manifest = Path(__file__).with_name("atom") / "assets.txt"
-    for line in manifest.read_text().splitlines():
+    lines = manifest.read_text().splitlines()
+    if tables:
+        from experiments.risk.data import annotations
+        names = {"atoms/" + row["paper"] + ".pdf" for row in annotations()}
+        lines = [line for line in lines if line.split()[1] in names]
+        lines.extend((manifest.parent.parent / "tables" / "assets.txt").read_text().splitlines())
+        pdfs = True
+    for line in lines:
         digest, name, url = line.split()
         if not pdfs and name.endswith(".pdf"):
             continue
@@ -43,5 +50,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--pdfs", action="store_true")
+    parser.add_argument("--tables", action="store_true", help="Only the 18 table benchmark PDFs")
     args = parser.parse_args()
-    fetch(args.root, args.pdfs)
+    fetch(args.root, args.pdfs, args.tables)

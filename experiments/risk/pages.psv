@@ -5,7 +5,7 @@ train|2011.14115|4|2|14.0 12.9 7.70 8.02 6.32|Compare DimeNet and DimeNet++ on Q
 train|2102.03150|7|II|14 8.15 6.32 22 13.46 5.85|Compare DimeNet++ and PaiNN U0 errors on QM9.|Which network gives lower mean absolute error for zero kelvin energy, PaiNN or DimeNet++?|PaiNN molecular properties
 train|2102.09844|8|3|.106 12 11 1.55|Compare U0 errors of EGNN and DimeNet++ on QM9.|Which molecular property comparison warns about different partitions?|EGNN energy benchmark
 train|2106.08903|8|1|GemNet-Q 26.4 53|Compare forces and energy MAE of GemNet-Q and DimeNet++ on COLL.|Does the model with lower collision force error also have lower energy error?|COLL force errors
-calibration|2101.03164|7|II|33.0 10.3 8.3|Compare aspirin forces for NequIP and GemNet on revised MD-17.|Which model has the smallest reported aspirin force error with a thousand reference structures?|NequIP aspirin
+calibration|2101.03164|7|II|9.5 41.9 12.9 8.7 8.5|Compare aspirin forces for NequIP and GemNet on revised MD-17.|Which model has the smallest reported aspirin force error with a thousand reference structures?|NequIP aspirin
 calibration|2204.05249|9|III|EGNN [32] 11 12 12 12|Compare Allegro and EGNN on QM9 U0 MAE.|Where are errors for the four thermodynamic targets compared with transformer models?|QM9 energy results
 calibration|2205.06643|17|IV|4.8 3.0 (0.2) 3.7|Compare linear and nonlinear NequIP models on 3BPA at 300 K.|How does the activation function affect the reported energy RMSE at room temperature?|BOTNet normalization results
 calibration|2202.02450|9|1|Ni 0.9 1.9 8.5|Compare M3GNet and M3GNet-all energy errors for Ni.|How does fitting one potential across six elements affect the nickel energy error?|Nickel RMSE
