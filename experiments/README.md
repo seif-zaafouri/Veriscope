@@ -53,3 +53,8 @@ a fixed context budget. These counts say nothing about answer correctness.
 
 Run `python -m experiments.atom_eval` from the root. The [protocol and results](atom/README.md)
 cover 15 papers, 40 answerable questions and 10 missing-evidence controls.
+
+## Semantic search
+
+See [MiniLM retrieval experiments](atom/semantic.md) for the full PDF run,
+model downloads and timings. The app still uses lexical search by default.
