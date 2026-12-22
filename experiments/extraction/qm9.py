@@ -45,7 +45,9 @@ def page_text(path, number):
 
 def egnn(text, digest):
     lines = text.splitlines()
-    header = next(line for line in lines if line.startswith("Task "))
+    header = next((line for line in lines if line.startswith("Task ")), "")
+    if not header:
+        raise ValueError("Missing EGNN header")
     columns = header.split()[1:]
     units = lines[lines.index(header)+1]
     if not units.endswith("bohr3 meV meV meV") or columns[-3:] != ["U", "U0", "ZPVE"]:
@@ -83,7 +85,9 @@ def dimenet(text, digest):
     if not caption:
         raise ValueError("Missing DimeNet++ caption")
     lines = text.splitlines()
-    header = next(line for line in lines if line.startswith("Target Unit "))
+    header = next((line for line in lines if line.startswith("Target Unit ")), "")
+    if not header:
+        raise ValueError("Missing DimeNet++ header")
     models = header.split()[2:]
     for line in lines[lines.index(header)+1:]:
         if line.startswith("std. MAE"):
