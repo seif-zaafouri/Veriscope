@@ -1,0 +1,29 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PaperTrace</title>
+<style>
+body{background:#f6f5ef;color:#163b37;font:16px/1.55 system-ui;max-width:820px;margin:6vh auto;padding:16px}h1{font: bold 46px Georgia;margin:0}small{color:#53736c}form{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}input,select,button{font:inherit;border:1px solid #aec3ba;border-radius:8px;padding:11px}input{width:100%}button{background:#115849;color:white;cursor:pointer}article{padding:20px;background:white;margin:14px 0;border-radius:12px;overflow-wrap:anywhere}p{white-space:pre-wrap;color:#263739}#msg{white-space:pre-wrap}</style>
+<h1>PaperTrace</h1><small id="msg">Index local</small>
+<form><input aria-label="Question" required minlength="2" maxlength="500" placeholder="Ex. How does TabPFN perform in-context learning?">
+<select aria-label="Méthode"><option value="fusion">Fusion</option><option value="words">Mots</option><option value="chars">Caractères</option></select>
+<button>Rechercher</button><button value="ask">Synthèse locale · fusion</button></form>
+<main aria-live="polite"></main>
+<script>
+const el=s=>document.querySelector(s), out=el('main');
+fetch('/status').then(r=>r.json()).then(d=>el('#msg').textContent=[d.chunks?d.chunks+' passages indexés':'Ajoute tes PDF dans papers/ puis redémarre le serveur.',...d.warnings].join('\n'));
+function card(title,body){
+ const a=document.createElement('article'),b=document.createElement('strong'),p=document.createElement('p');
+ b.textContent=title;p.textContent=body;a.append(b,p);out.append(a)
+}
+let seq=0;
+el('form').onsubmit=async e=>{
+ e.preventDefault();const id=++seq,ask=e.submitter?.value==='ask',q=encodeURIComponent(el('input').value);
+ out.textContent='Recherche en cours…';
+ try{
+ const r=await fetch((ask?'/answer?q=':'/search?mode='+el('select').value+'&q=')+q,{method:ask?'POST':'GET'});
+ if(!r.ok)throw Error();const d=await r.json();if(id!==seq)return;
+ out.replaceChildren();if(ask)card('Synthèse à vérifier dans les sources',d.answer);
+ const hits=ask?d.hits:d;
+ if(!hits.length&&!ask)out.textContent='Aucun passage trouvé.';
+ hits.forEach((h,i)=>card('['+(i+1)+'] '+h.file+' · p. '+h.page+' · score '+h.score,h.text))
+ }catch{if(id===seq)out.textContent='Erreur de recherche. Vérifie le serveur.'}
+}
+</script></html>
