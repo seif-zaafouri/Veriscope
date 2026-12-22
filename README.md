@@ -6,6 +6,9 @@ with links back to the original PDF pages. No key or LLM required.
 
 ## Windows PowerShell · Python 3.12
 
+Double-click Lancer.cmd with Python 3.12 installed, or follow the manual steps below.
+The launcher offers to fetch the two papers for the optional demo.
+
 Run from the repository root. The third command downloads just the two
 public papers and verifies their hashes. Skip it for personal PDF search.
 
@@ -15,13 +18,19 @@ public papers and verifies their hashes. Skip it for personal PDF search.
     .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1
 
 Open http://127.0.0.1:8000. Use trusted PDFs in papers/ or set
-PAPERTRACE_PAPERS before startup. Restart after changing the library.
+PAPERTRACE_PAPERS before startup. Import trusted text PDFs in Bibliothèque (24 MiB, 300 pages per file).
+Imports refresh the index automatically in the single-worker Python server.
+Restart after changing files outside the app. The Compose mount is read-only,
+so add files from the host and restart the web service in that setup.
+Notes are shared across papers in browser local storage. Export to Markdown
+before clearing site data. Blue overlays apply to the verified DimeNet++ vs
+EGNN comparison only.
 Keep the server on localhost. It serves the PDFs without authentication.
 
-1. In Tableaux select 2102.09844.pdf and search for "QM9 DimeNet++ EGNN MAE".
+1. In Recherche → Tableaux select 2102.09844.pdf and search for "QM9 DimeNet++ EGNN MAE".
    Open the page link to inspect table 3. The parser uses text order and
    numeric blocks. Check column alignment in the original.
-2. In Comparer choose EGNN and DimeNet++, U0, and two tables. The graph
+2. In Comparaison choose EGNN and DimeNet++, U0, and two tables. The graph
    finds 11 and 6 meV and flags different splits. Try a one-table budget
    to see abstention. Only these two pinned PDF layouts support this audit.
 3. Passages searches across files. Optional synthesis is separate from

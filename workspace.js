@@ -7,11 +7,9 @@ function add(parent, tag, text) {
   parent.append(node)
   return node
 }
-function source(parent, file, page, label) {
-  const link = add(parent, 'a', label + ' · p. ' + page + ' ↗')
-  link.href = '/paper?file=' + encodeURIComponent(file) + '#page=' + page
-  link.target = '_blank'
-  link.rel = 'noopener'
+function source(parent, file, page, label, highlight) {
+  const button = add(parent,'button',label+' · p. '+page+' ↗')
+  button.onclick = () => read(file,page,true,highlight)
 }
 function detail(parent, title, text) {
   const d = add(parent, 'details')
@@ -20,18 +18,28 @@ function detail(parent, title, text) {
 }
 function select(mode) {
   tab = mode
+  annotate('',null)
   sequence++
   out.replaceChildren()
   const compare = mode === 'compare'
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode))
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (mode === 'tables' ? 'search' : mode)))
   document.querySelectorAll('.pair').forEach(label => {
     label.hidden = !compare
     label.firstElementChild.required = compare
   })
+  el('catalog').hidden = mode !== 'library'
+  el('form').hidden = mode === 'library'
+  el('kinds').hidden = compare || mode === 'library'
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===mode))
   el('q').disabled = el('question').hidden = compare
   el('method').hidden = el('ask').hidden = mode !== 'search'
   el('paper').hidden = mode !== 'tables'
-  el('title').textContent = {search:'Chercher dans les articles',tables:'Retrouver un tableau',compare:'Comparer deux erreurs de prédiction'}[mode]
+  el('title').textContent = {library:'Mes articles',search:'Recherche',tables:'Recherche',compare:'Comparaison QM9'}[mode]
+  if (mode === 'library') {
+    el('hint').textContent = library?.files.length ? '' : 'Importe un article pour commencer.'
+    el('note').textContent = ''
+    return
+  }
   el('hint').textContent = {search:'Les résultats renvoient aux pages des PDF locaux.',tables:'Recherche dans les légendes et les lignes numériques. Vérifie les colonnes dans le PDF.',compare:'QM9 · MAE en meV · Tableaux publiés dans EGNN et DimeNet++ uniquement.'}[mode]
   el('go').textContent = compare ? 'Comparer' : 'Rechercher'
   el('ask').disabled = false
@@ -39,7 +47,7 @@ function select(mode) {
   const unavailable = compare && !library?.comparison
   el('go').disabled = el('ask').disabled = missing || unavailable
   el('note').textContent = unavailable ? 'Installe les deux articles QM9 avec python -m experiments.tables.demo puis redémarre le serveur.' :
-    missing ? 'Ajoute des PDF dans papers/ puis redémarre le serveur.' : ''
+    missing ? 'Importe un PDF dans la bibliothèque.' : ''
 }
 function verdict(data) {
   const r = data.result
@@ -50,10 +58,31 @@ function verdict(data) {
   else if (r.verdict === 'unknown') add(out, 'p', 'Les sources ne confirment pas que les partitions sont identiques.')
   if (r.reason === 'no shared table') add(out,'p','Aucun tableau consulté ne contient les deux valeurs. Vérifie les noms et le budget.')
   add(out, 'small', data.visited.length + ' tableau(x) consulté(s)' + (data.saved ? ' · Mesures enregistrées' : ''))
+  // These overlays are specific to the two digest-checked PDFs.
+  const defaultPair = ['left','right'].map(id=>el(id).value.trim().toLowerCase()).sort().join('/') === 'dimenet++/egnn'
+  const highlight = defaultPair && r.table ? el('target').value : null
+  const shared = data.observations.find(obs=>obs.key===r.table)
+  if (shared) {
+    const max = Math.max(...shared.rows.map(m=>Number(m.value)), 1)
+    const chart = add(out,'div')
+    chart.className = 'chart'
+    chart.style.marginTop = '24px'
+    shared.rows.forEach((m,i)=>{
+      const line = add(chart,'div')
+      line.className = 'bar'
+      add(line,'label',m.architecture).title = m.architecture
+      const bar = add(line,'i')
+      if (i) bar.id = 'eg'
+      bar.style.width = Number(m.value)/max*100 + '%'
+      add(line,'strong',m.value+' '+m.unit)
+    })
+    const [file,page] = shared.key.split('/')
+    read(file+'.pdf',Number(page),false,highlight)
+  }
   for (const obs of data.observations) {
     const a = add(out, 'article')
     const [paper,page] = obs.key.split('/')
-    source(a,paper+'.pdf',page,paper)
+    source(a,paper+'.pdf',Number(page),paper,highlight)
     if (!obs.rows.length) {add(a,'p','Aucune mesure correspondante.'); continue}
     const table = add(a,'table')
     const header = add(table,'tr')
@@ -96,6 +125,7 @@ el('form').onsubmit = async event => {
     if (ask) {add(out,'small','Synthèse automatique à vérifier'); add(out,'p',data.answer)}
     const hits = tab === 'tables' ? data.tables : ask ? data.hits : data
     if (!hits.length) el('note').textContent = 'Aucun résultat.'
+    if (hits.length) read(hits[0].file || data.file,hits[0].page,false)
     hits.forEach((hit,i)=>{
       const a = add(out,'article')
       source(a,hit.file || data.file,hit.page,'['+(i+1)+'] '+(hit.file || data.file))
@@ -105,11 +135,165 @@ el('form').onsubmit = async event => {
     })
   } catch (e) {if (sequence === id) el('note').textContent=e.message}
 }
-el('form').oninput=()=>{sequence++;out.replaceChildren();el('note').textContent=''}
-Promise.all(['/library','/status'].map(url=>fetch(url).then(r=>r.json()))).then(([lib,s])=>{
-  library=lib
-  lib.files.forEach(file=>add(el('file'),'option',file))
-  el('status').textContent=lib.files.length+' PDF · '+s.chunks+' passages · '+lib.provider
-  select(tab)
-  if (s.warnings.length) el('note').textContent += '\n'+s.warnings.join('\n')
+el('form').oninput=()=>{sequence++;annotate('',null);out.replaceChildren();el('note').textContent=''}
+let current, pageRequest = 0, zoom = 100
+const viewer = document.querySelector('.viewer')
+const sheet = document.querySelector('.sheet')
+const image = sheet.querySelector('img')
+const notes = document.querySelector('textarea')
+
+function resize(value) {
+  zoom = Math.min(275, Math.max(75, value))
+  sheet.style.width = zoom + '%'
+  el('fit').textContent = zoom + '%'
+  el('focus').setAttribute('aria-pressed', zoom > 100)
+}
+el('minus').onclick = () => resize(zoom - 25)
+el('plus').onclick = () => resize(zoom + 25)
+el('fit').onclick = () => resize(100)
+el('focus').onclick = () => {
+  resize(zoom > 100 ? 100 : 150)
+  viewer.scrollLeft = (viewer.scrollWidth - viewer.clientWidth) / 2
+}
+el('prev').onclick = () => read(current.file, current.page - 1)
+el('next').onclick = () => read(current.file, current.page + 1)
+
+function annotate(file,target) {
+  sheet.querySelectorAll('.mark').forEach(node=>node.remove())
+  if (!target) return
+  const mark = (x,y,w,h,cell=false) => {
+    const node = add(sheet,'div')
+    node.className = cell ? 'mark cell' : 'mark'
+    Object.assign(node.style,{left:x/612*100+'%',top:y/792*100+'%',width:w/612*100+'%',height:h/792*100+'%'})
+  }
+  if (file === '2102.09844.pdf') {
+    for (const y of [158,199]) {
+      mark(56,y,490,12)
+      mark(target==='U'?453:485,y,21,12,true)
+    }
+    mark(413,224,134,10)
+    mark(55,237,190,10)
+  } else if (file === '2011.14115.pdf') {
+    const y = target==='U'?308:297
+    mark(128,y,336,11)
+    mark(435,y,25,11,true)
+  }
+}
+
+async function read(file, page = 1, reveal = true, highlight = null) {
+  const id = ++pageRequest
+  current = {file, page}
+  el('filename').textContent = file
+  el('filename').title = file
+  el('page').textContent = 'p. ' + page
+  el('prev').disabled = el('next').disabled = true
+  el('pdf').href = '/paper?' + new URLSearchParams({file}) + '#page=' + page
+  el('cite').disabled = false
+  viewer.hidden = true
+  el('empty').hidden = false
+  el('empty').textContent = 'Lecture…'
+  if (reveal && innerWidth <= 800) document.querySelector('.reader').scrollIntoView()
+  showFiles()
+  try {
+    const res = await fetch('/page?' + new URLSearchParams({file,page}))
+    if (!res.ok) throw Error('Page indisponible. Ouvre le PDF original.')
+    const blob = await res.blob()
+    if (id !== pageRequest) return
+    if (image.src) URL.revokeObjectURL(image.src)
+    image.src = URL.createObjectURL(blob)
+    await image.decode()
+    if (id !== pageRequest) return
+    const total = Number(res.headers.get('X-Pages'))
+    el('page').textContent = page + ' / ' + total
+    el('prev').disabled = page <= 1
+    el('next').disabled = page >= total
+    el('empty').hidden = true
+    viewer.hidden = false
+    resize(100)
+    annotate(file,highlight)
+    viewer.scrollTo(0,highlight && file==='2011.14115.pdf' ? sheet.clientWidth*.26 : 0)
+  } catch (e) {
+    if (id === pageRequest) el('empty').textContent = e.message
+  }
+}
+
+const key = 'papertrace:workspace:notes'
+try {notes.value = localStorage.getItem(key) || ''} catch {}
+notes.oninput = () => {
+  try {
+    localStorage.setItem(key,notes.value)
+    el('saved').textContent = 'Enregistré dans ce navigateur'
+  } catch {el('saved').textContent = 'Session uniquement. Pense à exporter.'}
+}
+el('cite').onclick = () => {
+  notes.value += (notes.value ? '\n' : '') + current.file + ', p. ' + current.page
+  notes.oninput()
+  notes.focus()
+}
+el('export').onclick = () => {
+  const text = ['# ' + el('title').textContent, out.innerText, '## Notes', notes.value].join('\n\n')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([text], {type:'text/markdown'}))
+  link.download = 'PaperTrace.md'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000)
+}
+
+function showFiles() {
+  const list = el('list')
+  list.replaceChildren()
+  const files = library.files.filter(f => f.toLowerCase().includes(el('filter').value.toLowerCase()))
+  for (const file of files) {
+    const row = add(list,'article')
+    row.classList.toggle('active', current?.file === file)
+    add(row,'button',file).onclick = () => read(file)
+    add(row,'button','Tableaux →').onclick = () => {
+      el('file').value = file
+      select('tables')
+      el('q').focus()
+    }
+  }
+  if (!files.length && library.files.length) add(list,'article','Aucun titre correspondant.')
+}
+el('filter').oninput = showFiles
+async function reloadLibrary() {
+  const [lib,status] = await Promise.all(['/library','/status'].map(url=>fetch(url).then(r=>r.json())))
+  library = lib
+  el('file').replaceChildren()
+  lib.files.forEach(f=>add(el('file'),'option',f))
+  el('status').textContent = lib.files.length+' PDF · '+status.chunks+' passages'
+  showFiles()
+  select('library')
+  el('note').textContent = status.warnings.join('\n')
+}
+el('import').onclick = () => el('picker').click()
+el('picker').onchange = async event => {
+  const errors = []
+  let first
+  el('import').disabled = true
+  try {
+    for (const file of event.target.files) {
+      el('note').textContent = 'Indexation de ' + file.name + '…'
+      const name = file.name.replace(/\.pdf$/i,'.pdf')
+      const res = await fetch('/library?'+new URLSearchParams({file:name}), {
+        method:'POST',headers:{'Content-Type':'application/pdf'},body:file
+      })
+      if (res.ok) first ||= name
+      else {
+        const {detail} = await res.json()
+        errors.push(file.name+' — '+(typeof detail === 'string' ? detail : 'Vérifie le nom du PDF.'))
+      }
+    }
+    el('filter').value = ''
+    await reloadLibrary()
+    if (first) read(first,1,false)
+    el('note').textContent += errors.join('\n')
+  } catch {el('note').textContent = 'Import interrompu. Actualise la bibliothèque.'}
+  finally {el('import').disabled = false; event.target.value = ''}
+}
+for (const id of ['cite','prev','next']) el(id).disabled = true
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>select(b.dataset.kind))
+select('library')
+reloadLibrary().then(()=>{
+  if (library.files.length) read(library.files[0],1,false)
 }).catch(()=>{el('note').textContent='Serveur indisponible.'})

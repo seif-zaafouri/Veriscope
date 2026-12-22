@@ -1,4 +1,9 @@
 """Local, page-aware PDF retrieval with optional Ollama synthesis."""
+from io import BytesIO
+from threading import Lock
+from fastapi import HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
+
 from pathlib import Path
 import inference
 import workspace
@@ -106,3 +111,85 @@ def answer(q: str = Query(min_length=2, max_length=500)):
 @app.get("/workspace.js")
 def script():
     return FileResponse(ROOT / "workspace.js", media_type="text/javascript")
+
+
+import_lock = Lock()
+MAX_BYTES = 24 * 1024 * 1024
+
+
+def add_document(name, content):
+    global index, warnings
+    if not content.startswith(b"%PDF-"):
+        raise HTTPException(422, "Ce fichier n’est pas un PDF.")
+    try:
+        reader = PdfReader(BytesIO(content))
+        if reader.is_encrypted or not 1 <= len(reader.pages) <= 300:
+            raise ValueError()
+        texts = [" ".join((page.extract_text() or "").split()) for page in reader.pages]
+    except Exception as exc:
+        raise HTTPException(422, "PDF illisible, protégé ou de plus de 300 pages.") from exc
+    if not any(re.search(r"\w\w", text) for text in texts):
+        raise HTTPException(422, "Aucun texte exploitable. Passe le document à l’OCR.")
+    with import_lock:
+        try:
+            workspace.folder.mkdir(exist_ok=True, parents=True)
+            for path in workspace.files().values():
+                if path.name.casefold() == name.casefold() or (
+                    path.stat().st_size == len(content) and path.read_bytes() == content
+                ):
+                    raise HTTPException(409, f"Déjà présent ou nom réservé par {path.name}.")
+            notices = []
+            rows = list(pages(workspace.folder, notices))
+            for number, text in enumerate(texts, 1):
+                if text:
+                    rows.append((name, number, text))
+                else:
+                    notices.append(f"{name} p.{number} — texte absent, OCR requis")
+            rebuilt = Index(rows)
+            target = workspace.folder / name
+            with target.open("xb") as stream:
+                try:
+                    stream.write(content)
+                    stream.flush()
+                except OSError:
+                    target.unlink(missing_ok=True)
+                    raise
+            index, warnings = rebuilt, notices
+        except FileExistsError as exc:
+            raise HTTPException(409, "Nom déjà utilisé.") from exc
+        except OSError as exc:
+            raise HTTPException(503, "Dossier inaccessible en écriture.") from exc
+    return {"file": name, "pages": len(texts)}
+
+
+@app.post("/library", status_code=201)
+async def upload(request: Request, file: str = Query(max_length=150)):
+    if request.headers.get("content-type") != "application/pdf":
+        raise HTTPException(415, "PDF requis.")
+    if not re.fullmatch(r"[\w(][\w .()+,\-]*\.pdf", file):
+        raise HTTPException(422, "Renomme le fichier, par exemple article.pdf.")
+    content = bytearray()
+    async for part in request.stream():
+        if len(content) + len(part) > MAX_BYTES:
+            raise HTTPException(413, "Maximum 24 Mo.")
+        content.extend(part)
+    return await run_in_threadpool(add_document, file, bytes(content))
+
+
+@app.get("/page")
+def page_image(file: str, page: int = Query(ge=1)):
+    import pypdfium2 as pdfium
+    path = workspace.resolve(file)
+    try:
+        with workspace.pdf_lock, pdfium.PdfDocument(path) as doc:
+            if page > len(doc):
+                raise HTTPException(404, "Page introuvable.")
+            source = doc[page - 1]
+            scale = 2000 / max(source.get_size())
+            image = source.render(scale=scale).to_pil()
+            buffer = BytesIO()
+            image.save(buffer, format="PNG")
+            return Response(buffer.getvalue(), media_type="image/png",
+                            headers={"X-Pages": str(len(doc)), "Cache-Control": "no-store"})
+    except (ValueError, RuntimeError, OSError, ZeroDivisionError, pdfium.PdfiumError) as exc:
+        raise HTTPException(422, "Impossible de lire la page.") from exc

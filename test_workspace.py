@@ -56,3 +56,37 @@ class WorkspaceTests(TestCase):
             self.assertEqual(data["result"]["status"], "incompatible")
         with engine.connect() as conn:
             self.assertEqual(conn.scalar(text("select count(*) from papertrace_measurements")), 3)
+
+
+class LibraryImportTests(TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.enterContext(patch.object(workspace, "folder", self.folder))
+        self.enterContext(patch.object(app, "index", app.Index([])))
+        self.enterContext(patch.object(app, "warnings", []))
+        self.client = TestClient(app.app)
+
+    def put_pdf(self, name, body):
+        return self.client.post("/library", params={"file": name}, content=body,
+                                headers={"Content-Type": "application/pdf"})
+
+    def test_reject_invalid_uploads(self):
+        for name in ("../a.pdf", "a.txt", "a.pdf"):
+            self.assertEqual(self.put_pdf(name, b"invalid").status_code, 422)
+        with patch.object(app, "MAX_BYTES", 2):
+            self.assertEqual(self.put_pdf("a.pdf", b"abc").status_code, 413)
+        self.assertFalse(list(self.folder.iterdir()))
+        self.assertEqual(self.client.get("/page?file=../x.pdf&page=1").status_code, 404)
+
+    @skipUnless(os.getenv("QM9_PDFS"), "set QM9_PDFS")
+    def test_import_search_render_and_deduplicate(self):
+        content = (Path(os.environ["QM9_PDFS"]) / "2102.09844.pdf").read_bytes()
+        self.assertEqual(self.put_pdf("test.pdf", content).status_code, 201)
+        self.assertEqual(self.put_pdf("copy.pdf", content).status_code, 409)
+        self.assertEqual(self.client.get("/search?q=EGNN").json()[0]["file"], "test.pdf")
+        page = self.client.get("/page?file=test.pdf&page=8")
+        self.assertEqual(page.headers["content-type"], "image/png")
+        self.assertGreaterEqual(int(page.headers["X-Pages"]), 8)
+        self.assertEqual(self.client.get("/page?file=test.pdf&page=999").status_code, 404)
