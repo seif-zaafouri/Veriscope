@@ -48,3 +48,8 @@ This is a controlled failure reproduction. Full-page expansion almost doubles
 the returned text here and could be expensive on real papers. Before changing
 the app, compare adjacent captions against full pages on unseen PDFs with
 a fixed context budget. These counts say nothing about answer correctness.
+
+## Atomistic retrieval pilot
+
+Run `python -m experiments.atom_eval` from the root. The [protocol and results](atom/README.md)
+cover 15 papers, 40 answerable questions and 10 missing-evidence controls.
