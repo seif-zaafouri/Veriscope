@@ -60,3 +60,5 @@ See [MiniLM retrieval experiments](atom/semantic.md) for the full PDF run,
 model downloads and timings. The app still uses lexical search by default.
 
 [Candidate diversity and query decomposition](atom/diversity.md) isolates truncation from cross-encoder ranking.
+
+[QM9 table audit](extraction/README.md) extracts U and U0 measurements with page, row and caption provenance.
