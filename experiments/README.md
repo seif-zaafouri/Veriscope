@@ -17,3 +17,34 @@ The five probes share evidence. They are a debugging aid, not independent sample
 ## Next experiment
 
 Compare direct prompting and a structured protocol check with the same model, evidence and budget. Add a confirmed shared-split example, then annotate independent paper families before tuning thresholds. Record errors separately for extraction, comparison and abstention. Keep the final evaluation families out of development.
+
+## Can we find the right page and still lose the evidence?
+
+    python -m experiments.evidence
+
+This separate retrieval test uses the two tables above. Four manually reconstructed
+blocks simulate a chunk boundary between the EGNN scores and caption, and another
+between the U0 and U rows of DimeNet++. Four synthetic notes compete for rank.
+The search engine sees text and page metadata only. No PDFs or model calls are needed.
+
+At k=2, a page hit requires every cited page. Complete evidence also requires
+every annotated block on its own page. Exact text matching is appropriate here
+because the index returns the original blocks. It would be brittle on raw PDFs.
+
+| Layout | Word search | Character search | Fusion | Mean words for fusion |
+| --- | ---: | ---: | ---: | ---: |
+| Separate blocks | 2/4 | 2/4 | 2/4 | 16.75 |
+| Group before indexing | 3/4 | 4/4 | 4/4 | 31.50 |
+| Expand after ranking | 4/4 | 4/4 | 4/4 | 31.50 |
+
+Complete evidence counts on Python 3.12 and scikit-learn 1.8.0.
+Separate blocks gave 4/4 page hits in every mode. The one-hit-per-page
+filter lost one piece of the partition comparison and one of the two energy
+rows. Raising k cannot undo that filter. Grouping before indexing changes
+TF-IDF weights and cost word search a source on the rounding question.
+Expanding the selected pages afterward leaves the ranking intact.
+
+This is a controlled failure reproduction. Full-page expansion almost doubles
+the returned text here and could be expensive on real papers. Before changing
+the app, compare adjacent captions against full pages on unseen PDFs with
+a fixed context budget. These counts say nothing about answer correctness.
