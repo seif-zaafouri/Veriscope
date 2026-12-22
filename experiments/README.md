@@ -64,3 +64,5 @@ model downloads and timings. The app still uses lexical search by default.
 [QM9 table audit](extraction/README.md) extracts U and U0 measurements with page, row and caption provenance.
 
 [LangGraph comparison workflow](agent/README.md) adds bounded evidence search, checkpointing and abstention.
+
+[Selective page retrieval](risk/README.md) measures abstention and calibration against annotated table locations.

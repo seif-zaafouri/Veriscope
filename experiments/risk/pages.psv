@@ -1,0 +1,15 @@
+split|paper|page|table|anchor|direct|paraphrase|short
+train|1706.08566|6|1|0.59 0.94|What are SchNet and DTNN energy MAEs on QM9 with 50000 training examples?|Which model has lower energy error at the smallest training size in the QM9 comparison?|SchNet versus DTNN
+train|2003.03123|7|1|36.8 14 8.15 12 28 8.02|Compare DimeNet and PhysNet U0 MAE on QM9.|Which network predicts internal energy more accurately at zero kelvin, PhysNet or DimeNet?|DimeNet QM9 errors
+train|2011.14115|4|2|14.0 12.9 7.70 8.02 6.32|Compare DimeNet and DimeNet++ on QM9 U0 test MAE.|What errors are listed for the original and improved models on internal energy at zero kelvin?|QM9 U0 benchmark results
+train|2102.03150|7|II|14 8.15 6.32 22 13.46 5.85|Compare DimeNet++ and PaiNN U0 errors on QM9.|Which network gives lower mean absolute error for zero kelvin energy, PaiNN or DimeNet++?|PaiNN molecular properties
+train|2102.09844|8|3|.106 12 11 1.55|Compare U0 errors of EGNN and DimeNet++ on QM9.|Which molecular property comparison warns about different partitions?|EGNN energy benchmark
+train|2106.08903|8|1|GemNet-Q 26.4 53|Compare forces and energy MAE of GemNet-Q and DimeNet++ on COLL.|Does the model with lower collision force error also have lower energy error?|COLL force errors
+calibration|2101.03164|7|II|33.0 10.3 8.3|Compare aspirin forces for NequIP and GemNet on revised MD-17.|Which model has the smallest reported aspirin force error with a thousand reference structures?|NequIP aspirin
+calibration|2204.05249|9|III|EGNN [32] 11 12 12 12|Compare Allegro and EGNN on QM9 U0 MAE.|Where are errors for the four thermodynamic targets compared with transformer models?|QM9 energy results
+calibration|2205.06643|17|IV|4.8 3.0 (0.2) 3.7|Compare linear and nonlinear NequIP models on 3BPA at 300 K.|How does the activation function affect the reported energy RMSE at room temperature?|BOTNet normalization results
+calibration|2202.02450|9|1|Ni 0.9 1.9 8.5|Compare M3GNet and M3GNet-all energy errors for Ni.|How does fitting one potential across six elements affect the nickel energy error?|Nickel RMSE
+test|2010.09990|11|2|0.5105 0.6321 0.5202|Compare SchNet and CGCNN S2EF energy MAE on the ID test split.|Which baseline is more accurate on in-distribution structure energy prediction using the entire training set?|OC20 energy baseline
+test|2206.08917|12|3|7.924 7.925 0.060|Compare SchNet and DimeNet++ on OC22-only S2EF-Total ID energy MAE.|Which model trained only on oxides has a smaller in-distribution total energy error, SchNet or DimeNet++?|OC22 total energy test
+test|2202.02541|6|1|0.0297 0.038 0.012 0.011|Compare PaiNN and ET on QM9 dipole moment.|Which model has smaller errors for the molecular dipole on the equilibrium dataset?|QM9 dipole prediction
+test|2206.07697|8|1|Aspirin E 2.2 2.3|Compare MACE and Allegro on rMD17 aspirin forces.|How do the reported force errors compare for aspirin with 950 training configurations?|Aspirin forces
