@@ -58,3 +58,5 @@ cover 15 papers, 40 answerable questions and 10 missing-evidence controls.
 
 See [MiniLM retrieval experiments](atom/semantic.md) for the full PDF run,
 model downloads and timings. The app still uses lexical search by default.
+
+[Candidate diversity and query decomposition](atom/diversity.md) isolates truncation from cross-encoder ranking.
