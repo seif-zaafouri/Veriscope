@@ -1,0 +1,7 @@
+papers/*
+!papers/.gitkeep
+*.pdf
+.venv/
+.env*
+__pycache__/
+gold.json
