@@ -49,6 +49,46 @@ on localhost:8000 with a read-only papers mount and a PostgreSQL 16 named
 volume. The default image has no model server. Use the Python setup above
 for local generation. Docker was not exercised in the development sandbox.
 
+## Hybrid retrieval
+
+BM25 works immediately. Neural ranking is opt-in. In an activated Python 3.12
+environment on an AVX2 CPU, run these PowerShell commands from the project root.
+
+    python -m pip install -r requirements.txt
+    python -m experiments.fetch_assets models --specter
+    $env:PAPERTRACE_MODELS = (Resolve-Path models).Path
+    python -m uvicorn app:app --host 127.0.0.1
+
+Alternatively, launch Lancer.cmd after downloading the weights. The model
+files are pinned by SHA-256 and excluded from Git. Omit --specter for the
+smaller MiniLM bundle. No keys or hosted inference are involved. Use
+Recherche → Passages → Classement to switch methods. The choice also
+applies to Synthèse locale. The QM9 graph has its own table routing.
+
+The first neural query builds the selected index and can be slow on CPU.
+Later queries reuse vectors until a PDF import or restart. RRF combines
+the top 50 BM25 and dense chunks with offset 60. Optional MS MARCO
+cross-encoding reorders the first 20 before collapsing repeated pages.
+Ranks are relative. Neural search can return weak matches for an unrelated
+query. A high rank is not a calibrated confidence score.
+
+### Optional pgvector
+
+With the weights in ./models and POSTGRES_PASSWORD configured, run
+
+    docker compose -f compose.yaml -f compose.vector.yaml up --build
+
+For an existing PostgreSQL installation, install the vector extension
+and set PAPERTRACE_VECTOR_URL to a postgresql+psycopg SQLAlchemy URL.
+The first query creates the extension if needed and stores normalized
+embeddings by encoder and ordered corpus digest. SQL performs exact cosine
+search. The table contains vectors and indices, no raw text. Older corpus
+snapshots persist until explicitly deleted. Keep this database private.
+The benchmark below uses in-memory NumPy search.
+
+See [page retrieval results](experiments/retrieval.md) for the protocol,
+raw rankings and limitations.
+
 ## Retrieval
 
 The server builds an in-memory index at startup. Each page is split into 160-word windows with 35 words of overlap. Identical excerpts are collapsed to their first occurrence. Each result is the highest-scoring passage for a PDF page. PDF page numbers start at 1 and may differ from printed numbers. Scans require separate OCR. Check source layout for tables and multi-column text.
@@ -57,7 +97,7 @@ Compare word unigrams/bigrams and within-word character 3–5 grams. Fusion comb
 
 ## Optional generation
 
-Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set PAPERTRACE_MODEL to another installed local model before startup. Synthesis uses fusion and sends the query and up to five excerpts to that local endpoint. The app checks citation numbers for validity. Check factual support yourself. Model output may be incorrect. No Ollama is needed for search.
+Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set PAPERTRACE_MODEL to another installed local model before startup. Synthesis uses the selected retrieval method and sends the query and up to five excerpts to that local endpoint. The app checks citation numbers for validity. Check factual support yourself. Model output may be incorrect. No Ollama is needed for search.
 
 ## Evaluation
 
