@@ -5,3 +5,6 @@ papers/*
 .env*
 __pycache__/
 gold.json
+*.sqlite*
+papers/*.pdf
+*.gguf

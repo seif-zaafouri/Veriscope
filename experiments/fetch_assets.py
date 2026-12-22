@@ -13,9 +13,12 @@ def check(path, expected):
             raise ValueError(f"Unexpected contents for {path}. Check the upstream revision.")
 
 
-def fetch(root, pdfs=False, tables=False):
+def fetch(root, pdfs=False, tables=False, qm9=False):
     manifest = Path(__file__).with_name("atom") / "assets.txt"
     lines = manifest.read_text().splitlines()
+    if qm9:
+        lines = [line for line in lines if line.split()[1] in {"atoms/2102.09844.pdf", "atoms/2011.14115.pdf"}]
+        pdfs = True
     if tables:
         from experiments.risk.data import annotations
         names = {"atoms/" + row["paper"] + ".pdf" for row in annotations()}

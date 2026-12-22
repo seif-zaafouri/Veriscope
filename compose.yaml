@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: papertrace
+      POSTGRES_USER: papertrace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local database password}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U papertrace -d papertrace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    build: .
+    environment:
+      PAPERTRACE_DATABASE_URL: postgresql+psycopg://papertrace@db/papertrace
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a local database password}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./papers:/app/papers:ro
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:

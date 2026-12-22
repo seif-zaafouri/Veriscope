@@ -1,16 +1,44 @@
 # PaperTrace
 
-Local PDF search for research papers. The interface shows page numbers, excerpts and retrieval scores. No account or API key required.
+Search local research papers, inspect numeric tables and check a QM9
+comparison against its caption. The FastAPI application serves the UI,
+with links back to the original PDF pages. No key or LLM required.
 
 ## Windows PowerShell · Python 3.12
 
-Put trusted PDFs in papers/ then run from this directory.
+Run from the repository root. The third command downloads just the two
+public papers and verifies their hashes. Skip it for personal PDF search.
 
     py -3.12 -m venv .venv
     .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    .\.venv\Scripts\python.exe -m experiments.tables.demo
     .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1
 
-Open http://127.0.0.1:8000 and search in the language of your papers. Restart after changing PDFs. Use only on localhost. API schema at /openapi.json.
+Open http://127.0.0.1:8000. Use trusted PDFs in papers/ or set
+PAPERTRACE_PAPERS before startup. Restart after changing the library.
+Keep the server on localhost. It serves the PDFs without authentication.
+
+1. In Tableaux select 2102.09844.pdf and search for "QM9 DimeNet++ EGNN MAE".
+   Open the page link to inspect table 3. The parser uses text order and
+   numeric blocks. Check column alignment in the original.
+2. In Comparer choose EGNN and DimeNet++, U0, and two tables. The graph
+   finds 11 and 6 meV and flags different splits. Try a one-table budget
+   to see abstention. Only these two pinned PDF layouts support this audit.
+3. Passages searches across files. Optional synthesis is separate from
+   the comparison verdict. Search and comparison work with no model.
+
+## Storage and containers
+
+Measurements are upserted by SQLAlchemy into ~/.papertrace-evidence.sqlite
+by default. Set PAPERTRACE_DATABASE_URL to a PostgreSQL SQLAlchemy URL to
+switch databases. The web graph is per-request. For checkpointed sessions
+use the [agent CLI](experiments/agent/README.md).
+
+Alternatively, prepare papers/ on the host, set POSTGRES_PASSWORD in your
+shell, then run docker compose up --build. Compose runs a CPU web service
+on localhost:8000 with a read-only papers mount and a PostgreSQL 16 named
+volume. The default image has no model server. Use the Python setup above
+for local generation. Docker was not exercised in the development sandbox.
 
 ## Retrieval
 
@@ -25,3 +53,22 @@ Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set PAPE
 ## Evaluation
 
 With the virtual environment activated, run python -m unittest and python benchmark.py. The six toy examples test behavior only. For real evaluation create gold.json containing rows like [["Which estimator controls image risk?", "paper.pdf", 7]] and run python benchmark.py gold.json. Each row names one relevant PDF page. Hit@1 counts first-place matches as a fraction of queries. MRR@3 averages reciprocal rank with zero beyond three. Tune on separate queries.
+
+## Optional GGUF backend
+
+Install llama-cpp-python==0.3.16 separately (a C++ toolchain may be
+needed). Set PAPERTRACE_GGUF to a local ChatML-compatible GGUF file before
+launching. This takes precedence over Ollama. With an invalid or absent
+citation the model can instead select a retrieved passage via a constrained
+decoding step. The UI then labels the verbatim excerpt. Reference range
+checks do not establish factual support. Small models can be unreliable.
+
+## Reproduce checks
+
+    python -m unittest discover
+    python -m unittest experiments.agent.check experiments.extraction.check
+
+Set QM9_PDFS to the absolute papers directory for PDF integration tests.
+See [experiments](experiments/README.md) for offline retrieval, calibration
+and ranking tests. Neural search is still experimental. The web application
+uses lexical and structural retrieval.
