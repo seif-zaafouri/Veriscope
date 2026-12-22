@@ -1,0 +1,9 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+  web:
+    environment:
+      PAPERTRACE_MODELS: /models
+      PAPERTRACE_VECTOR_URL: postgresql+psycopg://papertrace@db/papertrace
+    volumes:
+      - ./models:/models:ro

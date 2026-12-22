@@ -13,9 +13,11 @@ def check(path, expected):
             raise ValueError(f"Unexpected contents for {path}. Check the upstream revision.")
 
 
-def fetch(root, pdfs=False, tables=False, qm9=False):
+def fetch(root, pdfs=False, tables=False, qm9=False, specter=False):
     manifest = Path(__file__).with_name("atom") / "assets.txt"
     lines = manifest.read_text().splitlines()
+    if specter:
+        lines.extend(manifest.with_name("specter.txt").read_text().splitlines())
     if qm9:
         lines = [line for line in lines if line.split()[1] in {"atoms/2102.09844.pdf", "atoms/2011.14115.pdf"}]
         pdfs = True
@@ -54,5 +56,6 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--pdfs", action="store_true")
     parser.add_argument("--tables", action="store_true", help="Only the 18 table benchmark PDFs")
+    parser.add_argument("--specter", action="store_true", help="Also download scientific SPECTER weights")
     args = parser.parse_args()
-    fetch(args.root, args.pdfs, args.tables)
+    fetch(args.root, args.pdfs, args.tables, specter=args.specter)

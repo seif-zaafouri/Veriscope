@@ -115,7 +115,9 @@ el('form').onsubmit = async event => {
     if (ask) options.method = 'POST'
   }
   out.replaceChildren()
-  el('note').textContent = 'Analyse en cours…'
+  el('note').textContent = tab === 'search' && !['fusion','words','chars','bm25'].includes(el('mode').value)
+    ? 'Recherche en cours… Le premier calcul des vecteurs peut prendre plusieurs minutes.'
+    : 'Analyse en cours…'
   try {
     const res = await fetch(url, options), data = await res.json()
     if (id !== sequence) return
@@ -259,6 +261,19 @@ el('filter').oninput = showFiles
 async function reloadLibrary() {
   const [lib,status] = await Promise.all(['/library','/status'].map(url=>fetch(url).then(r=>r.json())))
   library = lib
+  const methods = el('mode')
+  methods.replaceChildren()
+  const option = (key, title) => {add(methods,'option',title).value = key}
+  option('fusion','TF-IDF · fusion')
+  option('bm25','BM25')
+  for (const [model, name, prefix] of [['sentence-transformers','MiniLM',''],['specter','SPECTER','specter_']]) {
+    if (!status.models.includes(model)) continue
+    option(prefix ? 'specter' : 'dense', name)
+    option(prefix+'hybrid', 'BM25 + '+name+' · RRF')
+    if (status.models.includes('cross-encoder')) option(prefix+'rerank', name+' · RRF + reclassement')
+  }
+  option('words','TF-IDF · mots')
+  option('chars','TF-IDF · caractères')
   el('file').replaceChildren()
   lib.files.forEach(f=>add(el('file'),'option',f))
   el('status').textContent = lib.files.length+' PDF · '+status.chunks+' passages'

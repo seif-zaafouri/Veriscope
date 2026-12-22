@@ -8,3 +8,4 @@ gold.json
 *.sqlite*
 papers/*.pdf
 *.gguf
+models/

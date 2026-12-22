@@ -5,6 +5,8 @@ from fastapi import HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from pathlib import Path
+from experiments.retrieval import Retrieval, Unavailable, configured
+from sqlalchemy.exc import SQLAlchemyError
 import inference
 import workspace
 from typing import Literal
@@ -52,6 +54,7 @@ class Index:
                     self.rows.append(dict(file=name, page=page, text=chunk))
                 if start + 160 >= len(words):
                     break
+        self.retriever = Retrieval([r["text"] for r in self.rows])
         if self.rows:
             for key, analyzer, span in [("words", "word", (1, 2)), ("chars", "char_wb", (3, 5))]:
                 vec = TfidfVectorizer(analyzer=analyzer, ngram_range=span, sublinear_tf=True)
@@ -60,6 +63,23 @@ class Index:
     def search(self, query, mode="fusion", k=5):
         if not self.rows:
             return []
+        if mode not in ("fusion", "words", "chars"):
+            try:
+                order = self.retriever.rank(query, mode)
+            except Unavailable as exc:
+                raise HTTPException(503, str(exc)) from exc
+            except SQLAlchemyError as exc:
+                raise HTTPException(503, "Stockage pgvector indisponible.") from exc
+            hits, seen = [], set()
+            for i in order:
+                row = self.rows[i]
+                key = row["file"], row["page"]
+                if key not in seen:
+                    seen.add(key)
+                    hits.append(dict(row, rank=len(hits)+1))
+                if len(hits) == k:
+                    break
+            return hits
         scores = {}
         for key, (vec, matrix) in self.models.items():
             scores[key] = (matrix @ vec.transform([query]).T).toarray().ravel()
@@ -90,19 +110,23 @@ def home():
 
 @app.get("/status")
 def status():
-    return dict(chunks=len(index.rows), warnings=warnings)
+    return dict(chunks=len(index.rows), warnings=warnings, models=configured())
+
+
+Mode = Literal["words", "chars", "fusion", "bm25", "dense", "hybrid", "rerank",
+               "specter", "specter_hybrid", "specter_rerank"]
 
 
 @app.get("/search")
 def search(q: str = Query(min_length=2, max_length=500),
-           mode: Literal["words", "chars", "fusion"] = "fusion",
+           mode: Mode = "fusion",
            k: int = Query(5, ge=1, le=10)):
     return index.search(q, mode, k)
 
 
 @app.post("/answer")
-def answer(q: str = Query(min_length=2, max_length=500)):
-    hits = index.search(q)
+def answer(q: str = Query(min_length=2, max_length=500), mode: Mode = "fusion"):
+    hits = index.search(q, mode)
     if not hits:
         return dict(answer="Aucun passage trouvé.", hits=[])
     return dict(answer=inference.answer(q, hits), hits=hits)

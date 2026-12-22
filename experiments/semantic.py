@@ -4,7 +4,8 @@ import numpy as np
 
 
 class MiniLM:
-    def __init__(self, folder, limit):
+    def __init__(self, folder, limit, cls=False):
+        self.cls = cls
         import onnxruntime as ort
         ort.disable_telemetry_events()
         from tokenizers import Tokenizer
@@ -22,14 +23,15 @@ class MiniLM:
         inputs = {key: np.array([getattr(x, attr) for x in items], dtype=np.int64)
                   for key, attr in (("input_ids", "ids"), ("attention_mask", "attention_mask"),
                                     ("token_type_ids", "type_ids"))}
-        return self.session.run(None, inputs)[0], inputs["attention_mask"]
+        names = {item.name for item in self.session.get_inputs()}
+        return self.session.run(None, {k: v for k, v in inputs.items() if k in names})[0], inputs["attention_mask"]
 
     def embed(self, texts):
         vectors = []
         for start in range(0, len(texts), 16):
             states, mask = self.forward(texts[start:start+16])
             # Normalizing the sum gives the same direction as the masked mean.
-            pooled = (states * mask[..., None].astype(np.float32)).sum(axis=1)
+            pooled = states[:, 0] if getattr(self, "cls", False) else (states * mask[..., None].astype(np.float32)).sum(axis=1)
             vectors.append(pooled / np.maximum(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12))
         return np.vstack(vectors)
 

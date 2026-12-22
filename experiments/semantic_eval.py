@@ -1,7 +1,7 @@
 """Compare evidence retrieval on notes and source retrieval on full papers."""
 import argparse
-from collections import Counter, defaultdict
-from math import log1p
+from collections import defaultdict
+from experiments.retrieval import BM25
 from pathlib import Path
 from time import perf_counter
 
@@ -9,7 +9,7 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from app import Index
-from experiments.atom_eval import cases, corpus, sources, tokens
+from experiments.atom_eval import cases, corpus, sources
 from experiments.semantic import MiniLM, fuse
 
 
@@ -37,28 +37,6 @@ def dataset(folder):
     print(len(rows), "chunks")
     return ({i: r["text"] for i, r in enumerate(rows)},
             {i: Path(r["file"]).stem for i, r in enumerate(rows)})
-
-
-class BM25:
-    def __init__(self, docs):
-        self.postings = defaultdict(list)
-        lengths = {}
-        for i, text in docs.items():
-            freq = Counter(tokens(text))
-            lengths[i] = freq.total()
-            for term, count in freq.items():
-                self.postings[term].append((i, count))
-        avg = sum(lengths.values()) / len(docs)
-        self.norm = {i: 1.2 * (0.25 + 0.75 * length / avg) for i, length in lengths.items()}
-
-    def search(self, question):
-        scores = Counter()
-        for term in sorted(set(tokens(question))):
-            hits = self.postings.get(term, [])
-            weight = log1p((len(self.norm) - len(hits) + 0.5) / (len(hits) + 0.5))
-            for i, count in hits:
-                scores[i] += weight * count * 2.2 / (count + self.norm[i])
-        return sorted(scores, key=lambda i: (-scores[i], i))
 
 
 def benchmark(folder, models):
