@@ -609,6 +609,13 @@ function showClaim(parent, check, citations) {
   const line = add(box,'span')
   citedText(line,{answer:check.text+' '+check.refs.map(n=>'['+n+']').join(' '),citations})
   add(box,'small',check.reason)
+  if (check.calibration) {
+    const {positive, total, probability} = check.calibration
+    const score = probability.toLocaleString('fr-FR', {style:'percent', maximumFractionDigits:1})
+    detail(box, 'Comment interpréter ce résultat ?',
+      `Dans le jeu de calibration, ${positive} affirmations sur ${total} du même type étaient correctes à la précision indiquée. Fréquence après lissage : ${score}.\n\n` +
+      'Ce chiffre décrit des exemples synthétiques issus de 10 articles. Il ne donne pas la probabilité que cette affirmation soit vraie.')
+  }
   for (const proof of check.evidence) {
     const location = '['+proof.ref+']'+(proof.table ? ' · Tableau '+proof.table : '')
     detail(box,location+' · Voir la preuve',[proof.context,proof.header,proof.row].filter(Boolean).join('\n'))

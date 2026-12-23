@@ -89,3 +89,17 @@ class ClaimTests(TestCase):
             self.assertEqual(self.client.post("/verify",json=body).json()["status"],"supported")
             wrong = self.client.post("/verify",json=dict(body,table="XX"))
             self.assertEqual(wrong.status_code,422)
+
+    def test_display_precision(self):
+        for value in ("5.9 meV", "5,8 meV", "0.0059 eV", "6 meV", "59e-4 eV"):
+            result = claims.verify(f"PaiNN reports {value} on QM9 U0 [1]", {1:self.page})[0]
+            self.assertEqual(result["status"], "insufficient")
+            self.assertEqual(result["comparison"], "rounding")
+            self.assertTrue(result["evidence"])
+            self.assertIn("probability", result["calibration"])
+        for value in ("5.90 meV", "5.7 meV", "0.00590 eV", "6.0 meV"):
+            self.check(f"PaiNN reports {value} on QM9 U0 [1]", "contradicted")
+
+    def test_no_estimate_without_cell(self):
+        for text in ("PaiNN reports 6 meV", "Unknown reports 6 meV [1]", "Any unsupported text here [1]"):
+            self.assertNotIn("calibration", claims.verify(text, {1:self.page})[0])

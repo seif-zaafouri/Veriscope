@@ -17,7 +17,7 @@ The same 11 missing cells account for 22 abstentions. The gate resolved
 target, metric, unit and protocol where available. An ambiguous match or
 different unit dimension blocks a numerical verdict. Exact decimal
 conversion is supported for eV and meV, including per-angstrom forces.
-Values are compared as printed. Rounded paraphrases may be flagged.
+Values are compared as printed. Possible rounding differences now trigger abstention.
 
 This is a development regression test, not an estimate of factuality
 on generated responses. Templates are deliberately compatible with the

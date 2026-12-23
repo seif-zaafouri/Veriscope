@@ -1,0 +1,1167 @@
+{
+  "model": {
+    "exact": {
+      "positive": 15,
+      "total": 15,
+      "probability": 0.9411764705882353
+    },
+    "different": {
+      "positive": 0,
+      "total": 22,
+      "probability": 0.041666666666666664
+    },
+    "rounding": {
+      "positive": 11,
+      "total": 15,
+      "probability": 0.7058823529411765
+    },
+    "unresolved": {
+      "positive": 10,
+      "total": 20,
+      "probability": 0.5
+    }
+  },
+  "sizes": {
+    "fit": 72,
+    "select": 32,
+    "test": 24
+  },
+  "selection": [
+    {
+      "threshold": 0.5,
+      "accepted": 8,
+      "errors": 0,
+      "coverage": 0.25,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.6,
+      "accepted": 8,
+      "errors": 0,
+      "coverage": 0.25,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.7,
+      "accepted": 8,
+      "errors": 0,
+      "coverage": 0.25,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "accepted": 6,
+      "errors": 0,
+      "coverage": 0.1875,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "accepted": 6,
+      "errors": 0,
+      "coverage": 0.1875,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "accepted": 4,
+      "errors": 0,
+      "coverage": 0.125,
+      "risk": 0.0
+    },
+    {
+      "threshold": 1.0,
+      "accepted": 0,
+      "errors": 0,
+      "coverage": 0.0,
+      "risk": null
+    }
+  ],
+  "test_curve": [
+    {
+      "threshold": 0.5,
+      "accepted": 24,
+      "errors": 2,
+      "coverage": 1.0,
+      "risk": 0.08333333333333333
+    },
+    {
+      "threshold": 0.6,
+      "accepted": 24,
+      "errors": 2,
+      "coverage": 1.0,
+      "risk": 0.08333333333333333
+    },
+    {
+      "threshold": 0.7,
+      "accepted": 24,
+      "errors": 2,
+      "coverage": 1.0,
+      "risk": 0.08333333333333333
+    },
+    {
+      "threshold": 0.8,
+      "accepted": 18,
+      "errors": 0,
+      "coverage": 0.75,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "accepted": 18,
+      "errors": 0,
+      "coverage": 0.75,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "accepted": 10,
+      "errors": 0,
+      "coverage": 0.4166666666666667,
+      "risk": 0.0
+    },
+    {
+      "threshold": 1.0,
+      "accepted": 0,
+      "errors": 0,
+      "coverage": 0.0,
+      "risk": null
+    }
+  ],
+  "selected_test": {
+    "threshold": 0.7,
+    "accepted": 24,
+    "errors": 2,
+    "coverage": 1.0,
+    "risk": 0.08333333333333333
+  },
+  "brier": 0.05781680523516597,
+  "baseline_brier": 0.16666666666666666,
+  "midpoint_brier": 0.0625,
+  "examples": [
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "published",
+      "text": "SchNet reports MAE of 0.59 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "SchNet reports MAE of 0.94 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "SchNet reports MAE of 0.6 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "SchNet reports MAE of 0.5 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "published",
+      "text": "DTNN reports MAE of 0.94 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "DTNN reports MAE of 0.59 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "DTNN reports MAE of 0.9 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "1706.08566",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "DTNN reports MAE of 1.0 kcal/mol on QM9 Energy (N=50,000) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "published",
+      "text": "PhysNet reports MAE of 8.15 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "PhysNet reports MAE of 8.02 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "PhysNet reports MAE of 8.2 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "PhysNet reports MAE of 8.1 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": false
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "published",
+      "text": "DimeNet reports MAE of 8.02 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "DimeNet reports MAE of 8.15 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "DimeNet reports MAE of 8.0 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2003.03123",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "DimeNet reports MAE of 8.1 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "published",
+      "text": "DimeNet reports MAE of 8.02 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "DimeNet reports MAE of 6.32 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "DimeNet reports MAE of 8.0 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "DimeNet reports MAE of 8.1 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "published",
+      "text": "DimeNet++ reports MAE of 6.32 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "DimeNet++ reports MAE of 8.02 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "DimeNet++ reports MAE of 6.3 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2011.14115",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "DimeNet++ reports MAE of 6.4 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "published",
+      "text": "DimeNet++ reports MAE of 6.32 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "DimeNet++ reports MAE of 5.85 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "DimeNet++ reports MAE of 6.3 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "DimeNet++ reports MAE of 6.4 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "published",
+      "text": "PaiNN reports MAE of 5.85 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "PaiNN reports MAE of 6.32 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "PaiNN reports MAE of 5.9 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2102.03150",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "PaiNN reports MAE of 5.8 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": false
+    },
+    {
+      "paper": "2102.09844",
+      "split": "fit",
+      "kind": "published",
+      "text": "EGNN reports MAE of 11 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2102.09844",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "EGNN reports MAE of 6 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2102.09844",
+      "split": "fit",
+      "kind": "published",
+      "text": "DimeNet++ reports MAE of 6 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2102.09844",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "DimeNet++ reports MAE of 11 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2106.08903",
+      "split": "fit",
+      "kind": "published",
+      "text": "GemNet-Q reports MAE of 26.4 meV/Å on COLL Forces [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2106.08903",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "GemNet-Q reports MAE of 40 meV/Å on COLL Forces [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2106.08903",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "GemNet-Q reports MAE of 26 meV/Å on COLL Forces [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2106.08903",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "GemNet-Q reports MAE of 27 meV/Å on COLL Forces [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2106.08903",
+      "split": "fit",
+      "kind": "published",
+      "text": "DimeNet++ reports MAE of 40 meV/Å on COLL Forces [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2106.08903",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "DimeNet++ reports MAE of 26.4 meV/Å on COLL Forces [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "published",
+      "text": "GemNet-(T/Q) reports MAE of 9.5 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "GemNet-(T/Q) reports MAE of 8.5 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "GemNet-(T/Q) reports MAE of 10 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "GemNet-(T/Q) reports MAE of 9 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "rounding",
+      "correct": false
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "published",
+      "text": "NequIP (l=3) reports MAE of 8.5 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "NequIP (l=3) reports MAE of 9.5 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "NequIP (l=3) reports MAE of 9 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2101.03164",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "NequIP (l=3) reports MAE of 8 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "rounding",
+      "correct": false
+    },
+    {
+      "paper": "2204.05249",
+      "split": "fit",
+      "kind": "published",
+      "text": "EGNN reports MAE of 11 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2204.05249",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "EGNN reports MAE of 4.7 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2204.05249",
+      "split": "fit",
+      "kind": "published",
+      "text": "Allegro, 3 layers reports MAE of 4.7 meV on QM9 U0 [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2204.05249",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "Allegro, 3 layers reports MAE of 11 meV on QM9 U0 [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2204.05249",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "Allegro, 3 layers reports MAE of 5 meV on QM9 U0 [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2204.05249",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "Allegro, 3 layers reports MAE of 4 meV on QM9 U0 [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "published",
+      "text": "NequIP reports RMSE of 4.8 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "NequIP reports RMSE of 3.7 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "NequIP reports RMSE of 5 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "NequIP reports RMSE of 4 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "published",
+      "text": "Linear NequIP reports RMSE of 3.7 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "Linear NequIP reports RMSE of 4.8 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "Linear NequIP reports RMSE of 4 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2205.06643",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "Linear NequIP reports RMSE of 3 meV on 3BPA Energy (300 K) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "published",
+      "text": "M3GNet reports RMSE of 0.9 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "M3GNet reports RMSE of 1.9 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "M3GNet reports RMSE of 1 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "M3GNet reports RMSE of 0 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "published",
+      "text": "M3GNet-all reports RMSE of 1.9 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "other_model",
+      "text": "M3GNet-all reports RMSE of 0.9 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "rounded",
+      "text": "M3GNet-all reports RMSE of 2 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2202.02450",
+      "split": "fit",
+      "kind": "neighbor",
+      "text": "M3GNet-all reports RMSE of 1 meV/atom on single-element Energy (Ni) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "published",
+      "text": "CGCNN reports MAE of 0.5105 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "other_model",
+      "text": "CGCNN reports MAE of 0.4421 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "rounded",
+      "text": "CGCNN reports MAE of 0.511 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "CGCNN reports MAE of 0.510 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "published",
+      "text": "SchNet reports MAE of 0.4421 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "other_model",
+      "text": "SchNet reports MAE of 0.5105 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "rounded",
+      "text": "SchNet reports MAE of 0.442 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2010.09990",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "SchNet reports MAE of 0.443 eV on OC20 Energy (S2EF Test ID) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "published",
+      "text": "SchNet reports MAE of 7.924 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "other_model",
+      "text": "SchNet reports MAE of 2.095 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "rounded",
+      "text": "SchNet reports MAE of 7.92 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "SchNet reports MAE of 7.93 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "published",
+      "text": "DimeNet++ reports MAE of 2.095 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "other_model",
+      "text": "DimeNet++ reports MAE of 7.924 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "rounded",
+      "text": "DimeNet++ reports MAE of 2.10 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.08917",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "DimeNet++ reports MAE of 2.09 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "published",
+      "text": "PaiNN reports MAE of 0.012 D on QM9 µ [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "other_model",
+      "text": "PaiNN reports MAE of 0.011 D on QM9 µ [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "rounded",
+      "text": "PaiNN reports MAE of 0.01 D on QM9 µ [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "PaiNN reports MAE of 0.02 D on QM9 µ [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "published",
+      "text": "ET reports MAE of 0.011 D on QM9 µ [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "other_model",
+      "text": "ET reports MAE of 0.012 D on QM9 µ [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "rounded",
+      "text": "ET reports MAE of 0.01 D on QM9 µ [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2202.02541",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "ET reports MAE of 0.02 D on QM9 µ [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "published",
+      "text": "MACE reports MAE of 6.6 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "other_model",
+      "text": "MACE reports MAE of 7.3 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "rounded",
+      "text": "MACE reports MAE of 7 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "MACE reports MAE of 6 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "published",
+      "text": "Allegro reports MAE of 7.3 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "other_model",
+      "text": "Allegro reports MAE of 6.6 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "rounded",
+      "text": "Allegro reports MAE of 7 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": true
+    },
+    {
+      "paper": "2206.07697",
+      "split": "select",
+      "kind": "neighbor",
+      "text": "Allegro reports MAE of 8 meV/Å on rMD17 Forces (Aspirin) [1].",
+      "group": "unresolved",
+      "correct": false
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "published",
+      "text": "SphereNet reports MAE of 0.0245 D on QM9 µ [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "other_model",
+      "text": "SphereNet reports MAE of 0.012 D on QM9 µ [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "rounded",
+      "text": "SphereNet reports MAE of 0.025 D on QM9 µ [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "neighbor",
+      "text": "SphereNet reports MAE of 0.024 D on QM9 µ [1].",
+      "group": "rounding",
+      "correct": false
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "published",
+      "text": "PaiNN reports MAE of 0.012 D on QM9 µ [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "other_model",
+      "text": "PaiNN reports MAE of 0.0245 D on QM9 µ [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "rounded",
+      "text": "PaiNN reports MAE of 0.01 D on QM9 µ [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2102.05013",
+      "split": "test",
+      "kind": "neighbor",
+      "text": "PaiNN reports MAE of 0.02 D on QM9 µ [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2204.02782",
+      "split": "test",
+      "kind": "published",
+      "text": "SchNet reports MAE of 1400 meV on OC20 Energy (S2EF validation · train OC-2M) [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2204.02782",
+      "split": "test",
+      "kind": "other_model",
+      "text": "SchNet reports MAE of 805 meV on OC20 Energy (S2EF validation · train OC-2M) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2204.02782",
+      "split": "test",
+      "kind": "published",
+      "text": "DimeNet++ reports MAE of 805 meV on OC20 Energy (S2EF validation · train OC-2M) [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2204.02782",
+      "split": "test",
+      "kind": "other_model",
+      "text": "DimeNet++ reports MAE of 1400 meV on OC20 Energy (S2EF validation · train OC-2M) [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2206.11990",
+      "split": "test",
+      "kind": "published",
+      "text": "DimeNet++ reports MAE of 6 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2206.11990",
+      "split": "test",
+      "kind": "other_model",
+      "text": "DimeNet++ reports MAE of 6.59 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2206.11990",
+      "split": "test",
+      "kind": "published",
+      "text": "Equiformer reports MAE of 6.59 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2206.11990",
+      "split": "test",
+      "kind": "other_model",
+      "text": "Equiformer reports MAE of 6 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2206.11990",
+      "split": "test",
+      "kind": "rounded",
+      "text": "Equiformer reports MAE of 6.6 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2206.11990",
+      "split": "test",
+      "kind": "neighbor",
+      "text": "Equiformer reports MAE of 6.5 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2306.12059",
+      "split": "test",
+      "kind": "published",
+      "text": "EGNN reports MAE of 11 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2306.12059",
+      "split": "test",
+      "kind": "other_model",
+      "text": "EGNN reports MAE of 5.85 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2306.12059",
+      "split": "test",
+      "kind": "published",
+      "text": "PaiNN reports MAE of 5.85 meV on QM9 U0 [1].",
+      "group": "exact",
+      "correct": true
+    },
+    {
+      "paper": "2306.12059",
+      "split": "test",
+      "kind": "other_model",
+      "text": "PaiNN reports MAE of 11 meV on QM9 U0 [1].",
+      "group": "different",
+      "correct": false
+    },
+    {
+      "paper": "2306.12059",
+      "split": "test",
+      "kind": "rounded",
+      "text": "PaiNN reports MAE of 5.9 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": true
+    },
+    {
+      "paper": "2306.12059",
+      "split": "test",
+      "kind": "neighbor",
+      "text": "PaiNN reports MAE of 5.8 meV on QM9 U0 [1].",
+      "group": "rounding",
+      "correct": false
+    }
+  ]
+}

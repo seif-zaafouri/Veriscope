@@ -1,0 +1,22 @@
+{
+  "exact": {
+    "positive": 15,
+    "total": 15,
+    "probability": 0.9411764705882353
+  },
+  "different": {
+    "positive": 0,
+    "total": 22,
+    "probability": 0.041666666666666664
+  },
+  "rounding": {
+    "positive": 11,
+    "total": 15,
+    "probability": 0.7058823529411765
+  },
+  "unresolved": {
+    "positive": 10,
+    "total": 20,
+    "probability": 0.5
+  }
+}

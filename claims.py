@@ -1,6 +1,8 @@
 """Local, source-scoped checks. No similarity threshold is a truth label."""
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
+import json
+from pathlib import Path
 import re
 
 from fastapi import HTTPException
@@ -9,6 +11,9 @@ import pypdfium2 as pdfium
 import workspace
 from experiments.tables.index import extract
 from experiments.extraction.measurements import read_cells
+
+MODEL_PATH = Path(__file__).parent / "experiments/risk/claim_model.json"
+CALIBRATION = json.loads(MODEL_PATH.read_text())
 
 REF = re.compile(r"\[([1-9]\d{0,2})\]")
 NUMBER = r"[+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+-]?\d{1,3})?"
@@ -78,8 +83,16 @@ def quantity(value, unit):
     # Convert only exact energy scales. Preserve dimensions and unit case.
     num = Decimal(normalize(value).replace(",","."))
     if unit in ("eV","eV/Å"):
-        return num * 1000, "m"+unit
+        return Decimal((num.as_tuple().sign, num.as_tuple().digits, num.as_tuple().exponent + 3)), "m"+unit
     return num, unit
+
+
+def compatible_rounding(reported, published):
+    # A midpoint can round in either direction depending on the convention.
+    with localcontext() as ctx:
+        ctx.prec = max(len(v.as_tuple().digits) for v in (reported, published)) + 3
+        step = Decimal(1).scaleb(reported.as_tuple().exponent)
+        return abs(published - reported) <= step / 2
 
 
 def numeric(match, pages):
@@ -109,6 +122,9 @@ def numeric(match, pages):
         return "insufficient","Valeurs divergentes ou unités non comparables.", evidence
     if (value,unit) in values:
         return "supported","Valeur retrouvée dans le tableau cité.", evidence
+    published = next(iter(values))[0]
+    if compatible_rounding(value, published):
+        return "rounding","Un arrondi peut expliquer cet écart. Vérifie la précision publiée.", evidence
     return "contradicted","La valeur publiée diffère pour cette même mesure.", evidence
 
 
@@ -136,6 +152,7 @@ def verify(answer, pages):
     checks = []
     for text, refs in split(answer):
         cited = {i:pages[i] for i in refs if i in pages}
+        match = None
         if not refs or len(cited)!=len(refs):
             result = "insufficient","Référence absente ou inaccessible.", []
         else:
@@ -146,7 +163,15 @@ def verify(answer, pages):
             else:
                 result = prose(normalized,cited)
         status,reason,evidence = result
-        checks.append(dict(text=text,refs=refs,status=status,reason=reason,evidence=evidence))
+        verdict = "insufficient" if status == "rounding" else status
+        check = dict(text=text, refs=refs, status=verdict, reason=reason, evidence=evidence)
+        if match:
+            check["comparison"] = {
+                "supported": "exact", "contradicted": "different"
+            }.get(status, "rounding" if status == "rounding" else "unresolved")
+            if check["comparison"] != "unresolved":
+                check["calibration"] = CALIBRATION.get(check["comparison"])
+        checks.append(check)
     return checks
 
 

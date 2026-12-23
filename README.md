@@ -188,6 +188,10 @@ The first matches a cell. The second conflicts with that cell. The last
 does not follow from an error metric. A verdict is relative to the cited
 source, not a guarantee of scientific validity.
 
+Try **PaiNN reports 5.9 meV on QM9 U0**. The published 5.85 could round to
+5.9. PaperTrace keeps the evidence visible and abstains. Expand the result
+for experimental frequencies from [the calibration study](experiments/risk/claims.md).
+
 Both streaming endpoints now return a claims array in the final done event.
 The verifier inspects the cited PDF pages locally. It splits sentences and
 some coordinated measurement clauses, then checks explicit values against
