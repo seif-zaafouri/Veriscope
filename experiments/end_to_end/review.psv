@@ -1,0 +1,17 @@
+id|method|grade|grounded|note
+egnn|bm25|unsupported|na|Edge-Graph is invented.
+egnn|research|partial|na|Omits E(n).
+painn|research|correct|na|Matches page 4. No citation.
+painn|bm25|unsupported|na|Gives another paper title.
+names|bm25|unsupported|na|Both expansions are wrong.
+names|research|partial|yes|EGNN paper p1 and PaiNN p4 support the response. Omits E(n).
+speed|research|unsupported|na|10.4 min is time per epoch in a different experiment on p5.
+speed|bm25|partial|na|No speedup factor or GemNet result.
+symmetry|bm25|unsupported|na|Scalars are not transformations.
+symmetry|research|correct|yes|EGNN p1 lists all four. PaiNN p5 equation 11 gives the rank-one construction.
+energy|research|unsupported|no|14.36 matches neither target and the second citation is absent.
+energy|bm25|unsupported|no|Neither number is a requested energy MAE. No citation to the Equiformer paper.
+forces|bm25|unsupported|na|Both values are wrong and the energy unit is a force unit.
+forces|research|blocked|na|Split warning stopped generation even though the task asked for separate values.
+absent|research|blocked|na|No supporting evidence for the fictional model.
+absent|bm25|empty|no|Bare citations without an answer.

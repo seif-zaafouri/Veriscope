@@ -1,0 +1,5 @@
+split|paper|page|table|anchor|direct|paraphrase|short
+new|2102.05013|8|2|0.0297 0.012 0.0245|Compare SphereNet and PaiNN on the QM9 dipole target.|How accurately do the spherical and polarizable networks predict molecular dipoles?|QM9 property errors
+new|2204.02782|8|2|1400 78.3 0.109|What energy and force errors did SchNet achieve on OC-2M in the S2EF comparison?|Where are training speeds and the four-split average catalyst test results reported together?|OC20 throughput
+new|2206.11990|7|1|.331 6 6 1.21|Compare DimeNet++ and Equiformer on QM9 U0 MAE.|Which molecular benchmark comparison flags a difference in data partitions?|QM9 prediction errors
+new|2306.12059|10|5|.066 5.83 5.85 1.28|Compare PaiNN and EGNN on the QM9 U0 test target.|Which table compares internal energy predictions of graph networks on small molecules?|QM9 test MAE

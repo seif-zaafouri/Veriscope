@@ -1,27 +1,65 @@
 # PaperTrace
 
-Local PDF search for research papers. The interface shows page numbers, excerpts and retrieval scores. No account or API key required.
+A local reader for checking claims in research papers. Search PDFs, open
+the cited page, and inspect the table behind a model comparison.
 
-## Windows PowerShell · Python 3.12
+[Watch the 21-second demo](docs/PaperTrace.mp4) · [Setup and API guide](GUIDE.md) · [Evaluation](experiments/external/README.md)
 
-Put trusted PDFs in papers/ then run from this directory.
+## Try one comparison
 
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1
+With Python 3.12, run the following from the repository root in a virtual
+environment. Windows users can also run **Lancer.cmd**.
 
-Open http://127.0.0.1:8000 and search in the language of your papers. Restart after changing PDFs. Use only on localhost. API schema at /openapi.json.
+    python -m pip install -r requirements.txt
+    python -m experiments.tables.demo
+    python -m uvicorn app:app --host 127.0.0.1 --no-access-log
 
-## Retrieval
+Open [localhost:8000](http://127.0.0.1:8000), choose **Comparaison** and
+keep the defaults. DimeNet++ and EGNN report 6 and 11 meV for QM9 U₀.
+The table caption warns that the splits differ. The reader highlights the
+two cells so you can check the comparison yourself. This layout-specific
+overlay works for the two demo PDFs.
 
-The server builds an in-memory index at startup. Each page is split into 160-word windows with 35 words of overlap. Identical excerpts are collapsed to their first occurrence. Each result is the highest-scoring passage for a PDF page. PDF page numbers start at 1 and may differ from printed numbers. Scans require separate OCR. Check source layout for tables and multi-column text.
+In **Recherche**, search your own PDFs, expand a passage, then select
+**Ajouter aux notes**. Notes and reading position stay in this browser.
+Export to Markdown to keep a copy. Search works without model weights.
+Optional synthesis supports Ollama, local GGUF and explicitly enabled
+remote providers. Keep the service on localhost. It has no user accounts.
 
-Compare word unigrams/bigrams and within-word character 3–5 grams. Fusion combines TF-IDF cosine similarities with heuristic weights 0.65 and 0.35. Scores below 0.035 are discarded. This is lexical search, with no cross-language or semantic matching guarantee.
+## What gets checked
 
-## Optional generation
-
-Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set PAPERTRACE_MODEL to another installed local model before startup. Synthesis uses fusion and sends the query and up to five excerpts to that local endpoint. The app checks citation numbers for validity. Check factual support yourself. Model output may be incorrect. No Ollama is needed for search.
+- BM25, TF-IDF and optional embedding retrieval return passages with page links.
+- LangGraph splits a question into searches and checks evidence coverage.
+- The table reader checks units, targets, metrics and experimental conditions.
+- Optional English DeBERTa inference checks paraphrases. The [paired replay](experiments/nli/README.md)
+  shows where a supported answer can still be incomplete.
+- [One retry](experiments/repair.md) cost 4,041 extra content tokens over
+  eight questions and recovered no additional verified answers. It stays opt-in.
 
 ## Evaluation
 
-With the virtual environment activated, run python -m unittest and python benchmark.py. The six toy examples test behavior only. For real evaluation create gold.json containing rows like [["Which estimator controls image risk?", "paper.pdf", 7]] and run python benchmark.py gold.json. Each row names one relevant PDF page. Hit@1 counts first-place matches as a fraction of queries. MRR@3 averages reciprocal rank with zero beyond three. Tune on separate queries.
+On a separate set of 48 SQuAD articles we calibrated retrieval on 32 and
+held out 16. At a target miss rate of 10%, the grouped policy selected
+six passages and retrieved the reference paragraph for **75 of 80** test
+questions. This measures source retrieval. [Model answers and limitations](experiments/external/README.md)
+are reported separately.
+
+## Operations
+
+Use a single worker. The index and its 128-entry lexical search cache
+are process-local. An import swaps in a fresh index. Each research request
+keeps the same index through its retry. PDF processing runs in the thread
+pool with two concurrent uploads allowed. Excess uploads receive HTTP 429.
+
+GET /status reports library readiness. GET /metrics exposes aggregate
+HTTP counts, cumulative duration and cache counters. Protect both routes
+alongside the PDFs. The [container guide](GUIDE.md#storage-and-containers)
+covers PostgreSQL and optional pgvector.
+
+    python -m unittest discover
+    node --check workspace.js
+
+[GitHub Actions](.github/workflows/checks.yml) runs tests against pgvector,
+builds the container and checks /status. A manual run or v-prefixed tag
+also packages the image as a private workflow artifact for seven days.
+There is no automatic deployment to a public server.

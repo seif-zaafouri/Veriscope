@@ -1,0 +1,7 @@
+**/__pycache__
+.git
+.env*
+papers
+*.sqlite*
+.venv
+models/

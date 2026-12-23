@@ -1,0 +1,2 @@
+f1e06c6624c20dbff5c16454882169ecae2022674b9921a6162877f700e2a5db specter/tokenizer.json https://huggingface.co/sentence-transformers/allenai-specter/resolve/2c68eeca61259b2dd70c3f2628219f925df7031a/tokenizer.json
+014637eb1b275b02ea02340125d6cd31b2414a55cd378b3c60a503051382af81 specter/model_quint8_avx2.onnx https://huggingface.co/sentence-transformers/allenai-specter/resolve/2c68eeca61259b2dd70c3f2628219f925df7031a/onnx/model_quint8_avx2.onnx

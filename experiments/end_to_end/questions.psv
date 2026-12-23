@@ -1,0 +1,9 @@
+id|question|expected|pages
+egnn|What does EGNN stand for?|E(n) Equivariant Graph Neural Network|2102.09844:1
+painn|What does PaiNN stand for?|Polarizable atom interaction neural network|2102.03150:1
+names|What does EGNN stand for? What does PaiNN stand for?|Both expansions given above|2102.09844:1 2102.03150:1
+speed|How much faster is DimeNet++ than DimeNet on QM9? What improvement does GemNet report on COLL over previous models?|8x speedup and 34% improvement|2011.14115:1 2106.08903:1
+symmetry|Which transformations does EGNN handle equivariantly? Which representation does PaiNN use to predict tensorial properties?|Rotations translations reflections and permutations. Rotationally equivariant atomwise features.|2102.09844:1 2102.03150:1
+energy|What QM9 U0 MAE does the PaiNN paper report for PaiNN in meV? What QM9 U0 MAE does the Equiformer paper report for Equiformer in meV?|PaiNN 5.85 meV and Equiformer 6.59 meV|2102.03150:7 2206.11990:7
+forces|What force MAE does GemNet-Q report on COLL? What is the QM9 U0 MAE of EGNN in the EGNN paper?|26.4 meV/Å and 11 meV|2106.08903:8 2102.09844:8
+absent|What QM9 U0 MAE did the fictional model CrystalOtterX report in meV?|UNKNOWN|

@@ -1,0 +1,15 @@
+paper|page|expected|claim
+2102.09844|1|supported|EGNNs are equivariant to rotations and translations
+2102.09844|1|contradicted|EGNNs are not equivariant to rotations
+2102.09844|1|insufficient|EGNN stands for Edge-Graph Neural Networks
+2102.09844|1|insufficient|EGNNs achieve the best performance on every molecular dataset
+2102.09844|1|insufficient|PaiNN stands for Polarizable Atom Interaction Neural Network
+2102.03150|4|supported|The authors call their polarizable atom interaction neural network PaiNN
+2102.03150|4|insufficient|PaiNN stands for Polarizable Atom Inference Neural Network
+2102.03150|5|supported|PaiNN can predict tensorial properties
+2102.03150|5|contradicted|PaiNN cannot predict tensorial properties
+2102.03150|5|insufficient|PaiNN uses a rank-2 tensor decomposition to predict tensorial properties
+2102.03150|7|supported|PaiNN reports 5.85 meV on QM9 U0
+2102.03150|7|contradicted|PaiNN reports 4.12 meV on QM9 U0
+2102.03150|7|insufficient|PaiNN reports 5.9 meV on QM9 U0
+2102.03150|7|insufficient|PaiNN reduces the QM9 U0 error by 80 percent

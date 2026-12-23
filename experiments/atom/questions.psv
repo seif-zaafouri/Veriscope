@@ -1,0 +1,40 @@
+1|What filter type does SchNet use?|continuous
+2|Does rotating a molecule change SchNet's predicted total energy?|NO
+3|Can PaiNN represent tensorial quantities?|YES
+4|What speedup range in orders of magnitude is reported for PaiNN spectra?|4-5
+5|Which functions accompany spherical harmonics in DimeNet?|spherical Bessel
+6|What percentage gain does DimeNet report on QM9?|31
+7|What is the QM9 runtime speedup factor for DimeNet++?|8
+8|Which collision dataset was introduced with DimeNet++?|COLL
+9|Does EGNN account for mirror reflections?|YES
+10|Is EGNN limited to three-dimensional spaces?|NO
+11|Are NequIP interactions restricted to scalar features?|NO
+12|What is the largest reported NequIP training data reduction in orders of magnitude?|3
+13|How many hops does GemNet use in message passing?|2
+14|What percentage improvement does GemNet report on MD17?|41
+15|How many iterations does MACE need with four-body messages?|2
+16|Which MD17 variant appears in the MACE benchmark list?|rMD17
+17|Which architecture was ablated in the BOTNet study?|NequIP
+18|Does BOTNet report retaining benchmark accuracy after simplification?|YES
+19|How many millions of atoms are simulated in Allegro's scaling demo?|100
+20|Which electrolyte family is studied with Allegro?|phosphate
+21|Which ANI dataset version appears in TorchMD-NET?|ANI-1
+22|Does TorchMD-NET recommend evaluating only equilibrium structures?|NO
+23|How many DFT relaxations are in OC20?|1281040
+24|How many central tasks does OC20 define?|3
+25|How many DFT relaxations are in OC22?|62331
+26|Which reaction acronym appears in the OC22 scaling study?|OER
+27|What interaction body order does M3GNet use?|3
+28|How many top candidates were confirmed stable by DFT in M3GNet screening?|1578
+29|Is the data used to train MACE-MP-0 described as public?|YES
+30|Does MACE-MP-0 support adaptation with a handful of domain examples?|YES
+23 25|Which has more DFT relaxations, OC20 or OC22?|OC20
+23 25|By how many DFT relaxations does OC20 exceed OC22?|1218709
+6 14|Which reports a larger percentage gain on MD17, GemNet or DimeNet, irrespective of baseline?|DimeNet
+6 14|How many percentage points separate the reported MD17 gains for DimeNet and GemNet?|35
+8 14|Which collision benchmark connects DimeNet++ and GemNet?|COLL
+15 27|Which uses a higher stated body order, MACE messages or M3GNet interactions?|MACE
+16 21|Are the MD17 variant names identical in the MACE and TorchMD-NET benchmark lists?|NO
+3 11|Do both PaiNN and NequIP mention equivariant representations or operations?|YES
+7 24|Is the accelerated DimeNet successor among the OC20 baselines?|YES
+1 24|Which OC20 baseline uses continuous filters?|SchNet

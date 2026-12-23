@@ -1,0 +1,340 @@
+{
+  "target": 0.1,
+  "always": {
+    "threshold": 0,
+    "accepted": 12,
+    "coverage": 1.0,
+    "errors": 11,
+    "risk": 0.9166666666666666
+  },
+  "brier_raw": 0.19609844084826525,
+  "brier_calibrated": 0.19744132577874196,
+  "cosine": {
+    "calibration": {
+      "threshold": null,
+      "accepted": 0,
+      "coverage": 0.0,
+      "errors": 0,
+      "risk": null
+    },
+    "test": {
+      "threshold": null,
+      "accepted": 0,
+      "coverage": 0.0,
+      "errors": 0,
+      "risk": null
+    },
+    "test_curve": [
+      {
+        "threshold": 0.3270489903212509,
+        "accepted": 1,
+        "errors": 1,
+        "coverage": 0.08333333333333333,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.20177626849730138,
+        "accepted": 2,
+        "errors": 2,
+        "coverage": 0.16666666666666666,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.18059595215493587,
+        "accepted": 3,
+        "errors": 3,
+        "coverage": 0.25,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.1727128199941589,
+        "accepted": 4,
+        "errors": 4,
+        "coverage": 0.3333333333333333,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.16899238074885037,
+        "accepted": 5,
+        "errors": 5,
+        "coverage": 0.4166666666666667,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.16309686089101572,
+        "accepted": 6,
+        "errors": 6,
+        "coverage": 0.5,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.143400729742188,
+        "accepted": 7,
+        "errors": 7,
+        "coverage": 0.5833333333333334,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.1372628404892621,
+        "accepted": 8,
+        "errors": 8,
+        "coverage": 0.6666666666666666,
+        "risk": 1.0
+      },
+      {
+        "threshold": 0.13456923668289902,
+        "accepted": 9,
+        "errors": 8,
+        "coverage": 0.75,
+        "risk": 0.8888888888888888
+      },
+      {
+        "threshold": 0.12259803254766358,
+        "accepted": 10,
+        "errors": 9,
+        "coverage": 0.8333333333333334,
+        "risk": 0.9
+      },
+      {
+        "threshold": 0.11424345536880769,
+        "accepted": 11,
+        "errors": 10,
+        "coverage": 0.9166666666666666,
+        "risk": 0.9090909090909091
+      },
+      {
+        "threshold": 0.07149553142672081,
+        "accepted": 12,
+        "errors": 11,
+        "coverage": 1.0,
+        "risk": 0.9166666666666666
+      }
+    ]
+  },
+  "calibrated": {
+    "calibration": {
+      "threshold": 0.6251787510781509,
+      "accepted": 2,
+      "coverage": 0.16666666666666666,
+      "errors": 0,
+      "risk": 0.0
+    },
+    "test": {
+      "threshold": 0.6251787510781509,
+      "accepted": 2,
+      "coverage": 0.16666666666666666,
+      "errors": 1,
+      "risk": 0.5
+    },
+    "test_curve": [
+      {
+        "threshold": 0.7239573582280733,
+        "accepted": 1,
+        "errors": 0,
+        "coverage": 0.08333333333333333,
+        "risk": 0.0
+      },
+      {
+        "threshold": 0.6992683401559157,
+        "accepted": 2,
+        "errors": 1,
+        "coverage": 0.16666666666666666,
+        "risk": 0.5
+      },
+      {
+        "threshold": 0.6003233759372425,
+        "accepted": 3,
+        "errors": 2,
+        "coverage": 0.25,
+        "risk": 0.6666666666666666
+      },
+      {
+        "threshold": 0.5967976726553419,
+        "accepted": 4,
+        "errors": 3,
+        "coverage": 0.3333333333333333,
+        "risk": 0.75
+      },
+      {
+        "threshold": 0.5425213077685827,
+        "accepted": 5,
+        "errors": 4,
+        "coverage": 0.4166666666666667,
+        "risk": 0.8
+      },
+      {
+        "threshold": 0.5068176911649676,
+        "accepted": 6,
+        "errors": 5,
+        "coverage": 0.5,
+        "risk": 0.8333333333333334
+      },
+      {
+        "threshold": 0.4351319063011591,
+        "accepted": 7,
+        "errors": 6,
+        "coverage": 0.5833333333333334,
+        "risk": 0.8571428571428571
+      },
+      {
+        "threshold": 0.4287856679250971,
+        "accepted": 8,
+        "errors": 7,
+        "coverage": 0.6666666666666666,
+        "risk": 0.875
+      },
+      {
+        "threshold": 0.39982494251153383,
+        "accepted": 9,
+        "errors": 8,
+        "coverage": 0.75,
+        "risk": 0.8888888888888888
+      },
+      {
+        "threshold": 0.037195437908635255,
+        "accepted": 10,
+        "errors": 9,
+        "coverage": 0.8333333333333334,
+        "risk": 0.9
+      },
+      {
+        "threshold": 0.03128374967299671,
+        "accepted": 11,
+        "errors": 10,
+        "coverage": 0.9166666666666666,
+        "risk": 0.9090909090909091
+      },
+      {
+        "threshold": 0.030853125148135985,
+        "accepted": 12,
+        "errors": 11,
+        "coverage": 1.0,
+        "risk": 0.9166666666666666
+      }
+    ]
+  },
+  "retrieval_ceiling_at_3": 3,
+  "paper_screen": [
+    {
+      "threshold": 0.25,
+      "papers": 3,
+      "failures": 1,
+      "upper": 0.9339810982694496,
+      "passes": false
+    },
+    {
+      "threshold": 0.5,
+      "papers": 3,
+      "failures": 1,
+      "upper": 0.9339810982694496,
+      "passes": false
+    },
+    {
+      "threshold": 0.75,
+      "papers": 0,
+      "failures": 0,
+      "upper": null,
+      "passes": false
+    },
+    {
+      "threshold": 0.9,
+      "papers": 0,
+      "failures": 0,
+      "upper": null,
+      "passes": false
+    }
+  ],
+  "screened_test": {
+    "threshold": null,
+    "accepted": 0,
+    "coverage": 0.0,
+    "errors": 0,
+    "risk": null
+  },
+  "predictions": [
+    {
+      "paper": "2010.09990",
+      "variant": "direct",
+      "page": 27,
+      "correct": false,
+      "score": 0.03128374967299671
+    },
+    {
+      "paper": "2010.09990",
+      "variant": "paraphrase",
+      "page": 15,
+      "correct": false,
+      "score": 0.037195437908635255
+    },
+    {
+      "paper": "2010.09990",
+      "variant": "short",
+      "page": 36,
+      "correct": false,
+      "score": 0.5068176911649676
+    },
+    {
+      "paper": "2206.08917",
+      "variant": "direct",
+      "page": 33,
+      "correct": false,
+      "score": 0.5967976726553419
+    },
+    {
+      "paper": "2206.08917",
+      "variant": "paraphrase",
+      "page": 33,
+      "correct": false,
+      "score": 0.6003233759372425
+    },
+    {
+      "paper": "2206.08917",
+      "variant": "short",
+      "page": 15,
+      "correct": false,
+      "score": 0.6992683401559157
+    },
+    {
+      "paper": "2202.02541",
+      "variant": "direct",
+      "page": 9,
+      "correct": false,
+      "score": 0.4351319063011591
+    },
+    {
+      "paper": "2202.02541",
+      "variant": "paraphrase",
+      "page": 9,
+      "correct": false,
+      "score": 0.39982494251153383
+    },
+    {
+      "paper": "2202.02541",
+      "variant": "short",
+      "page": 9,
+      "correct": false,
+      "score": 0.5425213077685827
+    },
+    {
+      "paper": "2206.07697",
+      "variant": "direct",
+      "page": 8,
+      "correct": true,
+      "score": 0.7239573582280733
+    },
+    {
+      "paper": "2206.07697",
+      "variant": "paraphrase",
+      "page": 7,
+      "correct": false,
+      "score": 0.4287856679250971
+    },
+    {
+      "paper": "2206.07697",
+      "variant": "short",
+      "page": 6,
+      "correct": false,
+      "score": 0.030853125148135985
+    }
+  ]
+}
