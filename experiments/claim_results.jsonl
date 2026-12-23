@@ -1,0 +1,108 @@
+{"paper": "1706.08566", "page": 6, "table": "1", "text": "SchNet reports MAE of 0.59 kcal/mol on QM9 Energy (N=50,000) [1].", "expected": "supported", "actual": "supported"}
+{"paper": "1706.08566", "page": 6, "table": "1", "text": "SchNet reports MAE of 1.59 kcal/mol on QM9 Energy (N=50,000) [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "1706.08566", "page": 6, "table": "1", "text": "SchNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "1706.08566", "page": 6, "table": "1", "text": "DTNN reports MAE of 0.94 kcal/mol on QM9 Energy (N=50,000) [1].", "expected": "supported", "actual": "supported"}
+{"paper": "1706.08566", "page": 6, "table": "1", "text": "DTNN reports MAE of 1.94 kcal/mol on QM9 Energy (N=50,000) [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "1706.08566", "page": 6, "table": "1", "text": "DTNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2003.03123", "page": 7, "table": "1", "text": "PhysNet reports MAE of 8.15 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2003.03123", "page": 7, "table": "1", "text": "PhysNet reports MAE of 9.15 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2003.03123", "page": 7, "table": "1", "text": "PhysNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2003.03123", "page": 7, "table": "1", "text": "DimeNet reports MAE of 8.02 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2003.03123", "page": 7, "table": "1", "text": "DimeNet reports MAE of 9.02 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2003.03123", "page": 7, "table": "1", "text": "DimeNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2011.14115", "page": 4, "table": "2", "text": "DimeNet reports MAE of 8.02 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2011.14115", "page": 4, "table": "2", "text": "DimeNet reports MAE of 9.02 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2011.14115", "page": 4, "table": "2", "text": "DimeNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2011.14115", "page": 4, "table": "2", "text": "DimeNet++ reports MAE of 6.32 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2011.14115", "page": 4, "table": "2", "text": "DimeNet++ reports MAE of 7.32 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2011.14115", "page": 4, "table": "2", "text": "DimeNet++ generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2102.03150", "page": 7, "table": "II", "text": "DimeNet++ reports MAE of 6.32 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2102.03150", "page": 7, "table": "II", "text": "DimeNet++ reports MAE of 7.32 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2102.03150", "page": 7, "table": "II", "text": "DimeNet++ generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2102.03150", "page": 7, "table": "II", "text": "PaiNN reports MAE of 5.85 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2102.03150", "page": 7, "table": "II", "text": "PaiNN reports MAE of 6.85 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2102.03150", "page": 7, "table": "II", "text": "PaiNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2102.09844", "page": 8, "table": "3", "text": "EGNN reports MAE of 11 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2102.09844", "page": 8, "table": "3", "text": "EGNN reports MAE of 12 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2102.09844", "page": 8, "table": "3", "text": "EGNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2102.09844", "page": 8, "table": "3", "text": "DimeNet++ reports MAE of 6 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2102.09844", "page": 8, "table": "3", "text": "DimeNet++ reports MAE of 7 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2102.09844", "page": 8, "table": "3", "text": "DimeNet++ generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2106.08903", "page": 8, "table": "1", "text": "GemNet-Q reports MAE of 26.4 meV/Å on COLL Forces [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2106.08903", "page": 8, "table": "1", "text": "GemNet-Q reports MAE of 27.4 meV/Å on COLL Forces [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2106.08903", "page": 8, "table": "1", "text": "GemNet-Q generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2106.08903", "page": 8, "table": "1", "text": "DimeNet++ reports MAE of 40 meV/Å on COLL Forces [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2106.08903", "page": 8, "table": "1", "text": "DimeNet++ reports MAE of 41 meV/Å on COLL Forces [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2106.08903", "page": 8, "table": "1", "text": "DimeNet++ generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2101.03164", "page": 7, "table": "II", "text": "GemNet-(T/Q) reports MAE of 9.5 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2101.03164", "page": 7, "table": "II", "text": "GemNet-(T/Q) reports MAE of 10.5 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2101.03164", "page": 7, "table": "II", "text": "GemNet-(T/Q) generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2101.03164", "page": 7, "table": "II", "text": "NequIP (l=3) reports MAE of 8.5 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2101.03164", "page": 7, "table": "II", "text": "NequIP (l=3) reports MAE of 9.5 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2101.03164", "page": 7, "table": "II", "text": "NequIP (l=3) generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2204.05249", "page": 9, "table": "III", "text": "EGNN reports MAE of 11 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2204.05249", "page": 9, "table": "III", "text": "EGNN reports MAE of 12 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2204.05249", "page": 9, "table": "III", "text": "EGNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2204.05249", "page": 9, "table": "III", "text": "Allegro, 3 layers reports MAE of 4.7 meV on QM9 U0 [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2204.05249", "page": 9, "table": "III", "text": "Allegro, 3 layers reports MAE of 5.7 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2204.05249", "page": 9, "table": "III", "text": "Allegro, 3 layers generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2205.06643", "page": 17, "table": "IV", "text": "NequIP reports RMSE of 4.8 meV on 3BPA Energy (300 K) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2205.06643", "page": 17, "table": "IV", "text": "NequIP reports RMSE of 5.8 meV on 3BPA Energy (300 K) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2205.06643", "page": 17, "table": "IV", "text": "NequIP generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2205.06643", "page": 17, "table": "IV", "text": "Linear NequIP reports RMSE of 3.7 meV on 3BPA Energy (300 K) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2205.06643", "page": 17, "table": "IV", "text": "Linear NequIP reports RMSE of 4.7 meV on 3BPA Energy (300 K) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2205.06643", "page": 17, "table": "IV", "text": "Linear NequIP generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2202.02450", "page": 9, "table": "1", "text": "M3GNet reports RMSE of 0.9 meV/atom on single-element Energy (Ni) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2202.02450", "page": 9, "table": "1", "text": "M3GNet reports RMSE of 1.9 meV/atom on single-element Energy (Ni) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2202.02450", "page": 9, "table": "1", "text": "M3GNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2202.02450", "page": 9, "table": "1", "text": "M3GNet-all reports RMSE of 1.9 meV/atom on single-element Energy (Ni) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2202.02450", "page": 9, "table": "1", "text": "M3GNet-all reports RMSE of 2.9 meV/atom on single-element Energy (Ni) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2202.02450", "page": 9, "table": "1", "text": "M3GNet-all generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2010.09990", "page": 11, "table": "2", "text": "CGCNN reports MAE of 0.5105 eV on OC20 Energy (S2EF Test ID) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2010.09990", "page": 11, "table": "2", "text": "CGCNN reports MAE of 1.5105 eV on OC20 Energy (S2EF Test ID) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2010.09990", "page": 11, "table": "2", "text": "CGCNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2010.09990", "page": 11, "table": "2", "text": "SchNet reports MAE of 0.4421 eV on OC20 Energy (S2EF Test ID) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2010.09990", "page": 11, "table": "2", "text": "SchNet reports MAE of 1.4421 eV on OC20 Energy (S2EF Test ID) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2010.09990", "page": 11, "table": "2", "text": "SchNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2206.08917", "page": 12, "table": "3", "text": "SchNet reports MAE of 7.924 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2206.08917", "page": 12, "table": "3", "text": "SchNet reports MAE of 8.924 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2206.08917", "page": 12, "table": "3", "text": "SchNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2206.08917", "page": 12, "table": "3", "text": "DimeNet++ reports MAE of 2.095 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2206.08917", "page": 12, "table": "3", "text": "DimeNet++ reports MAE of 3.095 eV on OC22 Energy (S2EF-Total Test ID · OC22-only) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2206.08917", "page": 12, "table": "3", "text": "DimeNet++ generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2202.02541", "page": 6, "table": "1", "text": "PaiNN reports MAE of 0.012 D on QM9 µ [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2202.02541", "page": 6, "table": "1", "text": "PaiNN reports MAE of 1.012 D on QM9 µ [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2202.02541", "page": 6, "table": "1", "text": "PaiNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2202.02541", "page": 6, "table": "1", "text": "ET reports MAE of 0.011 D on QM9 µ [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2202.02541", "page": 6, "table": "1", "text": "ET reports MAE of 1.011 D on QM9 µ [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2202.02541", "page": 6, "table": "1", "text": "ET generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2206.07697", "page": 8, "table": "1", "text": "MACE reports MAE of 6.6 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2206.07697", "page": 8, "table": "1", "text": "MACE reports MAE of 7.6 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2206.07697", "page": 8, "table": "1", "text": "MACE generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2206.07697", "page": 8, "table": "1", "text": "Allegro reports MAE of 7.3 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "supported", "actual": "insufficient"}
+{"paper": "2206.07697", "page": 8, "table": "1", "text": "Allegro reports MAE of 8.3 meV/Å on rMD17 Forces (Aspirin) [1].", "expected": "contradicted", "actual": "insufficient"}
+{"paper": "2206.07697", "page": 8, "table": "1", "text": "Allegro generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2102.05013", "page": 8, "table": "2", "text": "SphereNet reports MAE of 0.0245 D on QM9 µ [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2102.05013", "page": 8, "table": "2", "text": "SphereNet reports MAE of 1.0245 D on QM9 µ [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2102.05013", "page": 8, "table": "2", "text": "SphereNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2102.05013", "page": 8, "table": "2", "text": "PaiNN reports MAE of 0.012 D on QM9 µ [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2102.05013", "page": 8, "table": "2", "text": "PaiNN reports MAE of 1.012 D on QM9 µ [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2102.05013", "page": 8, "table": "2", "text": "PaiNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2204.02782", "page": 8, "table": "2", "text": "SchNet reports MAE of 1400 meV on OC20 Energy (S2EF validation · train OC-2M) [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2204.02782", "page": 8, "table": "2", "text": "SchNet reports MAE of 1401 meV on OC20 Energy (S2EF validation · train OC-2M) [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2204.02782", "page": 8, "table": "2", "text": "SchNet generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2204.02782", "page": 8, "table": "2", "text": "DimeNet++ reports MAE of 805 meV on OC20 Energy (S2EF validation · train OC-2M) [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2204.02782", "page": 8, "table": "2", "text": "DimeNet++ reports MAE of 806 meV on OC20 Energy (S2EF validation · train OC-2M) [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2204.02782", "page": 8, "table": "2", "text": "DimeNet++ generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2206.11990", "page": 7, "table": "1", "text": "DimeNet++ reports MAE of 6 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2206.11990", "page": 7, "table": "1", "text": "DimeNet++ reports MAE of 7 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2206.11990", "page": 7, "table": "1", "text": "DimeNet++ generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2206.11990", "page": 7, "table": "1", "text": "Equiformer reports MAE of 6.59 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2206.11990", "page": 7, "table": "1", "text": "Equiformer reports MAE of 7.59 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2206.11990", "page": 7, "table": "1", "text": "Equiformer generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2306.12059", "page": 10, "table": "5", "text": "EGNN reports MAE of 11 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2306.12059", "page": 10, "table": "5", "text": "EGNN reports MAE of 12 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2306.12059", "page": 10, "table": "5", "text": "EGNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}
+{"paper": "2306.12059", "page": 10, "table": "5", "text": "PaiNN reports MAE of 5.85 meV on QM9 U0 [1].", "expected": "supported", "actual": "supported"}
+{"paper": "2306.12059", "page": 10, "table": "5", "text": "PaiNN reports MAE of 6.85 meV on QM9 U0 [1].", "expected": "contradicted", "actual": "contradicted"}
+{"paper": "2306.12059", "page": 10, "table": "5", "text": "PaiNN generalizes better on unseen datasets [1].", "expected": "insufficient", "actual": "insufficient"}

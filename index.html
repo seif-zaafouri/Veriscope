@@ -154,6 +154,16 @@ th{color:var(--gray);font-size:13px}
 .cells .row b{font-variant-numeric:tabular-nums}
 .cells button{min-height:30px}
 #selection small{display:block}
+.claim{display:block;border-left:2px solid #99a9c2;padding:2px 12px;margin:12px 0;overflow-wrap:anywhere;font-size:15px}
+.claim[data-status=supported]{border-color:#254fdb}
+.claim[data-status=contradicted]{border-color:#ab3925}
+.claim[data-status=contradicted] strong{color:#9c321f}
+.claim strong{font-size:13px;display:block;margin-bottom:4px}
+.claim small{display:block;margin:6px 0}
+.claim details{white-space:normal}
+.claim pre{white-space:pre-wrap}
+.cells form{margin:8px 0}
+.cells form input{min-width:0}
 </style>
 <header><div class=brand><svg viewBox="0 0 30 30"><path d="M1 3h12l3 4h13v4H14l-3-4H1zm0 9h12l3 4h13v4H14l-3-4H1zm0 9h11l3 4H1z"/></svg>PaperTrace</div>
 <nav aria-label="Espace de travail">

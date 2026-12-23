@@ -469,8 +469,12 @@ async function ask(id,synthesize) {
           if (external) info.textContent += msg.usd == null ? ' · coût indisponible' : ' · ≈ '+msg.usd.toFixed(6)+' USD'
         } else if (msg.type === 'done') {
           citedText(draft,msg)
-          turns.push({question,answer:msg.answer})
-          info.textContent += ' · Vérifie les affirmations dans les sources.'
+          if (msg.claims?.length) {
+            draft.replaceChildren()
+            for (const check of msg.claims) showClaim(draft,check,msg.citations)
+            if (msg.claims.every(c=>c.status==='supported')) turns.push({question,answer:msg.answer})
+          }
+          info.textContent += ' · Contrôle des sources, pertinence à vérifier.'
           el('q').value = ''
           finished = true
         } else if (msg.type === 'abstain' || msg.type === 'error') {
@@ -540,6 +544,7 @@ function showCells(parent, cells) {
         renderSelection()
       }
     }
+    checkForm(rows,visible[0])
     detail(rows,'En-tête et lignes sources',[visible[0].header,...new Set(visible.map(c=>c.row))].join('\n'))
   }
   choice.onchange()
@@ -594,3 +599,48 @@ function locatePage() {
 }
 el('tablepage').oninput = locatePage
 el('file').onchange = () => { el('tablepage').value = ''; locatePage() }
+
+function showClaim(parent, check, citations) {
+  const box = add(parent,'div')
+  box.className = 'claim'
+  box.dataset.status = check.status
+  const labels = {supported:'Confirmé par la source',contradicted:'Contredit par la source',insufficient:'Preuves insuffisantes'}
+  add(box,'strong',labels[check.status])
+  const line = add(box,'span')
+  citedText(line,{answer:check.text+' '+check.refs.map(n=>'['+n+']').join(' '),citations})
+  add(box,'small',check.reason)
+  for (const proof of check.evidence) {
+    const location = '['+proof.ref+']'+(proof.table ? ' · Tableau '+proof.table : '')
+    detail(box,location+' · Voir la preuve',[proof.context,proof.header,proof.row].filter(Boolean).join('\n'))
+  }
+}
+
+function checkForm(parent, cell) {
+  const panel = add(parent,'details')
+  add(panel,'summary','Vérifier une affirmation')
+  const form = add(panel,'form')
+  const field = add(form,'input')
+  field.setAttribute('aria-label','Affirmation à vérifier')
+  field.required = true
+  field.maxLength = 500
+  field.value = cell.model+' rapporte une '+cell.metric+' de '+cell.value+' '+cell.unit+
+    ' sur '+(cell.dataset || '?')+' '+cell.target+(cell.protocol ? ' ('+cell.protocol+')' : '')
+  const submit = add(form,'button','Vérifier dans ce tableau')
+  const result = add(panel,'div')
+  result.setAttribute('aria-live','polite')
+  form.onsubmit = async e => {
+    e.preventDefault()
+    result.textContent = 'Lecture de la page…'
+    field.readOnly = submit.disabled = true
+    try {
+      const res = await fetch('/verify',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({file:cell.file,page:cell.page,table:cell.table,text:field.value})})
+      const data = await res.json()
+      if (!res.ok) throw Error(typeof data.detail==='string'?data.detail:'Affirmation non valide.')
+      result.replaceChildren()
+      showClaim(result,data,[{id:1,file:cell.file,page:cell.page}])
+    } catch (err) {result.textContent=err.message}
+    finally {field.readOnly = submit.disabled = false}
+  }
+  field.oninput = () => result.replaceChildren()
+}

@@ -9,6 +9,8 @@ from experiments.retrieval import Retrieval, Unavailable, configured
 from sqlalchemy.exc import SQLAlchemyError
 import inference
 import chat
+import claims
+from pydantic import BaseModel, ConfigDict, Field
 import research
 from fastapi.responses import StreamingResponse
 import workspace
@@ -255,3 +257,27 @@ def investigate(body: chat.Request, mode: Mode = "bm25", budget: int = Query(5, 
     state = research.run(index, body.question, mode, budget, limit)
     return StreamingResponse(research.events(state, body, model), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+class CheckClaim(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    text: str = Field(min_length=2,max_length=500)
+    file: str = Field(min_length=1,max_length=255)
+    page: int = Field(ge=1)
+    table: str = Field(min_length=1,max_length=30)
+
+
+@app.post("/verify")
+def verify_statement(body: CheckClaim):
+    try:
+        page = claims.load_page(body.file,body.page,body.table)
+    except (ValueError, OSError, RuntimeError, claims.pdfium.PdfiumError) as exc:
+        raise HTTPException(422,"PDF illisible.") from exc
+    if not page.cells:
+        raise HTTPException(422,"Aucune mesure disponible dans ce tableau.")
+    if "[" in body.text or "]" in body.text:
+        raise HTTPException(422,"La référence est ajoutée automatiquement.")
+    statement = body.text.rstrip(".!?").strip()+" [1]"
+    if len(list(claims.split(statement))) != 1:
+        raise HTTPException(422,"Saisis une seule affirmation.")
+    return claims.verify(statement, {1:page})[0]

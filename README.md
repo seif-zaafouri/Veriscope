@@ -171,6 +171,37 @@ The original search, chat and QM9 comparison remain available.
 
 [Development benchmark and failure cases](experiments/research.md)
 
+## Verify a claim
+
+Go to Recherche → Tableaux, choose a PDF and open a result. Expand
+**Vérifier une affirmation** under the extracted values. Edit the example
+and press **Vérifier dans ce tableau**. The server reopens the selected
+page. This works without a model, API key or remote inference.
+
+With PaiNN (2102.03150.pdf, PDF page 7, Table II), try these statements.
+
+- PaiNN reports 5.85 meV on QM9 U0
+- PaiNN rapporte une MAE de 4,12 meV sur QM9 U₀
+- PaiNN generalizes better than EGNN
+
+The first matches a cell. The second conflicts with that cell. The last
+does not follow from an error metric. A verdict is relative to the cited
+source, not a guarantee of scientific validity.
+
+Both streaming endpoints now return a claims array in the final done event.
+The verifier inspects the cited PDF pages locally. It splits sentences and
+some coordinated measurement clauses, then checks explicit values against
+the parsed rows. For prose it checks literal reproduction and a narrow
+English negation pattern. A paraphrase often yields insufficient evidence.
+Only fully supported turns enter subsequent prompts through the UI.
+Disputed and unverified drafts remain visible with labels for inspection.
+
+POST /verify takes a JSON object with file, page, table (string) and
+text (one statement without citation markers). The response contains
+status, reason, refs and evidence. The selected table scopes quantitative
+checks. Literal prose is checked against the page. Server-side file and
+page validation also apply here. See [the contrastive test](experiments/claims.md).
+
 ## Cited conversations
 
 In Recherche → Passages, choose a ranking method and model. Rechercher

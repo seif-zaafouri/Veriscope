@@ -10,6 +10,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 import inference
+import claims
 
 ENDPOINTS = {
     "ollama": "http://127.0.0.1:11434/api/chat",
@@ -183,7 +184,8 @@ def stream(req, model, hits):
             yield event("abstain", message="Preuves insuffisantes ou références invalides. Consulte les extraits.")
             return
         citations = [dict(id=i, file=hits[i-1]["file"], page=hits[i-1]["page"]) for i in refs]
-        yield event("done", answer=answer, citations=citations)
+        checks = claims.audit(answer, citations)
+        yield event("done", answer=answer, citations=citations, claims=checks)
     except ChatError as exc:
         yield event("error", message=str(exc))
     except (httpx.HTTPError, ImportError, OSError, RuntimeError, ValueError, KeyError, TypeError, IndexError, AttributeError):
