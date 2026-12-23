@@ -163,14 +163,15 @@ def event(kind, **data):
     return json.dumps(dict(type=kind, **data), ensure_ascii=False) + "\n"
 
 
-def stream(req, model, hits):
+def stream(req, model, hits, feedback=''):
     yield event("sources", hits=hits, model=model)
     if not hits:
         yield event("abstain", message="Aucun passage trouvé.")
         return
     usage, answer = {}, ""
     try:
-        for token in generate(req.provider, model, prompt(req, hits), usage):
+        question = prompt(req, hits) + ("\n"+feedback if feedback else "")
+        for token in generate(req.provider, model, question, usage):
             if not token:
                 continue
             answer += token

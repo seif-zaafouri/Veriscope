@@ -20,6 +20,7 @@ function detail(parent, title, text) {
 function select(mode) {
   cancelChat()
   tab = mode
+  correctionOption()
   el("selection").hidden = mode !== "tables" || !el("selection").childElementCount
   el('depth').hidden = el('dialog').hidden = el('generator').hidden = mode !== 'search'
   el('threadbar').hidden = mode !== 'search' || !el('dialog').childElementCount
@@ -340,6 +341,7 @@ fetch('/providers').then(r => r.json()).then(models => {
     add(provider,'option',name==='gguf' ? labels[name] : labels[name]+' · '+model).value = name
   }
   provider.value = models.gguf ? 'gguf' : 'ollama'
+  correctionOption()
 }).catch(()=>{el('note').textContent='Configuration inaccessible.'})
 
 function cancelChat() {
@@ -376,7 +378,13 @@ function citedText(node, result) {
   }
 }
 
+function correctionOption() {
+  el('correction').hidden = tab !== 'search' || !el('multi').checked ||
+    !['gguf','ollama'].includes(el('provider').value)
+}
+provider.onchange = correctionOption
 el('multi').onchange = () => {
+  correctionOption()
   el('go').textContent = el('multi').checked ? 'Explorer' : 'Rechercher'
   el('hint').textContent = el('multi').checked
     ? 'Explorer cherche les sources sans LLM. Poser la question ajoute une synthèse si chaque sujet est couvert.'
@@ -420,7 +428,8 @@ async function ask(id,synthesize) {
   el('note').textContent = 'Recherche des passages…'
   let finished = false, passages = []
   try {
-    const url = deep ? '/research?synthesize='+synthesize+'&mode=' : '/chat?mode='
+    const correct = deep && synthesize && !external && el('correct').checked
+    const url = deep ? '/research?synthesize='+synthesize+'&correct='+correct+'&mode=' : '/chat?mode='
     const res = await fetch(url+encodeURIComponent(el('mode').value),{
       method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
       body:JSON.stringify({provider:name,question,history:synthesize ? turns.slice(-3) : [],allow_external:external})
@@ -437,7 +446,11 @@ async function ask(id,synthesize) {
       for (const line of lines) {
         if (!line) continue
         const msg = JSON.parse(line)
-        if (msg.type === 'audit') {
+        if (msg.type === 'retry') {
+          el('note').textContent = 'Nouvelle vérification en cours…'
+          const why = {coverage:'Sujet non couvert',unsupported:'Affirmation non vérifiée',references:'Références insuffisantes'}
+          add(card,'small',why[msg.reason]+' · Nouvelle recherche « '+msg.query+' »')
+        } else if (msg.type === 'audit') {
           routeDetails(card,msg)
         } else if (msg.type === 'sources') {
           passages = msg.hits

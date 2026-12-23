@@ -136,8 +136,8 @@ th{color:var(--gray);font-size:13px}
 #threadbar{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--gray)}
 #threadbar button{color:var(--blue)}
 #generator{flex-basis:100%}
-#depth{flex-basis:100%;display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px}
-#depth input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+#depth,#correction{flex-basis:100%;display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px}
+#depth input,#correction input{width:16px;height:16px;accent-color:var(--blue);margin:0}
 #dialog .route{border-left:2px solid #b1c4ff;padding-left:12px;font-size:14px}
 #dialog .route li{margin:8px 0}
 #dialog .route ol{padding-left:18px}
@@ -199,6 +199,7 @@ th{color:var(--gray);font-size:13px}
 <label class="pair" hidden>Critère<select id="goal"><option value="matched">Mêmes partitions</option><option value="reported">Scores publiés</option></select></label>
 <label class="pair" hidden>Tables max.<select id="budget"><option>2</option><option>1</option></select></label>
 <label id="depth" hidden><input id="multi" type="checkbox"> Recherche approfondie</label>
+<label id="correction" hidden><input id="correct" type="checkbox"> Vérifier et réessayer une fois</label>
 <label id="generator" hidden>Modèle de réponse<select id="provider"></select></label>
 <button id="go" class="btn primary">Rechercher</button><button id="ask" class="btn" value="ask">Poser la question</button>
 </form>

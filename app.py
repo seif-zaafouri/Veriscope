@@ -12,6 +12,7 @@ import chat
 import claims
 from pydantic import BaseModel, ConfigDict, Field
 import research
+import repair
 from fastapi.responses import StreamingResponse
 import workspace
 from typing import Literal
@@ -251,11 +252,14 @@ def converse(body: chat.Request, mode: Mode = "fusion"):
 
 @app.post("/research")
 def investigate(body: chat.Request, mode: Mode = "bm25", budget: int = Query(5, ge=1, le=5),
-                synthesize: bool = False):
+                synthesize: bool = False, correct: bool = False):
+    if correct and (not synthesize or body.provider in chat.REMOTE):
+        raise HTTPException(422, "La correction nécessite une synthèse locale.")
     model = selected_model(body) if synthesize else None
     limit = 3 if model and body.provider == "gguf" else 5
     state = research.run(index, body.question, mode, budget, limit)
-    return StreamingResponse(research.events(state, body, model), media_type="application/x-ndjson",
+    stream = repair.events(index, state, body, model) if correct else research.events(state, body, model)
+    return StreamingResponse(stream, media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 

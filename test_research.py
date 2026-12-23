@@ -81,3 +81,64 @@ class ResearchTests(TestCase):
         self.assertEqual(state["decision"],"ready")
         self.assertEqual(state["hits"][0]["page"],1)
         self.assertIn("Graph Neural Networks (EGNNs)", state["hits"][0]["text"])
+
+    def test_repair(self):
+        import claims
+        def page(file, number):
+            return claims.Page(file,number,next(r["text"] for r in self.index.rows if r["file"]==file),[])
+        def generate(name, model, prompt, usage):
+            usage.update(input=12,output=4)
+            if "previous draft failed" not in prompt:
+                return ["Unsupported draft [1]"]
+            return ["[1] Atlas energy prediction improves with training.\n[2] Boreal energy prediction uses pretraining."]
+        with patch("claims.load_page",side_effect=page), patch("chat.generate",side_effect=generate) as llm:
+            events = self.ask(correct=True)
+        self.assertEqual(llm.call_count,2)
+        self.assertEqual(events[-1]["type"],"done")
+        self.assertEqual(events[-2]["tokens"],dict(input=24,output=8))
+        self.assertNotIn("Unsupported draft",str(events))
+        self.assertEqual(len(events[1]["steps"]),4)
+
+    def test_budget_and_failure(self):
+        for budget, calls in [(3,1),(5,2)]:
+            with patch("chat.generate",return_value=["No citation"]) as model:
+                events = self.ask(correct=True,budget=budget)
+                self.assertEqual(events[-1]["type"],"abstain")
+                self.assertEqual(model.call_count,calls)
+                self.assertFalse(any(e["type"]=="delta" for e in events))
+
+    def test_no_external_retries(self):
+        with patch("chat.generate") as model:
+            body=dict(self.body,provider="openai",allow_external=True)
+            self.assertEqual(self.client.post("/research?synthesize=true&correct=true",json=body).status_code,422)
+            model.assert_not_called()
+
+    def test_no_retry_when_verified(self):
+        import claims
+        self.body["question"] = "Atlas energy prediction"
+        page = claims.Page("a.pdf",1,"Atlas energy prediction improves with training.",[])
+        with patch("claims.load_page",return_value=page), patch("chat.generate",return_value=[
+                "Atlas energy prediction improves with training [1]."]) as llm:
+            events = self.ask(correct=True)
+            self.assertEqual(events[-1]["type"],"done")
+            self.assertEqual(llm.call_count,1)
+
+    def test_no_retry_on_provider_error(self):
+        import chat
+        with patch("chat.generate",side_effect=chat.ChatError("offline")) as llm:
+            self.assertEqual(self.ask(correct=True)[-1]["type"],"error")
+            self.assertEqual(llm.call_count,1)
+
+    def test_missing_subject_stays_blocked(self):
+        self.body["question"]="Compare Atlas and Absent on energy prediction"
+        with patch("chat.generate") as llm:
+            self.assertEqual(self.ask(correct=True)[-1]["type"],"abstain")
+            llm.assert_not_called()
+
+    def test_repair_truncation_never_releases_draft(self):
+        import chat
+        with patch("chat.generate",side_effect=[["Missing refs"],chat.ChatError("Réponse tronquée.")]) as llm:
+            events = self.ask(correct=True)
+            self.assertEqual(events[-1]["type"],"error")
+            self.assertEqual(llm.call_count,2)
+            self.assertNotIn("Missing refs",str(events))

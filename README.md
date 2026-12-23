@@ -289,3 +289,21 @@ The server checks cited text locally with a quantized DeBERTa model when
 literal matching is inconclusive. The default installation keeps the
 literal reader. The numeric reader retains priority in either mode.
 See [the paired replay and its limits](experiments/nli/README.md).
+
+### Retry a local research answer
+
+Choose a local model, enable **Recherche approfondie** and check
+**Vérifier et réessayer une fois** before asking a question. The server
+holds the draft until every claim passes verification and citations cover
+the search tasks. The optional English NLI reader improves paraphrase
+handling. Without it, many paraphrases will be withheld.
+
+The API equivalent is POST /research?synthesize=true&correct=true.
+The default path is unchanged. Correction accepts GGUF and Ollama only.
+It permits two generations in total and uses the original search budget
+(default five searches, including the retry). An initial evidence block
+or a provider error stops the run. A retry event gives the reason and
+query. The final sources and citations share one numbering scheme.
+The usage event includes both attempts and totals where available.
+
+See [the paired Qwen run](experiments/repair.md) for costs and failures.
