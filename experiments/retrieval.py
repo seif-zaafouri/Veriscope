@@ -30,13 +30,17 @@ class BM25:
         avg = sum(lengths.values()) / max(1, len(docs)) or 1
         self.norm = {i: 1.2 * (0.25 + 0.75 * length / avg) for i, length in lengths.items()}
 
-    def search(self, question):
+    def scores(self, question):
         scores = Counter()
         for term in sorted(set(tokens(question))):
             hits = self.postings.get(term, [])
             weight = log1p((len(self.norm) - len(hits) + 0.5) / (len(hits) + 0.5))
             for i, count in hits:
                 scores[i] += weight * count * 2.2 / (count + self.norm[i])
+        return scores
+
+    def search(self, question):
+        scores = self.scores(question)
         return sorted(scores, key=lambda i: (-scores[i], i))
 
 

@@ -1,0 +1,682 @@
+{
+  "cutoffs": {
+    "0.05": 0.6274723369256359,
+    "0.1": 0.3024348900995566,
+    "0.2": 0.1490735470583252,
+    "0.3": 0.0
+  },
+  "rows": [
+    {
+      "title": "Nikola_Tesla",
+      "id": "56e0f019231d4119001ac471",
+      "gold": 176,
+      "top": 167,
+      "score": 0.6274723369256359,
+      "split": "cal",
+      "sizes": {
+        "0.05": 160,
+        "0.1": 19,
+        "0.2": 4,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Prime_number",
+      "id": "57299a6f6aef051400155017",
+      "gold": 1757,
+      "top": 1757,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 26,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "French_and_Indian_War",
+      "id": "573406d1d058e614000b6804",
+      "gold": 2017,
+      "top": 2017,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 10,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Harvard_University",
+      "id": "5727d3843acd2414000ded6a",
+      "gold": 1366,
+      "top": 1366,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 11,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Newcastle_upon_Tyne",
+      "id": "57268731f1498d1400e8e2e4",
+      "gold": 970,
+      "top": 970,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 1,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Geology",
+      "id": "57265f605951b619008f70df",
+      "gold": 913,
+      "top": 913,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 2,
+        "0.1": 2,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Economic_inequality",
+      "id": "572a12381d0469140077972f",
+      "gold": 1432,
+      "top": 1432,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 36,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Victoria_(Australia)",
+      "id": "570d47b8b3d812140066d62d",
+      "gold": 524,
+      "top": 524,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 8,
+        "0.1": 2,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Warsaw",
+      "id": "57335ddbd058e614000b5933",
+      "gold": 86,
+      "top": 86,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 24,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Southern_California",
+      "id": "570614ff52bb89140068988d",
+      "gold": 481,
+      "top": 481,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 35,
+        "0.1": 2,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Teacher",
+      "id": "56e7788200c9c71400d77184",
+      "gold": 338,
+      "top": 338,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 54,
+        "0.1": 3,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Intergovernmental_Panel_on_Climate_Change",
+      "id": "572944e03f37b319004781e2",
+      "gold": 1662,
+      "top": 1664,
+      "score": 0.1055171917345219,
+      "split": "cal",
+      "sizes": {
+        "0.05": 18,
+        "0.1": 7,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Chloroplast",
+      "id": "57296f85af94a219006aa404",
+      "gold": 1706,
+      "top": 1706,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 17,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Huguenot",
+      "id": "57107c24a58dae1900cd69ea",
+      "gold": 537,
+      "top": 537,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 5,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Construction",
+      "id": "572750e8dd62a815002e9af0",
+      "gold": 1314,
+      "top": 1314,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 15,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "1973_oil_crisis",
+      "id": "57265bdfdd62a815002e82a1",
+      "gold": 684,
+      "top": 684,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 13,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Yuan_dynasty",
+      "id": "57287ccb2ca10214002da3de",
+      "gold": 1571,
+      "top": 1571,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 24,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "American_Broadcasting_Company",
+      "id": "5726ec6ff1498d1400e8eff4",
+      "gold": 1066,
+      "top": 1066,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 11,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Pharmacy",
+      "id": "5726e313f1498d1400e8eeb2",
+      "gold": 1209,
+      "top": 1209,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 17,
+        "0.1": 2,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Victoria_and_Albert_Museum",
+      "id": "5726b6e05951b619008f7b9c",
+      "gold": 1007,
+      "top": 1031,
+      "score": 0.20066667655863912,
+      "split": "cal",
+      "sizes": {
+        "0.05": 56,
+        "0.1": 13,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Sky_(United_Kingdom)",
+      "id": "570961aa200fba1400367f15",
+      "gold": 490,
+      "top": 490,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 49,
+        "0.1": 5,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Martin_Luther",
+      "id": "56f8907faef23719006261b5",
+      "gold": 416,
+      "top": 416,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 14,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Steam_engine",
+      "id": "57113ba6b654c5140001fc22",
+      "gold": 580,
+      "top": 580,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 10,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "European_Union_law",
+      "id": "572699db5951b619008f779d",
+      "gold": 757,
+      "top": 757,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 32,
+        "0.1": 3,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Force",
+      "id": "5737aafd1c456719005744fe",
+      "gold": 2066,
+      "top": 2066,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 6,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Kenya",
+      "id": "57291b461d0469140077904d",
+      "gold": 1622,
+      "top": 160,
+      "score": 0.22667568726090714,
+      "split": "cal",
+      "sizes": {
+        "0.05": 52,
+        "0.1": 4,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Apollo_program",
+      "id": "5725e36f89a1e219009ac03a",
+      "gold": 730,
+      "top": 741,
+      "score": 0.325543851487223,
+      "split": "cal",
+      "sizes": {
+        "0.05": 31,
+        "0.1": 5,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Rhine",
+      "id": "572fe41e04bcaa1900d76e4e",
+      "gold": 1767,
+      "top": 1767,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 5,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Civil_disobedience",
+      "id": "5728e3c33acd2414000e0133",
+      "gold": 1286,
+      "top": 1283,
+      "score": 0.08909075996093851,
+      "split": "cal",
+      "sizes": {
+        "0.05": 39,
+        "0.1": 10,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Black_Death",
+      "id": "57264845f1498d1400e8db0c",
+      "gold": 890,
+      "top": 1186,
+      "score": 0.3024348900995566,
+      "split": "cal",
+      "sizes": {
+        "0.05": 67,
+        "0.1": 6,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Computational_complexity_theory",
+      "id": "56e1efa0e3433e140042321d",
+      "gold": 279,
+      "top": 278,
+      "score": 0.1490735470583252,
+      "split": "cal",
+      "sizes": {
+        "0.05": 23,
+        "0.1": 5,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Normans",
+      "id": "56de4c324396321400ee27ab",
+      "gold": 144,
+      "top": 144,
+      "score": 0.0,
+      "split": "cal",
+      "sizes": {
+        "0.05": 7,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Super_Bowl_50",
+      "id": "56bf23363aeaaa14008c952f",
+      "gold": 7,
+      "top": 0,
+      "score": 0.012171787168084092,
+      "split": "test",
+      "sizes": {
+        "0.05": 29,
+        "0.1": 6,
+        "0.2": 3,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Ctenophora",
+      "id": "57269016708984140094ca42",
+      "gold": 835,
+      "top": 835,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 12,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Fresno,_California",
+      "id": "5725fcbe271a42140099d3b0",
+      "gold": 862,
+      "top": 862,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 1,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Oxygen",
+      "id": "571c3a685efbb31900334db5",
+      "gold": 620,
+      "top": 620,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 31,
+        "0.1": 3,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Immune_system",
+      "id": "572a0f073f37b31900478681",
+      "gold": 1271,
+      "top": 1271,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 1,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Islamism",
+      "id": "57302700a23a5019007fce8c",
+      "gold": 1874,
+      "top": 1874,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 15,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Private_school",
+      "id": "57274d9bf1498d1400e8f5fa",
+      "gold": 1335,
+      "top": 1335,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 9,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Jacksonville,_Florida",
+      "id": "57280e1aff5b5019007d9bef",
+      "gold": 1382,
+      "top": 1382,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 82,
+        "0.1": 6,
+        "0.2": 2,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Imperialism",
+      "id": "57308ddc396df919000961a6",
+      "gold": 1895,
+      "top": 1895,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 106,
+        "0.1": 10,
+        "0.2": 3,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Packet_switching",
+      "id": "572643de5951261400b5195c",
+      "gold": 881,
+      "top": 881,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 1,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Scottish_Parliament",
+      "id": "572faf74b2c2fd140056834a",
+      "gold": 1814,
+      "top": 1814,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 4,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Genghis_Khan",
+      "id": "5727404b708984140094db5d",
+      "gold": 1191,
+      "top": 1191,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 3,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "University_of_Chicago",
+      "id": "572871bc4b864d1900164a05",
+      "gold": 1541,
+      "top": 1541,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 6,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Amazon_rainforest",
+      "id": "5729f0db6aef051400155126",
+      "gold": 793,
+      "top": 793,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 9,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "Doctor_Who",
+      "id": "57283dbeff5b5019007d9fc9",
+      "gold": 1506,
+      "top": 1506,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 5,
+        "0.1": 2,
+        "0.2": 1,
+        "0.3": 1
+      }
+    },
+    {
+      "title": "United_Methodist_Church",
+      "id": "5730afed069b53140083225f",
+      "gold": 1939,
+      "top": 1939,
+      "score": 0.0,
+      "split": "test",
+      "sizes": {
+        "0.05": 4,
+        "0.1": 1,
+        "0.2": 1,
+        "0.3": 1
+      }
+    }
+  ]
+}

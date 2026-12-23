@@ -1,0 +1,50 @@
+name: PaperTrace
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ephemeral
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover
+        env:
+          TEST_PG_URL: postgresql+psycopg://postgres:ephemeral@localhost:5432/postgres
+      - run: node --check workspace.js
+      - run: docker compose -f compose.yaml -f compose.vector.yaml config --quiet
+        env:
+          POSTGRES_PASSWORD: ephemeral
+      - run: docker build -t papertrace:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name reader -p 127.0.0.1:8000:8000 papertrace:ci
+          curl -fsS --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/status
+          docker stop reader
+      - name: Package tested container
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: docker save papertrace:ci | gzip > papertrace.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: papertrace-image
+          path: papertrace.tar.gz
+          retention-days: 7

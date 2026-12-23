@@ -1,5 +1,8 @@
 """Local, page-aware PDF retrieval with optional Ollama synthesis."""
 from io import BytesIO
+from functools import lru_cache
+from threading import BoundedSemaphore
+from operations import Measure, metrics
 from threading import Lock
 from fastapi import HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
@@ -28,6 +31,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 ROOT = Path(__file__).parent
 app = FastAPI(title="PaperTrace")
 app.include_router(workspace.router)
+app.add_middleware(Measure)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 
 
@@ -60,6 +64,7 @@ class Index:
                     self.rows.append(dict(file=name, page=page, text=chunk))
                 if start + 160 >= len(words):
                     break
+        self.cached_search = lru_cache(maxsize=128)(self._search)
         self.retriever = Retrieval([r["text"] for r in self.rows])
         if self.rows:
             for key, analyzer, span in [("words", "word", (1, 2)), ("chars", "char_wb", (3, 5))]:
@@ -67,6 +72,11 @@ class Index:
                 self.models[key] = vec, vec.fit_transform(r["text"] for r in self.rows)
 
     def search(self, query, mode="fusion", k=5):
+        if mode in ("fusion","bm25","words","chars") and len(query) <= 500 and k <= 10:
+            return [dict(r) for r in self.cached_search(query, mode, k)]
+        return self._search(query, mode, k)
+
+    def _search(self, query, mode, k):
         if not self.rows:
             return []
         if mode not in ("fusion", "words", "chars"):
@@ -119,6 +129,11 @@ def status():
     return dict(chunks=len(index.rows), warnings=warnings, models=configured())
 
 
+@app.get("/metrics")
+def counters():
+    return dict(http=metrics.snapshot(), search_cache=index.cached_search.cache_info()._asdict())
+
+
 Mode = Literal["words", "chars", "fusion", "bm25", "dense", "hybrid", "rerank",
                "specter", "specter_hybrid", "specter_rerank"]
 
@@ -144,6 +159,7 @@ def script():
 
 
 import_lock = Lock()
+import_slots = BoundedSemaphore(2)
 MAX_BYTES = 24 * 1024 * 1024
 
 
@@ -198,6 +214,15 @@ async def upload(request: Request, file: str = Query(max_length=150)):
         raise HTTPException(415, "PDF requis.")
     if not re.fullmatch(r"[\w(][\w .()+,\-]*\.pdf", file):
         raise HTTPException(422, "Renomme le fichier, par exemple article.pdf.")
+    if not import_slots.acquire(blocking=False):
+        raise HTTPException(429, "Deux imports sont déjà en cours.", headers={"Retry-After":"3"})
+    try:
+        return await receive_pdf(request,file)
+    finally:
+        import_slots.release()
+
+
+async def receive_pdf(request, file):
     content = bytearray()
     async for part in request.stream():
         if len(content) + len(part) > MAX_BYTES:
@@ -257,8 +282,9 @@ def investigate(body: chat.Request, mode: Mode = "bm25", budget: int = Query(5, 
         raise HTTPException(422, "La correction nécessite une synthèse locale.")
     model = selected_model(body) if synthesize else None
     limit = 3 if model and body.provider == "gguf" else 5
-    state = research.run(index, body.question, mode, budget, limit)
-    stream = repair.events(index, state, body, model) if correct else research.events(state, body, model)
+    snapshot = index
+    state = research.run(snapshot, body.question, mode, budget, limit)
+    stream = repair.events(snapshot, state, body, model) if correct else research.events(state, body, model)
     return StreamingResponse(stream, media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
