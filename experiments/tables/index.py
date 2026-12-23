@@ -24,7 +24,7 @@ def numeric(line):
     return len(numbers) >= 3 or (len(numbers) == 2 and len(line.split()) <= 5)
 
 
-def extract(pages):
+def extract(pages, *, with_lines=False):
     section = ""
     for page, text in pages.items():
         lines = [s.strip() for s in text.splitlines() if s.strip()]
@@ -53,8 +53,13 @@ def extract(pages):
             group = chunks[-1] if below else chunks[0]
             body = block[max(0, group[0]-3):group[-1]+1]
             local = [s for s in lines[:start] if s in heads]
-            yield Table(page, CAPTION.match(lines[start])[1].upper(),
+            table = Table(page, CAPTION.match(lines[start])[1].upper(),
                         local[-1] if local else section, " ".join(lines[start:stop]), " ".join(body))
+            if with_lines:
+                # Keep wrapped headers, which may start above the searchable snippet.
+                yield table, block[max(0, group[0]-12):group[-1]+1]
+            else:
+                yield table
         if heads:
             section = heads[-1]
 
@@ -84,7 +89,8 @@ class Paper:
         if not self.pages:
             raise ValueError("No extractable text. Run OCR first.")
         self.prose = Channel([" ".join(pages[i].split()) for i in self.pages])
-        self.tables = list(extract(pages))
+        self.blocks = dict(extract(pages, with_lines=True))
+        self.tables = list(self.blocks)
         if self.tables:
             self.captions = Channel([t.caption for t in self.tables])
             self.rows = Channel([t.body for t in self.tables])

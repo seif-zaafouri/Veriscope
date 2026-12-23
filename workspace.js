@@ -20,6 +20,7 @@ function detail(parent, title, text) {
 function select(mode) {
   cancelChat()
   tab = mode
+  el("selection").hidden = mode !== "tables" || !el("selection").childElementCount
   el('depth').hidden = el('dialog').hidden = el('generator').hidden = mode !== 'search'
   el('threadbar').hidden = mode !== 'search' || !el('dialog').childElementCount
   annotate('',null)
@@ -37,7 +38,9 @@ function select(mode) {
   document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===mode))
   el('q').disabled = el('question').hidden = compare
   el('method').hidden = el('ask').hidden = mode !== 'search'
-  el('paper').hidden = mode !== 'tables'
+  el('locate').hidden = el('paper').hidden = mode !== 'tables'
+  el('tablepage').disabled = mode !== 'tables'
+  locatePage()
   el('title').textContent = {library:'Mes articles',search:'Recherche',tables:'Recherche',compare:'Comparaison QM9'}[mode]
   if (mode === 'library') {
     el('hint').textContent = library?.files.length ? '' : 'Importe un article pour commencer.'
@@ -117,7 +120,13 @@ el('form').onsubmit = async event => {
       left:el('left').value,right:el('right').value,target:el('target').value,
       goal:el('goal').value,tables:Number(el('budget').value)})}
   } else {
-    if (tab === 'tables') params.set('file',el('file').value)
+    if (tab === 'tables') {
+      params.set('file',el('file').value)
+      if (el('tablepage').value) {
+        params.delete('q')
+        params.set('page',el('tablepage').value)
+      }
+    }
     else params.set('mode',el('mode').value)
     url = '/'+tab+'?'+params
   }
@@ -139,7 +148,10 @@ el('form').onsubmit = async event => {
       source(a,hit.file || data.file,hit.page,'['+(i+1)+'] '+(hit.file || data.file))
       add(a,'p',hit.caption || hit.text)
       if (hit.score) add(a,"small","Score · "+hit.score)
-      if (hit.body) detail(a,'Données du tableau '+hit.number,hit.body)
+      if (hit.body) {
+        showCells(a,hit.measurements || [])
+        detail(a,'Données du tableau '+hit.number,hit.body)
+      }
     })
   } catch (e) {if (sequence === id) el('note').textContent=e.message}
 }
@@ -239,7 +251,7 @@ el('cite').onclick = () => {
   notes.focus()
 }
 el('export').onclick = () => {
-  const text = ['# ' + el('title').textContent, out.innerText, tab==='search' ? el('dialog').innerText : '', '## Notes', notes.value].join('\n\n')
+  const text = ['# ' + el('title').textContent, out.innerText, tab==='tables' ? el('selection').innerText : '', tab==='search' ? el('dialog').innerText : '', '## Notes', notes.value].join('\n\n')
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([text], {type:'text/markdown'}))
   link.download = 'PaperTrace.md'
@@ -256,6 +268,7 @@ function showFiles() {
     row.classList.toggle('active', current?.file === file)
     add(row,'button',file).onclick = () => read(file)
     add(row,'button','Tableaux →').onclick = () => {
+      el('tablepage').value = ''
       el('file').value = file
       select('tables')
       el('q').focus()
@@ -489,3 +502,95 @@ async function ask(id,synthesize) {
     }
   }
 }
+
+// Selections survive another table lookup, including a change of paper.
+let pinned = [], comparisonId = 0
+
+function dimension(c) {
+  return [c.dataset || 'Dataset inconnu',c.target,c.metric,c.unit,c.protocol].filter(Boolean).join(' · ')
+}
+
+function showCells(parent, cells) {
+  if (!cells.length) {
+    add(parent,'small','Alignement non reconnu. Vérifie le tableau original.')
+    return
+  }
+  const box = add(parent,'div')
+  box.className = 'cells'
+  const choice = add(box,'select')
+  choice.setAttribute('aria-label','Mesure et protocole')
+  const groups = [...new Set(cells.map(dimension))]
+  const keywords = el('q').value.toLowerCase().split(/\s+/)
+  const relevant = label => label.toLowerCase().split(/\s+/).filter(x=>keywords.includes(x)).length
+  groups.sort((a,b)=>relevant(b)-relevant(a))
+  groups.forEach(g=>add(choice,'option',g))
+  const rows = add(box,'div')
+  choice.onchange = () => {
+    rows.replaceChildren()
+    const visible = cells.filter(c=>dimension(c)===choice.value)
+    for (const c of visible) {
+      const row = add(rows,'div')
+      row.className = 'row'
+      add(row,'span',c.model)
+      add(row,'b',c.value+' '+c.unit)
+      const pick = add(row,'button','Retenir')
+      pick.setAttribute('aria-label','Retenir '+c.model+' '+c.value+' '+c.unit)
+      pick.onclick = () => {
+        if (!pinned.some(m=>m.id === c.id)) pinned = [...pinned.slice(-1), c]
+        renderSelection()
+      }
+    }
+    detail(rows,'En-tête et lignes sources',[visible[0].header,...new Set(visible.map(c=>c.row))].join('\n'))
+  }
+  choice.onchange()
+}
+
+async function renderSelection() {
+  const id = ++comparisonId
+  const panel = el('selection')
+  panel.replaceChildren()
+  panel.hidden = !pinned.length || tab !== 'tables'
+  if (!pinned.length) return
+  add(panel,'h2','Mesures retenues')
+  for (const c of pinned) {
+    const row = add(panel,'div')
+    row.className = 'row'
+    add(row,'b',c.model+' · '+c.value+' '+c.unit)
+    add(row,'button','Retirer').onclick = () => {
+      pinned = pinned.filter(m=>m.id !== c.id)
+      renderSelection()
+    }
+    add(panel,'small',dimension(c))
+    source(panel,c.file,c.page,c.file+' · tabl. '+c.table)
+    detail(panel,'Vérifier la ligne',[c.caption,c.header,c.row].join('\n'))
+  }
+  if (pinned.length === 1) {
+    add(panel,'p','Retiens une deuxième mesure ici ou dans un autre article.')
+    return
+  }
+  const result = add(panel,'p','Vérification des deux sources…')
+  const ref = ({file,page,table,id}) => ({file,page,table,id})
+  try {
+    const res = await fetch('/measurements/compare',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({left:ref(pinned[0]),right:ref(pinned[1])})
+    })
+    const data = await res.json()
+    if (id !== comparisonId) return
+    if (!res.ok) throw Error(typeof data.detail==='string' ? data.detail : 'Vérifie les mesures.')
+    const titles = {unknown:'Comparabilité incertaine',incompatible:'Comparaison bloquée',reported:'Scores publiés'}
+    result.replaceChildren()
+    add(result,'strong',titles[data.status])
+    result.append(document.createTextNode(' · '+data.reason))
+  } catch (e) {
+    if (id === comparisonId) result.textContent = e.message
+  }
+}
+
+function locatePage() {
+  const direct = tab === 'tables' && Boolean(el('tablepage').value)
+  el('q').disabled = tab === 'compare' || direct
+  if (tab === 'tables') el('go').textContent = direct ? 'Lire cette page' : 'Rechercher'
+}
+el('tablepage').oninput = locatePage
+el('file').onchange = () => { el('tablepage').value = ''; locatePage() }

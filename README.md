@@ -110,6 +110,34 @@ needed). Set PAPERTRACE_GGUF to a local ChatML-compatible GGUF file before
 launching. The workspace selects GGUF when configured. Otherwise it offers
 Ollama. The older /answer route still supports constrained excerpt selection.
 
+## Inspect a pair of published measurements
+
+In **Recherche → Tableaux**, select a paper. Enter a few search terms
+or a PDF page number to bypass ranking. In a supported table, choose
+the target and conditions. Select **Retenir** on a model, then choose
+a second value in that table or another paper. Selecting a third replaces
+the oldest selection. Open each page or inspect the extracted header,
+row and caption. Export from the Tables tab to include the selection.
+
+For example, with SphereNet (2102.05013.pdf, page 8) and PaiNN
+(2102.03150.pdf, page 7), select QM9 U0 MAE. The reported values are
+6.26 and 5.85 meV. The app flags the unverified cross-paper protocol.
+
+GET /tables returns up to three ranked tables or up to twelve on a
+specified page. Each has a measurements array (up to 250 entries).
+POST /measurements/compare accepts left and right references containing
+file, page, table and id. The server looks up both cells again instead
+of accepting numeric values from the browser. Same-table values are
+labelled as reported. Missing metadata or different papers prevent a
+claim of equivalent conditions. Differing units are not auto-converted.
+
+These readers support selected text layouts, including Model Target Unit
+MAE RMSE and Target Unit followed by model names. Scans, equations,
+multirow headers and grouped uncertainty estimates often require manual
+review. The original QM9 LangGraph audit is still separate.
+
+[Cell extraction evaluation](experiments/extraction/cells.md)
+
 ## Multi-step research
 
 Choose **Recherche → Passages → Recherche approfondie**. Enter a complete

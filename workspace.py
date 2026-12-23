@@ -1,5 +1,7 @@
 """Local research routes. Never accept a path or a provider URL from the browser."""
 from functools import lru_cache
+from dataclasses import asdict
+from experiments.extraction.measurements import read_cells, compare as check_cells
 from pathlib import Path
 from threading import Lock
 from typing import Literal
@@ -51,14 +53,61 @@ def table_index(path, revision):
 
 
 @router.get("/tables")
-def tables(file: str, q: str = Query(min_length=2, max_length=500)):
+def tables(file: str, q: str = Query("", max_length=500),
+           page: int | None = Query(None, ge=1)):
+    if page is None and len(q.strip()) < 2:
+        raise HTTPException(422, "Indique une page ou une recherche.")
     path = resolve(file)
     try:
         index = table_index(path, path.stat().st_mtime_ns)
-        pages, hits = index.search(q)
+        if page is None:
+            pages, hits = index.search(q)
+            hits = hits[:3]
+        else:
+            pages, hits = [page], [t for t in index.tables if t.page == page][:12]
     except (ValueError, OSError, RuntimeError) as exc:
         raise HTTPException(422, "PDF illisible ou sans texte exploitable.") from exc
-    return dict(file=file, tables=hits[:3], pages=pages[:3])
+    results = []
+    for table in hits:
+        cells = records(index, file, table)
+        results.append(dict(**asdict(table), measurements=[c.record() for c in cells]))
+    return dict(file=file, tables=results, pages=pages[:3])
+
+
+def records(index, file, table):
+    # Cap response size even for a malformed page with hundreds of columns.
+    from itertools import islice
+    return list(islice(read_cells(file, table, index.blocks[table]), 250))
+
+
+class Reference(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    file: str = Field(max_length=255)
+    page: int = Field(gt=0)
+    table: str = Field(max_length=30)
+    id: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    def resolve_cell(self):
+        path = resolve(self.file)
+        try:
+            index = table_index(path, path.stat().st_mtime_ns)
+        except (ValueError, OSError, RuntimeError) as exc:
+            raise HTTPException(422, "PDF illisible.") from exc
+        for table in index.tables:
+            if (table.page, table.number) == (self.page, self.table):
+                for cell in records(index,self.file,table):
+                    if cell.record()["id"] == self.id:
+                        return cell
+        raise HTTPException(409, "Mesure introuvable. Relance la recherche.")
+
+
+@router.post("/measurements/compare")
+def compare_published(left: Reference, right: Reference):
+    if left.id == right.id:
+        raise HTTPException(422, "Choisis deux mesures distinctes.")
+    a, b = left.resolve_cell(), right.resolve_cell()
+    status, reason = check_cells(a, b)
+    return dict(status=status, reason=reason, measurements=[a.record(), b.record()])
 
 
 class Comparison(BaseModel):

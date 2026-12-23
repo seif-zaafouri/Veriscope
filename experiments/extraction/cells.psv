@@ -1,0 +1,19 @@
+paper|dataset|metric|target|unit|protocol|first|a|second|b
+1706.08566|QM9|MAE|Energy|kcal/mol|N=50,000|SchNet|0.59|DTNN|0.94
+2003.03123|QM9|MAE|U0|meV||PhysNet|8.15|DimeNet|8.02
+2011.14115|QM9|MAE|U0|meV||DimeNet|8.02|DimeNet++|6.32
+2102.03150|QM9|MAE|U0|meV||DimeNet++|6.32|PaiNN|5.85
+2102.09844|QM9|MAE|U0|meV||EGNN|11|DimeNet++|6
+2106.08903|COLL|MAE|Forces|meV/Å||GemNet-Q|26.4|DimeNet++|40
+2101.03164|rMD17|MAE|Forces|meV/Å|Aspirin|GemNet-(T/Q)|9.5|NequIP (l=3)|8.5
+2204.05249|QM9|MAE|U0|meV||EGNN|11|Allegro, 3 layers|4.7
+2205.06643|3BPA|RMSE|Energy|meV|300 K|NequIP|4.8|Linear NequIP|3.7
+2202.02450|single-element|RMSE|Energy|meV/atom|Ni|M3GNet|0.9|M3GNet-all|1.9
+2010.09990|OC20|MAE|Energy|eV|S2EF Test ID|CGCNN|0.5105|SchNet|0.4421
+2206.08917|OC22|MAE|Energy|eV|S2EF-Total Test ID · OC22-only|SchNet|7.924|DimeNet++|2.095
+2202.02541|QM9|MAE|µ|D||PaiNN|0.012|ET|0.011
+2206.07697|rMD17|MAE|Forces|meV/Å|Aspirin|MACE|6.6|Allegro|7.3
+2102.05013|QM9|MAE|µ|D||SphereNet|0.0245|PaiNN|0.012
+2204.02782|OC20|MAE|Energy|meV|S2EF validation · train OC-2M|SchNet|1400|DimeNet++|805
+2206.11990|QM9|MAE|U0|meV||DimeNet++|6|Equiformer|6.59
+2306.12059|QM9|MAE|U0|meV||EGNN|11|PaiNN|5.85
