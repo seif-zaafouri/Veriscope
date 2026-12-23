@@ -103,3 +103,9 @@ class ClaimTests(TestCase):
     def test_no_estimate_without_cell(self):
         for text in ("PaiNN reports 6 meV", "Unknown reports 6 meV [1]", "Any unsupported text here [1]"):
             self.assertNotIn("calibration", claims.verify(text, {1:self.page})[0])
+
+    def test_leading_citations_stay_on_their_line(self):
+        answer = "[1] EGNN stands for Equivariant Graph Neural Networks.\n[2] PaiNN stands for Polarizable Atom Interaction Neural Network."
+        self.assertEqual([refs for _,refs in claims.split(answer)], [[1],[2]])
+        inline = answer.replace("\n", " ")
+        self.assertEqual([refs for _,refs in claims.split(inline)], [[1],[2]])

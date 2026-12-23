@@ -272,3 +272,10 @@ Set QM9_PDFS to the absolute papers directory for PDF integration tests.
 See [experiments](experiments/README.md) for offline retrieval, calibration
 and ranking tests. Neural search is still experimental. The web application
 uses lexical and structural retrieval.
+
+### End-to-end check
+
+[Eight questions on five PDFs](experiments/end_to_end/README.md) compare
+the chat and LangGraph paths with the same Qwen model. Replaying the
+strict verifier exposed two false rejections. The run includes discarded
+drafts, page IDs, latency and a review of every answer.

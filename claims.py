@@ -59,8 +59,12 @@ def parse_measurement(text):
 
 def split(answer):
     # Attach detached trailing references to the preceding sentence, never to both.
-    answer = re.sub(r"([.!?])\s+((?:\[\d+\][ \t]*)+)(?=\s|$|[.!?])",
-                    lambda m: " "+m[2].strip()+m[1], answer)
+    def attach(line):
+        if REF.match(line.lstrip()):
+            return line
+        return re.sub(r"([.!?])[ \t]+((?:\[\d+\][ \t]*)+)(?=\s|$|[.!?])",
+                      lambda m: " "+m[2].strip()+m[1], line)
+    answer = "\n".join(attach(line) for line in answer.splitlines())
     for line in re.split(r"(?<=[.!?])\s+|[;\n]+|(?<=\])\s+(?:and|et|but|mais)\s+",answer):
         text = REF.sub("",line).strip().strip("•* ").rstrip(".!?").strip()
         if text:
