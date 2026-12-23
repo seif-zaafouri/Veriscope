@@ -9,6 +9,7 @@ from experiments.retrieval import Retrieval, Unavailable, configured
 from sqlalchemy.exc import SQLAlchemyError
 import inference
 import chat
+import research
 from fastapi.responses import StreamingResponse
 import workspace
 from typing import Literal
@@ -226,16 +227,31 @@ def available_providers():
     return chat.providers()
 
 
-@app.post("/chat")
-def converse(body: chat.Request, mode: Mode = "fusion"):
+def selected_model(body):
     if body.provider in chat.REMOTE and not body.allow_external:
         raise HTTPException(403, "Confirme l’envoi des extraits au fournisseur.")
     model = chat.providers().get(body.provider)
     if not model:
         raise HTTPException(422, "Ce modèle n’est pas configuré.")
+    return model
+
+
+@app.post("/chat")
+def converse(body: chat.Request, mode: Mode = "fusion"):
+    model = selected_model(body)
     query = body.question
     if body.history:
         query += " " + body.history[-1].question[:180]
     hits = index.search(query, mode, 3 if body.provider == "gguf" else 5)
     return StreamingResponse(chat.stream(body, model, hits), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+@app.post("/research")
+def investigate(body: chat.Request, mode: Mode = "bm25", budget: int = Query(5, ge=1, le=5),
+                synthesize: bool = False):
+    model = selected_model(body) if synthesize else None
+    limit = 3 if model and body.provider == "gguf" else 5
+    state = research.run(index, body.question, mode, budget, limit)
+    return StreamingResponse(research.events(state, body, model), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})

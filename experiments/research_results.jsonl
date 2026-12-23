@@ -1,0 +1,50 @@
+{"case": 1, "expected": [1], "hidden": 0, "baseline": [5, 1, 2], "research": [1], "tasks": ["SchNet"], "searches": 1, "decision": "ready"}
+{"case": 2, "expected": [2], "hidden": 0, "baseline": [2, 1, 24], "research": [2], "tasks": ["SchNet"], "searches": 1, "decision": "ready"}
+{"case": 3, "expected": [3], "hidden": 0, "baseline": [3, 4], "research": [3], "tasks": ["PaiNN"], "searches": 1, "decision": "ready"}
+{"case": 4, "expected": [4], "hidden": 0, "baseline": [4, 12, 21], "research": [4], "tasks": ["PaiNN"], "searches": 1, "decision": "ready"}
+{"case": 5, "expected": [5], "hidden": 0, "baseline": [5, 7, 6], "research": [5], "tasks": ["DimeNet"], "searches": 1, "decision": "ready"}
+{"case": 6, "expected": [6], "hidden": 0, "baseline": [6, 7, 21], "research": [6, 7], "tasks": ["DimeNet"], "searches": 1, "decision": "ready"}
+{"case": 7, "expected": [7], "hidden": 0, "baseline": [7, 21, 4], "research": [7], "tasks": ["DimeNet++"], "searches": 1, "decision": "ready"}
+{"case": 8, "expected": [8], "hidden": 0, "baseline": [8, 28, 7], "research": [8], "tasks": ["DimeNet++"], "searches": 1, "decision": "ready"}
+{"case": 9, "expected": [9], "hidden": 0, "baseline": [9, 26, 10], "research": [9], "tasks": ["EGNN"], "searches": 1, "decision": "ready"}
+{"case": 10, "expected": [10], "hidden": 0, "baseline": [10, 12, 21], "research": [10], "tasks": ["EGNN"], "searches": 1, "decision": "ready"}
+{"case": 11, "expected": [11], "hidden": 0, "baseline": [12, 3, 27], "research": [], "tasks": ["NequIP"], "searches": 2, "decision": "abstain"}
+{"case": 12, "expected": [12], "hidden": 0, "baseline": [12, 4, 17], "research": [12, 17], "tasks": ["NequIP"], "searches": 1, "decision": "ready"}
+{"case": 13, "expected": [13], "hidden": 0, "baseline": [15, 13, 5], "research": [13], "tasks": ["GemNet"], "searches": 1, "decision": "ready"}
+{"case": 14, "expected": [14], "hidden": 0, "baseline": [14, 6, 21], "research": [14], "tasks": ["GemNet"], "searches": 1, "decision": "ready"}
+{"case": 15, "expected": [15], "hidden": 0, "baseline": [15, 5, 28], "research": [15], "tasks": ["MACE"], "searches": 1, "decision": "ready"}
+{"case": 16, "expected": [16], "hidden": 0, "baseline": [21, 30, 18], "research": [], "tasks": ["MD17"], "searches": 2, "decision": "abstain"}
+{"case": 17, "expected": [17], "hidden": 0, "baseline": [17, 10, 18], "research": [17], "tasks": ["BOTNet"], "searches": 1, "decision": "ready"}
+{"case": 18, "expected": [18], "hidden": 0, "baseline": [18, 17, 7], "research": [18], "tasks": ["BOTNet"], "searches": 1, "decision": "ready"}
+{"case": 19, "expected": [19], "hidden": 0, "baseline": [19, 20, 6], "research": [19], "tasks": ["Allegro"], "searches": 1, "decision": "ready"}
+{"case": 20, "expected": [20], "hidden": 0, "baseline": [20, 21, 19], "research": [20], "tasks": ["Allegro"], "searches": 1, "decision": "ready"}
+{"case": 21, "expected": [21], "hidden": 0, "baseline": [21, 22, 29], "research": [21], "tasks": ["TorchMD-NET"], "searches": 1, "decision": "ready"}
+{"case": 22, "expected": [22], "hidden": 0, "baseline": [22, 21], "research": [22, 21], "tasks": ["TorchMD-NET"], "searches": 1, "decision": "ready"}
+{"case": 23, "expected": [23], "hidden": 0, "baseline": [23, 25, 6], "research": [23], "tasks": ["OC20"], "searches": 1, "decision": "ready"}
+{"case": 24, "expected": [24], "hidden": 0, "baseline": [24, 14, 23], "research": [24], "tasks": ["OC20"], "searches": 1, "decision": "ready"}
+{"case": 25, "expected": [25], "hidden": 0, "baseline": [25, 23, 6], "research": [25], "tasks": ["OC22"], "searches": 1, "decision": "ready"}
+{"case": 26, "expected": [26], "hidden": 0, "baseline": [26, 17, 25], "research": [26], "tasks": ["OC22"], "searches": 1, "decision": "ready"}
+{"case": 27, "expected": [27], "hidden": 0, "baseline": [27, 5, 10], "research": [27], "tasks": ["M3GNet"], "searches": 1, "decision": "ready"}
+{"case": 28, "expected": [28], "hidden": 0, "baseline": [28, 27, 22], "research": [28], "tasks": ["M3GNet"], "searches": 1, "decision": "ready"}
+{"case": 29, "expected": [29], "hidden": 0, "baseline": [29, 30, 12], "research": [29, 30], "tasks": ["MACE-MP-0"], "searches": 1, "decision": "ready"}
+{"case": 30, "expected": [30], "hidden": 0, "baseline": [30, 29, 28], "research": [30, 29], "tasks": ["MACE-MP-0"], "searches": 1, "decision": "ready"}
+{"case": 31, "expected": [23, 25], "hidden": 0, "baseline": [25, 23, 26], "research": [23, 25], "tasks": ["OC20", "OC22"], "searches": 3, "decision": "ready"}
+{"case": 32, "expected": [23, 25], "hidden": 0, "baseline": [25, 23, 26], "research": [23, 25], "tasks": ["OC20", "OC22"], "searches": 3, "decision": "ready"}
+{"case": 33, "expected": [6, 14], "hidden": 0, "baseline": [14, 7, 6], "research": [14, 7, 6], "tasks": ["GemNet", "DimeNet"], "searches": 3, "decision": "ready"}
+{"case": 34, "expected": [6, 14], "hidden": 0, "baseline": [14, 6, 21], "research": [6, 14], "tasks": ["DimeNet", "GemNet"], "searches": 3, "decision": "ready"}
+{"case": 35, "expected": [8, 14], "hidden": 0, "baseline": [8, 24, 13], "research": [8, 14, 24], "tasks": ["DimeNet++", "GemNet"], "searches": 5, "decision": "ready"}
+{"case": 36, "expected": [15, 27], "hidden": 0, "baseline": [27, 15, 10], "research": [15, 27], "tasks": ["MACE", "M3GNet"], "searches": 3, "decision": "ready"}
+{"case": 37, "expected": [16, 21], "hidden": 0, "baseline": [21, 6, 22], "research": [16, 21], "tasks": ["MACE", "TorchMD-NET"], "searches": 3, "decision": "ready"}
+{"case": 38, "expected": [3, 11], "hidden": 0, "baseline": [3, 11, 10], "research": [3, 11], "tasks": ["PaiNN", "NequIP"], "searches": 3, "decision": "ready"}
+{"case": 39, "expected": [7, 24], "hidden": 0, "baseline": [24, 21, 23], "research": [], "tasks": ["DimeNet"], "searches": 2, "decision": "abstain"}
+{"case": 40, "expected": [1, 24], "hidden": 0, "baseline": [1, 24, 14], "research": [24], "tasks": ["OC20"], "searches": 1, "decision": "ready"}
+{"case": 41, "expected": [], "hidden": 4, "baseline": [12, 3, 26], "research": [], "tasks": ["PaiNN"], "searches": 2, "decision": "abstain"}
+{"case": 42, "expected": [], "hidden": 6, "baseline": [7, 21, 5], "research": [7], "tasks": ["DimeNet"], "searches": 1, "decision": "ready"}
+{"case": 43, "expected": [], "hidden": 7, "baseline": [21, 4, 26], "research": [], "tasks": ["DimeNet++"], "searches": 2, "decision": "abstain"}
+{"case": 44, "expected": [], "hidden": 12, "baseline": [4, 17, 21], "research": [17], "tasks": ["NequIP"], "searches": 1, "decision": "ready"}
+{"case": 45, "expected": [], "hidden": 13, "baseline": [15, 5, 14], "research": [], "tasks": ["GemNet"], "searches": 2, "decision": "abstain"}
+{"case": 46, "expected": [], "hidden": 19, "baseline": [20, 26, 1], "research": [], "tasks": ["Allegro"], "searches": 2, "decision": "abstain"}
+{"case": 47, "expected": [], "hidden": 23, "baseline": [25, 6, 24], "research": [], "tasks": ["OC20"], "searches": 2, "decision": "abstain"}
+{"case": 48, "expected": [], "hidden": 24, "baseline": [14, 23], "research": [], "tasks": ["OC20"], "searches": 2, "decision": "abstain"}
+{"case": 49, "expected": [], "hidden": 25, "baseline": [23, 26, 6], "research": [], "tasks": ["OC22"], "searches": 2, "decision": "abstain"}
+{"case": 50, "expected": [], "hidden": 28, "baseline": [27, 29, 22], "research": [], "tasks": ["M3GNet"], "searches": 2, "decision": "abstain"}

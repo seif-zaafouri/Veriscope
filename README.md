@@ -110,6 +110,39 @@ needed). Set PAPERTRACE_GGUF to a local ChatML-compatible GGUF file before
 launching. The workspace selects GGUF when configured. Otherwise it offers
 Ollama. The older /answer route still supports constrained excerpt selection.
 
+## Multi-step research
+
+Choose **Recherche → Passages → Recherche approfondie**. Enter a complete
+question, for instance "What does EGNN stand for?" with the QM9 demo PDFs.
+**Explorer** runs locally without a model or key. **Poser la question**
+adds at most one synthesis step after the evidence checks. Open
+**Voir le parcours** to inspect the actual query strings, retrieval methods,
+missing subjects and links between subjects and returned passages.
+
+The LangGraph planner uses deterministic English and French patterns.
+It splits up to three named subjects or clauses. Write longer investigations
+as separate questions. The graph searches the original question, focuses on
+each subject, then retries missing evidence with BM25 and sometimes a shared
+acronym. It inspects up to eight pages per query and uses at most five queries.
+The selected method applies to initial searches. The planner uses the current
+question only. Prior accepted turns can still inform the final synthesis.
+
+Common bibliography patterns are filtered. Narrow rules flag explicit
+different data partitions and nearly identical English sentences with
+opposite polarity. A missing subject or detected conflict blocks generation.
+A draft must cite a selected passage for each subject. A single passage can
+cover multiple subjects. These checks only establish lexical coverage.
+They can miss contradictions or accept irrelevant evidence. Review the PDF.
+
+POST /research accepts the /chat JSON body. Set provider to ollama for
+keyless exploration. Query parameters are mode (default bm25), budget
+(1–5), and synthesize (default false). The NDJSON response starts with
+an audit event after retrieval finishes. Without generation it ends with
+extracts or abstain. API calls to remote models still require allow_external.
+The original search, chat and QM9 comparison remain available.
+
+[Development benchmark and failure cases](experiments/research.md)
+
 ## Cited conversations
 
 In Recherche → Passages, choose a ranking method and model. Rechercher

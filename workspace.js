@@ -20,7 +20,7 @@ function detail(parent, title, text) {
 function select(mode) {
   cancelChat()
   tab = mode
-  el('dialog').hidden = el('generator').hidden = mode !== 'search'
+  el('depth').hidden = el('dialog').hidden = el('generator').hidden = mode !== 'search'
   el('threadbar').hidden = mode !== 'search' || !el('dialog').childElementCount
   annotate('',null)
   sequence++
@@ -45,7 +45,8 @@ function select(mode) {
     return
   }
   el('hint').textContent = {search:'Les résultats renvoient aux pages des PDF locaux.',tables:'Recherche dans les légendes et les lignes numériques. Vérifie les colonnes dans le PDF.',compare:'QM9 · MAE en meV · Tableaux publiés dans EGNN et DimeNet++ uniquement.'}[mode]
-  el('go').textContent = compare ? 'Comparer' : 'Rechercher'
+  el('go').textContent = compare ? 'Comparer' : mode==='search' && el('multi').checked ? 'Explorer' : 'Rechercher'
+  if (mode === 'search') el('multi').onchange()
   el('ask').disabled = false
   const missing = !library?.files.length
   const unavailable = compare && !library?.comparison
@@ -106,7 +107,8 @@ el('form').onsubmit = async event => {
   event.preventDefault()
   cancelChat()
   const id = ++sequence
-  if (event.submitter === el('ask')) return ask(id)
+  const synthesize = event.submitter === el('ask')
+  if (tab === 'search' && (el('multi').checked || synthesize)) return ask(id,synthesize)
   const params = new URLSearchParams({q:el('q').value})
   let url, options = {}
   if (tab === 'compare') {
@@ -361,8 +363,32 @@ function citedText(node, result) {
   }
 }
 
-async function ask(id) {
-  const name = provider.value
+el('multi').onchange = () => {
+  el('go').textContent = el('multi').checked ? 'Explorer' : 'Rechercher'
+  el('hint').textContent = el('multi').checked
+    ? 'Explorer cherche les sources sans LLM. Poser la question ajoute une synthèse si chaque sujet est couvert.'
+    : 'Les résultats renvoient aux pages des PDF locaux.'
+}
+
+function routeDetails(card, audit) {
+  const details = add(card,'details')
+  details.className = 'route'
+  add(details,'summary',audit.steps.length+' recherche'+(audit.steps.length>1?'s':'')+' · Voir le parcours')
+  const steps = add(details,'ol')
+  for (const step of audit.steps) {
+    const item = add(steps,'li',step.query)
+    add(item,'small',step.mode+' · '+step.found+' résultat(s)'+
+        (step.missing.length ? ' · manque : '+step.missing.join(', ') : ''))
+  }
+  if (audit.bridges.length) add(details,'p','Terme commun recherché · '+audit.bridges.join(', '))
+  for (const task of audit.tasks)
+    add(details,'p',task.label+' · '+(task.refs.map(i=>'['+i+']').join(' ') || 'aucune source'))
+  if (audit.warning) add(card,'small',audit.warning)
+}
+
+async function ask(id,synthesize) {
+  const deep = el('multi').checked
+  const name = synthesize ? provider.value : 'ollama'
   if (!name) { el('note').textContent = 'Choisis un modèle.'; return }
   const external = !['gguf','ollama'].includes(name)
   if (external && !confirm('Envoyer la question, jusqu’à trois échanges précédents et cinq extraits à '+
@@ -381,9 +407,10 @@ async function ask(id) {
   el('note').textContent = 'Recherche des passages…'
   let finished = false, passages = []
   try {
-    const res = await fetch('/chat?mode='+encodeURIComponent(el('mode').value),{
+    const url = deep ? '/research?synthesize='+synthesize+'&mode=' : '/chat?mode='
+    const res = await fetch(url+encodeURIComponent(el('mode').value),{
       method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
-      body:JSON.stringify({provider:name,question,history:turns.slice(-3),allow_external:external})
+      body:JSON.stringify({provider:name,question,history:synthesize ? turns.slice(-3) : [],allow_external:external})
     })
     if (!res.ok) {
       const err = await res.json()
@@ -397,11 +424,13 @@ async function ask(id) {
       for (const line of lines) {
         if (!line) continue
         const msg = JSON.parse(line)
-        if (msg.type === 'sources') {
+        if (msg.type === 'audit') {
+          routeDetails(card,msg)
+        } else if (msg.type === 'sources') {
           passages = msg.hits
           info.textContent = msg.model
           el('note').textContent = 'Brouillon en cours · références à vérifier'
-          if (msg.hits.length) {
+          if (msg.hits.length && (synthesize || !deep)) {
             const list = add(card,'details')
             add(list,'summary','Passages consultés ('+msg.hits.length+')')
             msg.hits.forEach((h,i)=>{
@@ -409,8 +438,16 @@ async function ask(id) {
               source(item,h.file,h.page,'['+(i+1)+'] '+h.file)
               add(item,'p',h.text)
             })
-            read(msg.hits[0].file,msg.hits[0].page,false)
           }
+          if (msg.hits.length) read(msg.hits[0].file,msg.hits[0].page,false)
+        } else if (msg.type === 'extracts') {
+          for (const [i,h] of passages.entries()) {
+            const item = add(draft,'span')
+            item.className = 'evidence'
+            source(item,h.file,h.page,'['+(i+1)+'] '+h.file)
+            item.append(document.createTextNode(h.text))
+          }
+          finished = true
         } else if (msg.type === 'delta') {
           draft.append(document.createTextNode(msg.text))
         } else if (msg.type === 'usage') {
@@ -425,7 +462,13 @@ async function ask(id) {
           finished = true
         } else if (msg.type === 'abstain' || msg.type === 'error') {
           draft.textContent = msg.message
-          if (passages.length) {
+          if (deep && !synthesize) {
+            for (const h of passages) {
+              add(draft,'small','Extrait à vérifier')
+              source(draft,h.file,h.page,h.file)
+              add(draft,'span','\n'+h.text)
+            }
+          } else if (passages.length) {
             const first = passages[0]
             add(draft,'small','Premier passage du classement · extrait brut')
             source(draft,first.file,first.page,first.file)
