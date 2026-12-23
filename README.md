@@ -107,10 +107,65 @@ With the virtual environment activated, run python -m unittest and python benchm
 
 Install llama-cpp-python==0.3.16 separately (a C++ toolchain may be
 needed). Set PAPERTRACE_GGUF to a local ChatML-compatible GGUF file before
-launching. This takes precedence over Ollama. With an invalid or absent
-citation the model can instead select a retrieved passage via a constrained
-decoding step. The UI then labels the verbatim excerpt. Reference range
-checks do not establish factual support. Small models can be unreliable.
+launching. The workspace selects GGUF when configured. Otherwise it offers
+Ollama. The older /answer route still supports constrained excerpt selection.
+
+## Cited conversations
+
+In Recherche → Passages, choose a ranking method and model. Rechercher
+only retrieves passages. Poser la question streams a draft and opens the
+first source in the reader. Select a numbered citation to inspect its page.
+An answer needs at least one valid reference and no malformed brackets.
+This check cannot establish factual support. Rejected text is replaced by
+an explanation and a separately labelled retrieval result.
+
+The tab keeps prior turns in memory. Effacer clears the conversation.
+Export includes visible conversation text when searching. Each request
+uses the latest question and the previous accepted question for retrieval.
+The model receives up to three shortened exchanges, with old citation
+numbers stripped, and up to five passages (three for GGUF, 850 characters
+per passage). Document names are not added to the prompt. Content itself
+can contain sensitive information. Keep the server on localhost.
+
+### Optional remote generation
+
+Set a matching pair of server environment variables before starting the
+Python server. You supply the model ID. No paid provider is selected by
+default. The UI asks before each external generation, including follow-ups
+that may include text from previous local turns. Only use documents you
+can share. Never commit API keys or put them in frontend code.
+
+| Provider | Secret | Model |
+|---|---|---|
+| OpenAI | OPENAI_API_KEY | PAPERTRACE_OPENAI_MODEL |
+| Mistral | MISTRAL_API_KEY | PAPERTRACE_MISTRAL_MODEL |
+| Claude | ANTHROPIC_API_KEY | PAPERTRACE_ANTHROPIC_MODEL |
+
+Choose a text model supporting streaming chat, or Messages for Claude.
+Only the server reads the API key. GET /providers
+exposes available names and model IDs only. The standalone Docker setup
+does not forward these secrets. The optional rates below are USD per
+million input and output tokens for the selected model.
+
+    PAPERTRACE_OPENAI_INPUT_USD_PER_M
+    PAPERTRACE_OPENAI_OUTPUT_USD_PER_M
+
+Replace OPENAI with MISTRAL or ANTHROPIC for the other adapters. Each
+completed request with usage and rates displays a simple estimate. It
+excludes cache pricing, volume discounts and fees. If either is missing,
+the price is unavailable. Canceling a stream does not guarantee a billing
+stop. A 429 or 503 may be retried once before the first token, with up to
+five seconds of backoff. Partial answers are never retried.
+
+POST /chat?mode=bm25 accepts JSON with question, provider, history (up to
+three question/answer objects) and allow_external (required true for cloud).
+The response is newline-delimited JSON. Expect sources, draft deltas, usage
+when available, then done with citations, abstain or error. Treat draft text
+as provisional. The app does not store conversations in a server database.
+
+Run python -m experiments.chat_eval with PAPERTRACE_GGUF configured to
+check citation behavior on the first 12 atomistic questions. This uses
+short annotated notes, not PDF page numbers. See [results](experiments/chat_eval.md).
 
 ## Reproduce checks
 

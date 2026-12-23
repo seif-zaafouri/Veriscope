@@ -1,5 +1,6 @@
 const el = id => document.getElementById(id)
 const out = el('out')
+let activeChat = null, turns = []
 let tab = 'search', sequence = 0, library = null
 function add(parent, tag, text) {
   const node = document.createElement(tag)
@@ -17,7 +18,10 @@ function detail(parent, title, text) {
   add(d, 'pre', text)
 }
 function select(mode) {
+  cancelChat()
   tab = mode
+  el('dialog').hidden = el('generator').hidden = mode !== 'search'
+  el('threadbar').hidden = mode !== 'search' || !el('dialog').childElementCount
   annotate('',null)
   sequence++
   out.replaceChildren()
@@ -100,7 +104,9 @@ function verdict(data) {
 document.querySelectorAll('nav button').forEach(b => b.onclick=()=>select(b.dataset.mode))
 el('form').onsubmit = async event => {
   event.preventDefault()
-  const id = ++sequence, ask = event.submitter === el('ask')
+  cancelChat()
+  const id = ++sequence
+  if (event.submitter === el('ask')) return ask(id)
   const params = new URLSearchParams({q:el('q').value})
   let url, options = {}
   if (tab === 'compare') {
@@ -111,8 +117,7 @@ el('form').onsubmit = async event => {
   } else {
     if (tab === 'tables') params.set('file',el('file').value)
     else params.set('mode',el('mode').value)
-    url = (ask ? '/answer' : '/'+tab)+'?'+params
-    if (ask) options.method = 'POST'
+    url = '/'+tab+'?'+params
   }
   out.replaceChildren()
   el('note').textContent = tab === 'search' && !['fusion','words','chars','bm25'].includes(el('mode').value)
@@ -124,8 +129,7 @@ el('form').onsubmit = async event => {
     if (!res.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Vérifie les champs.')
     el('note').textContent = ''
     if (tab === 'compare') return verdict(data)
-    if (ask) {add(out,'small','Synthèse automatique à vérifier'); add(out,'p',data.answer)}
-    const hits = tab === 'tables' ? data.tables : ask ? data.hits : data
+    const hits = tab === 'tables' ? data.tables : data
     if (!hits.length) el('note').textContent = 'Aucun résultat.'
     if (hits.length) read(hits[0].file || data.file,hits[0].page,false)
     hits.forEach((hit,i)=>{
@@ -137,7 +141,7 @@ el('form').onsubmit = async event => {
     })
   } catch (e) {if (sequence === id) el('note').textContent=e.message}
 }
-el('form').oninput=()=>{sequence++;annotate('',null);out.replaceChildren();el('note').textContent=''}
+el('form').oninput=()=>{cancelChat();sequence++;annotate('',null);out.replaceChildren();el('note').textContent=''}
 let current, pageRequest = 0, zoom = 100
 const viewer = document.querySelector('.viewer')
 const sheet = document.querySelector('.sheet')
@@ -233,7 +237,7 @@ el('cite').onclick = () => {
   notes.focus()
 }
 el('export').onclick = () => {
-  const text = ['# ' + el('title').textContent, out.innerText, '## Notes', notes.value].join('\n\n')
+  const text = ['# ' + el('title').textContent, out.innerText, tab==='search' ? el('dialog').innerText : '', '## Notes', notes.value].join('\n\n')
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([text], {type:'text/markdown'}))
   link.download = 'PaperTrace.md'
@@ -312,3 +316,133 @@ select('library')
 reloadLibrary().then(()=>{
   if (library.files.length) read(library.files[0],1,false)
 }).catch(()=>{el('note').textContent='Serveur indisponible.'})
+
+
+const provider = el('provider')
+fetch('/providers').then(r => r.json()).then(models => {
+  const labels = {gguf:'GGUF local',ollama:'Ollama local',openai:'OpenAI',mistral:'Mistral',anthropic:'Claude'}
+  for (const [name,model] of Object.entries(models)) {
+    add(provider,'option',name==='gguf' ? labels[name] : labels[name]+' · '+model).value = name
+  }
+  provider.value = models.gguf ? 'gguf' : 'ollama'
+}).catch(()=>{el('note').textContent='Configuration inaccessible.'})
+
+function cancelChat() {
+  if (!activeChat) return
+  activeChat.abort()
+  activeChat.draft.textContent = 'Réponse interrompue.'
+  activeChat = null
+  el('stop').hidden = true
+  el('note').textContent = ''
+}
+el('stop').onclick = cancelChat
+el('clear').onclick = () => {
+  cancelChat()
+  turns = []
+  el('dialog').replaceChildren()
+  el('threadbar').hidden = true
+  el('q').value = ''
+}
+
+function citedText(node, result) {
+  node.replaceChildren()
+  const refs = new Map(result.citations.map(c=>[c.id,c]))
+  for (const part of result.answer.split(/(\[\d+\])/)) {
+    const ref = refs.get(Number(part.slice(1,-1)))
+    if (!ref || !/^\[\d+\]$/.test(part)) {
+      node.append(document.createTextNode(part))
+      continue
+    }
+    const link = add(node,'button',part)
+    link.className = 'ref'
+    link.title = ref.file+' · p. '+ref.page
+    link.setAttribute('aria-label',link.title)
+    link.onclick = () => read(ref.file,ref.page)
+  }
+}
+
+async function ask(id) {
+  const name = provider.value
+  if (!name) { el('note').textContent = 'Choisis un modèle.'; return }
+  const external = !['gguf','ollama'].includes(name)
+  if (external && !confirm('Envoyer la question, jusqu’à trois échanges précédents et cinq extraits à '+
+      provider.selectedOptions[0].textContent+' ? Des frais API peuvent s’appliquer.')) return
+  const question = el('q').value.trim()
+  const card = document.createElement('article')
+  el('dialog').prepend(card)
+  el('threadbar').hidden = el('stop').hidden = false
+  out.replaceChildren()
+  add(card,'h2',question)
+  const draft = add(card,'p')
+  const info = add(card,'small')
+  const controller = new AbortController()
+  activeChat = controller
+  controller.draft = draft
+  el('note').textContent = 'Recherche des passages…'
+  let finished = false, passages = []
+  try {
+    const res = await fetch('/chat?mode='+encodeURIComponent(el('mode').value),{
+      method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
+      body:JSON.stringify({provider:name,question,history:turns.slice(-3),allow_external:external})
+    })
+    if (!res.ok) {
+      const err = await res.json()
+      throw Error(typeof err.detail==='string' ? err.detail : 'Vérifie ta question et le modèle.')
+    }
+    let pending = ''
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      if (controller.signal.aborted || id !== sequence) return
+      const lines = (pending+chunk).split('\n')
+      pending = lines.pop()
+      for (const line of lines) {
+        if (!line) continue
+        const msg = JSON.parse(line)
+        if (msg.type === 'sources') {
+          passages = msg.hits
+          info.textContent = msg.model
+          el('note').textContent = 'Brouillon en cours · références à vérifier'
+          if (msg.hits.length) {
+            const list = add(card,'details')
+            add(list,'summary','Passages consultés ('+msg.hits.length+')')
+            msg.hits.forEach((h,i)=>{
+              const item = add(list,'article')
+              source(item,h.file,h.page,'['+(i+1)+'] '+h.file)
+              add(item,'p',h.text)
+            })
+            read(msg.hits[0].file,msg.hits[0].page,false)
+          }
+        } else if (msg.type === 'delta') {
+          draft.append(document.createTextNode(msg.text))
+        } else if (msg.type === 'usage') {
+          if (msg.tokens.input != null && msg.tokens.output != null)
+            info.textContent += ' · '+msg.tokens.input+' tokens reçus / '+msg.tokens.output+' générés'
+          if (external) info.textContent += msg.usd == null ? ' · coût indisponible' : ' · ≈ '+msg.usd.toFixed(6)+' USD'
+        } else if (msg.type === 'done') {
+          citedText(draft,msg)
+          turns.push({question,answer:msg.answer})
+          info.textContent += ' · Vérifie les affirmations dans les sources.'
+          el('q').value = ''
+          finished = true
+        } else if (msg.type === 'abstain' || msg.type === 'error') {
+          draft.textContent = msg.message
+          if (passages.length) {
+            const first = passages[0]
+            add(draft,'small','Premier passage du classement · extrait brut')
+            source(draft,first.file,first.page,first.file)
+            add(draft,'span','\n'+first.text)
+          }
+          finished = true
+        }
+      }
+    }
+    if (!finished) throw Error('Réponse interrompue.')
+  } catch (err) {
+    if (!controller.signal.aborted) draft.textContent = err.message
+  } finally {
+    if (activeChat === controller) {
+      activeChat = null
+      el('stop').hidden = true
+      el('note').textContent = ''
+    }
+  }
+}

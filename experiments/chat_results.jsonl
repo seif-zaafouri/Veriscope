@@ -1,0 +1,12 @@
+{"question": "What filter type does SchNet use?", "expected": [1], "retrieved": [5, 1, 2], "cited": [], "status": "abstain", "answer": null}
+{"question": "Does rotating a molecule change SchNet's predicted total energy?", "expected": [2], "retrieved": [2, 1, 24], "cited": [], "status": "abstain", "answer": null}
+{"question": "Can PaiNN represent tensorial quantities?", "expected": [3], "retrieved": [3, 4], "cited": [], "status": "abstain", "answer": null}
+{"question": "What speedup range in orders of magnitude is reported for PaiNN spectra?", "expected": [4], "retrieved": [4, 12, 21], "cited": [], "status": "abstain", "answer": null}
+{"question": "Which functions accompany spherical harmonics in DimeNet?", "expected": [5], "retrieved": [5, 7, 6], "cited": [5], "status": "done", "answer": "[1] DimeNet: Directional messages use spherical harmonics and spherical Bessel functions."}
+{"question": "What percentage gain does DimeNet report on QM9?", "expected": [6], "retrieved": [6, 7, 21], "cited": [6], "status": "done", "answer": "[1] DimeNet: Average improvements over earlier GNNs are reported as 76% on MD17 and 31% on QM9."}
+{"question": "What is the QM9 runtime speedup factor for DimeNet++?", "expected": [7], "retrieved": [7, 21, 4], "cited": [], "status": "abstain", "answer": null}
+{"question": "Which collision dataset was introduced with DimeNet++?", "expected": [8], "retrieved": [8, 28, 7], "cited": [], "status": "abstain", "answer": null}
+{"question": "Does EGNN account for mirror reflections?", "expected": [9], "retrieved": [9, 26, 10], "cited": [], "status": "abstain", "answer": null}
+{"question": "Is EGNN limited to three-dimensional spaces?", "expected": [10], "retrieved": [10, 12, 21], "cited": [], "status": "abstain", "answer": null}
+{"question": "Are NequIP interactions restricted to scalar features?", "expected": [11], "retrieved": [12, 3, 27], "cited": [], "status": "abstain", "answer": null}
+{"question": "What is the largest reported NequIP training data reduction in orders of magnitude?", "expected": [12], "retrieved": [12, 4, 17], "cited": [], "status": "abstain", "answer": null}

@@ -8,6 +8,8 @@ from pathlib import Path
 from experiments.retrieval import Retrieval, Unavailable, configured
 from sqlalchemy.exc import SQLAlchemyError
 import inference
+import chat
+from fastapi.responses import StreamingResponse
 import workspace
 from typing import Literal
 import os
@@ -217,3 +219,23 @@ def page_image(file: str, page: int = Query(ge=1)):
                             headers={"X-Pages": str(len(doc)), "Cache-Control": "no-store"})
     except (ValueError, RuntimeError, OSError, ZeroDivisionError, pdfium.PdfiumError) as exc:
         raise HTTPException(422, "Impossible de lire la page.") from exc
+
+
+@app.get("/providers")
+def available_providers():
+    return chat.providers()
+
+
+@app.post("/chat")
+def converse(body: chat.Request, mode: Mode = "fusion"):
+    if body.provider in chat.REMOTE and not body.allow_external:
+        raise HTTPException(403, "Confirme l’envoi des extraits au fournisseur.")
+    model = chat.providers().get(body.provider)
+    if not model:
+        raise HTTPException(422, "Ce modèle n’est pas configuré.")
+    query = body.question
+    if body.history:
+        query += " " + body.history[-1].question[:180]
+    hits = index.search(query, mode, 3 if body.provider == "gguf" else 5)
+    return StreamingResponse(chat.stream(body, model, hits), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
