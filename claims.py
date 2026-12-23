@@ -9,6 +9,7 @@ from fastapi import HTTPException
 import pypdfium2 as pdfium
 
 import workspace
+import nli
 from experiments.tables.index import extract
 from experiments.extraction.measurements import read_cells
 
@@ -166,6 +167,8 @@ def verify(answer, pages):
                 result = numeric(match,cited)
             else:
                 result = prose(normalized,cited)
+                if result[0] == "insufficient" and not result[2]:
+                    result = nli.assess(normalized, cited) or result
         status,reason,evidence = result
         verdict = "insufficient" if status == "rounding" else status
         check = dict(text=text, refs=refs, status=verdict, reason=reason, evidence=evidence)

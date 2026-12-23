@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 COPY requirements.txt .
 COPY experiments/requirements-extraction.txt experiments/
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py chat.py claims.py research.py workspace.py inference.py workspace.js index.html ./
+COPY app.py chat.py claims.py nli.py research.py workspace.py inference.py workspace.js index.html ./
 COPY experiments/ experiments/
 USER 10001
 CMD ["python", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]

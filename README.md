@@ -279,3 +279,13 @@ uses lexical and structural retrieval.
 the chat and LangGraph paths with the same Qwen model. Replaying the
 strict verifier exposed two false rejections. The run includes discarded
 drafts, page IDs, latency and a review of every answer.
+
+### Optional English paraphrase verification
+
+    python -m experiments.nli.fetch ../models/nli
+    PAPERTRACE_NLI=../models/nli python -m uvicorn app:app
+
+The server checks cited text locally with a quantized DeBERTa model when
+literal matching is inconclusive. The default installation keeps the
+literal reader. The numeric reader retains priority in either mode.
+See [the paired replay and its limits](experiments/nli/README.md).

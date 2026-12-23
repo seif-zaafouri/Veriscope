@@ -1,0 +1,250 @@
+{
+  "probes": [
+    {
+      "paper": "2102.09844",
+      "page": "1",
+      "expected": "supported",
+      "claim": "EGNNs are equivariant to rotations and translations",
+      "actual": "supported",
+      "reason": "Reformulation appuyée par la source selon le modèle."
+    },
+    {
+      "paper": "2102.09844",
+      "page": "1",
+      "expected": "contradicted",
+      "claim": "EGNNs are not equivariant to rotations",
+      "actual": "contradicted",
+      "reason": "Contradiction détectée par le modèle."
+    },
+    {
+      "paper": "2102.09844",
+      "page": "1",
+      "expected": "insufficient",
+      "claim": "EGNN stands for Edge-Graph Neural Networks",
+      "actual": "insufficient",
+      "reason": "Sources divergentes ou aucune correspondance littérale."
+    },
+    {
+      "paper": "2102.09844",
+      "page": "1",
+      "expected": "insufficient",
+      "claim": "EGNNs achieve the best performance on every molecular dataset",
+      "actual": "insufficient",
+      "reason": "Le modèle ne peut pas conclure à partir des citations."
+    },
+    {
+      "paper": "2102.09844",
+      "page": "1",
+      "expected": "insufficient",
+      "claim": "PaiNN stands for Polarizable Atom Interaction Neural Network",
+      "actual": "insufficient",
+      "reason": "Sources divergentes ou aucune correspondance littérale."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "4",
+      "expected": "supported",
+      "claim": "The authors call their polarizable atom interaction neural network PaiNN",
+      "actual": "supported",
+      "reason": "Reformulation appuyée par la source selon le modèle."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "4",
+      "expected": "insufficient",
+      "claim": "PaiNN stands for Polarizable Atom Inference Neural Network",
+      "actual": "insufficient",
+      "reason": "Sources divergentes ou aucune correspondance littérale."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "5",
+      "expected": "supported",
+      "claim": "PaiNN can predict tensorial properties",
+      "actual": "supported",
+      "reason": "Reformulation appuyée par la source selon le modèle."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "5",
+      "expected": "contradicted",
+      "claim": "PaiNN cannot predict tensorial properties",
+      "actual": "contradicted",
+      "reason": "Contradiction détectée par le modèle."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "5",
+      "expected": "insufficient",
+      "claim": "PaiNN uses a rank-2 tensor decomposition to predict tensorial properties",
+      "actual": "insufficient",
+      "reason": "Sources divergentes ou aucune correspondance littérale."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "7",
+      "expected": "supported",
+      "claim": "PaiNN reports 5.85 meV on QM9 U0",
+      "actual": "supported",
+      "reason": "Valeur retrouvée dans le tableau cité."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "7",
+      "expected": "contradicted",
+      "claim": "PaiNN reports 4.12 meV on QM9 U0",
+      "actual": "contradicted",
+      "reason": "La valeur publiée diffère pour cette même mesure."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "7",
+      "expected": "insufficient",
+      "claim": "PaiNN reports 5.9 meV on QM9 U0",
+      "actual": "insufficient",
+      "reason": "Un arrondi peut expliquer cet écart. Vérifie la précision publiée."
+    },
+    {
+      "paper": "2102.03150",
+      "page": "7",
+      "expected": "insufficient",
+      "claim": "PaiNN reduces the QM9 U0 error by 80 percent",
+      "actual": "insufficient",
+      "reason": "Sources divergentes ou aucune correspondance littérale."
+    }
+  ],
+  "small": [
+    {
+      "source": "run.jsonl",
+      "id": "names",
+      "literal": false,
+      "hybrid": true,
+      "checks": [
+        {
+          "text": "EGNN stands for Equivariant Graph Neural Networks",
+          "refs": [
+            1
+          ],
+          "status": "supported",
+          "reason": "Reformulation appuyée par la source selon le modèle.",
+          "evidence": [
+            {
+              "ref": 1,
+              "row": "E(n) Equivariant Graph Neural Networks Victor Garcia Satorras 1 Emiel Hoogeboom 1 Max Welling 1 Abstract This paper introduces a new model to learn graph neural networks equivariant to rotations, translations, reflections and permutations called E(n)- Equivariant Graph Neural Networks (EGNNs). In contrast with existing methods, our work does not require computationally expensive higher-order representations in intermediate layers while it still achieves competitive or better performance.",
+              "relation": "entailment",
+              "score": 0.9796
+            }
+          ]
+        },
+        {
+          "text": "PaiNN stands for Polarizable Atom Interaction Neural Network",
+          "refs": [
+            2
+          ],
+          "status": "supported",
+          "reason": "Reformulation appuyée par la source selon le modèle.",
+          "evidence": [
+            {
+              "ref": 2,
+              "row": "We coin our proposed architecture polarizable atom interaction neural network (PaiNN).",
+              "relation": "entailment",
+              "score": 0.9923
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "run.jsonl",
+      "id": "symmetry",
+      "literal": false,
+      "hybrid": true,
+      "checks": [
+        {
+          "text": "E(n)- Equivariant Graph Neural Networks (EGNNs) handle rotations, translations, reﬂections, and permutations equivariantly",
+          "refs": [
+            1
+          ],
+          "status": "supported",
+          "reason": "Reformulation appuyée par la source selon le modèle.",
+          "evidence": [
+            {
+              "ref": 1,
+              "row": "E(n) Equivariant Graph Neural Networks Victor Garcia Satorras 1 Emiel Hoogeboom 1 Max Welling 1 Abstract This paper introduces a new model to learn graph neural networks equivariant to rotations, translations, reflections and permutations called E(n)- Equivariant Graph Neural Networks (EGNNs).",
+              "relation": "entailment",
+              "score": 0.9788
+            }
+          ]
+        },
+        {
+          "text": "PaiNN uses a rank-1 tensor decomposition to predict tensorial properties",
+          "refs": [
+            2
+          ],
+          "status": "supported",
+          "reason": "Reformulation appuyée par la source selon le modèle.",
+          "evidence": [
+            {
+              "ref": 2,
+              "row": "Prediction of tensorial properties PaiNN is able to predict scalar properties using atomwise output layers of rotationally invariant representations si, in the same manner as previous approaches25,27. Beyond that, the additional equivariant representations enable the prediction of equivariant tensors of order M that can be constructed using a rank-1 tensor decomposition T = X N i=1 X R k=1 λ(si)~ν(~vi)k,1 ⊗ · · · ⊗ ~ν(~vi)k,M.",
+              "relation": "entailment",
+              "score": 0.994
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "larger": [
+    {
+      "source": "larger.jsonl",
+      "id": "egnn",
+      "literal": false,
+      "hybrid": true,
+      "checks": [
+        {
+          "text": "EGNN stands for E(n)- Equivariant Graph Neural Networks",
+          "refs": [
+            1
+          ],
+          "status": "supported",
+          "reason": "Reformulation appuyée par la source selon le modèle.",
+          "evidence": [
+            {
+              "ref": 1,
+              "row": "E(n) Equivariant Graph Neural Networks Victor Garcia Satorras 1 Emiel Hoogeboom 1 Max Welling 1 Abstract This paper introduces a new model to learn graph neural networks equivariant to rotations, translations, reflections and permutations called E(n)- Equivariant Graph Neural Networks (EGNNs). In contrast with existing methods, our work does not require computationally expensive higher-order representations in intermediate layers while it still achieves competitive or better performance.",
+              "relation": "entailment",
+              "score": 0.9879
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "larger.jsonl",
+      "id": "energy",
+      "literal": false,
+      "hybrid": false,
+      "checks": [
+        {
+          "text": "reports the QM9 U0 MAE for PaiNN as 1.7 meV",
+          "refs": [
+            1
+          ],
+          "status": "insufficient",
+          "reason": "Sources divergentes ou aucune correspondance littérale.",
+          "evidence": []
+        },
+        {
+          "text": "reports the QM9 U0 MAE for Equiformer as 14.36 meV",
+          "refs": [
+            2
+          ],
+          "status": "insufficient",
+          "reason": "Sources divergentes ou aucune correspondance littérale.",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

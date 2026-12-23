@@ -33,6 +33,7 @@ class BenchmarkTests(TestCase):
         self.assertEqual([m["unsupported_drafts"] for m in methods], [6,2,2])
 
     @skipUnless(os.getenv("PAPERTRACE_TABLE_PDFS"), "set PAPERTRACE_TABLE_PDFS")
+    @patch.dict(os.environ, PAPERTRACE_NLI="")
     def test_replay(self):
         rows = (ROOT/"run.jsonl").read_text(encoding="utf-8").splitlines()
         with patch.object(workspace, "folder", Path(os.environ["PAPERTRACE_TABLE_PDFS"])):
