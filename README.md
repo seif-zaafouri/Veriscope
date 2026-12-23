@@ -1,309 +1,65 @@
 # PaperTrace
 
-Search local research papers, inspect numeric tables and check a QM9
-comparison against its caption. The FastAPI application serves the UI,
-with links back to the original PDF pages. No key or LLM required.
+A local reader for checking claims in research papers. Search PDFs, open
+the cited page, and inspect the table behind a model comparison.
 
-## Windows PowerShell · Python 3.12
+[Watch the 21-second demo](docs/PaperTrace.mp4) · [Setup and API guide](GUIDE.md) · [Evaluation](experiments/external/README.md)
 
-Double-click Lancer.cmd with Python 3.12 installed, or follow the manual steps below.
-The launcher offers to fetch the two papers for the optional demo.
+## Try one comparison
 
-Run from the repository root. The third command downloads just the two
-public papers and verifies their hashes. Skip it for personal PDF search.
-
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe -m experiments.tables.demo
-    .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1
-
-Open http://127.0.0.1:8000. Use trusted PDFs in papers/ or set
-PAPERTRACE_PAPERS before startup. Import trusted text PDFs in Bibliothèque (24 MiB, 300 pages per file).
-Imports refresh the index automatically in the single-worker Python server.
-Restart after changing files outside the app. The Compose mount is read-only,
-so add files from the host and restart the web service in that setup.
-Notes are shared across papers in browser local storage. Export to Markdown
-before clearing site data. Blue overlays apply to the verified DimeNet++ vs
-EGNN comparison only.
-Keep the server on localhost. It serves the PDFs without authentication.
-
-1. In Recherche → Tableaux select 2102.09844.pdf and search for "QM9 DimeNet++ EGNN MAE".
-   Open the page link to inspect table 3. The parser uses text order and
-   numeric blocks. Check column alignment in the original.
-2. In Comparaison choose EGNN and DimeNet++, U0, and two tables. The graph
-   finds 11 and 6 meV and flags different splits. Try a one-table budget
-   to see abstention. Only these two pinned PDF layouts support this audit.
-3. Passages searches across files. Optional synthesis is separate from
-   the comparison verdict. Search and comparison work with no model.
-
-## Storage and containers
-
-Measurements are upserted by SQLAlchemy into ~/.papertrace-evidence.sqlite
-by default. Set PAPERTRACE_DATABASE_URL to a PostgreSQL SQLAlchemy URL to
-switch databases. The web graph is per-request. For checkpointed sessions
-use the [agent CLI](experiments/agent/README.md).
-
-Alternatively, prepare papers/ on the host, set POSTGRES_PASSWORD in your
-shell, then run docker compose up --build. Compose runs a CPU web service
-on localhost:8000 with a read-only papers mount and a PostgreSQL 16 named
-volume. The default image has no model server. Use the Python setup above
-for local generation. Docker was not exercised in the development sandbox.
-
-## Hybrid retrieval
-
-BM25 works immediately. Neural ranking is opt-in. In an activated Python 3.12
-environment on an AVX2 CPU, run these PowerShell commands from the project root.
+With Python 3.12, run the following from the repository root in a virtual
+environment. Windows users can also run **Lancer.cmd**.
 
     python -m pip install -r requirements.txt
-    python -m experiments.fetch_assets models --specter
-    $env:PAPERTRACE_MODELS = (Resolve-Path models).Path
-    python -m uvicorn app:app --host 127.0.0.1
+    python -m experiments.tables.demo
+    python -m uvicorn app:app --host 127.0.0.1 --no-access-log
 
-Alternatively, launch Lancer.cmd after downloading the weights. The model
-files are pinned by SHA-256 and excluded from Git. Omit --specter for the
-smaller MiniLM bundle. No keys or hosted inference are involved. Use
-Recherche → Passages → Classement to switch methods. The choice also
-applies to Synthèse locale. The QM9 graph has its own table routing.
+Open [localhost:8000](http://127.0.0.1:8000), choose **Comparaison** and
+keep the defaults. DimeNet++ and EGNN report 6 and 11 meV for QM9 U₀.
+The table caption warns that the splits differ. The reader highlights the
+two cells so you can check the comparison yourself. This layout-specific
+overlay works for the two demo PDFs.
 
-The first neural query builds the selected index and can be slow on CPU.
-Later queries reuse vectors until a PDF import or restart. RRF combines
-the top 50 BM25 and dense chunks with offset 60. Optional MS MARCO
-cross-encoding reorders the first 20 before collapsing repeated pages.
-Ranks are relative. Neural search can return weak matches for an unrelated
-query. A high rank is not a calibrated confidence score.
+In **Recherche**, search your own PDFs, expand a passage, then select
+**Ajouter aux notes**. Notes and reading position stay in this browser.
+Export to Markdown to keep a copy. Search works without model weights.
+Optional synthesis supports Ollama, local GGUF and explicitly enabled
+remote providers. Keep the service on localhost. It has no user accounts.
 
-### Optional pgvector
+## What gets checked
 
-With the weights in ./models and POSTGRES_PASSWORD configured, run
-
-    docker compose -f compose.yaml -f compose.vector.yaml up --build
-
-For an existing PostgreSQL installation, install the vector extension
-and set PAPERTRACE_VECTOR_URL to a postgresql+psycopg SQLAlchemy URL.
-The first query creates the extension if needed and stores normalized
-embeddings by encoder and ordered corpus digest. SQL performs exact cosine
-search. The table contains vectors and indices, no raw text. Older corpus
-snapshots persist until explicitly deleted. Keep this database private.
-The benchmark below uses in-memory NumPy search.
-
-See [page retrieval results](experiments/retrieval.md) for the protocol,
-raw rankings and limitations.
-
-## Retrieval
-
-The server builds an in-memory index at startup. Each page is split into 160-word windows with 35 words of overlap. Identical excerpts are collapsed to their first occurrence. Each result is the highest-scoring passage for a PDF page. PDF page numbers start at 1 and may differ from printed numbers. Scans require separate OCR. Check source layout for tables and multi-column text.
-
-Compare word unigrams/bigrams and within-word character 3–5 grams. Fusion combines TF-IDF cosine similarities with heuristic weights 0.65 and 0.35. Scores below 0.035 are discarded. This is lexical search, with no cross-language or semantic matching guarantee.
-
-## Optional generation
-
-Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set PAPERTRACE_MODEL to another installed local model before startup. Synthesis uses the selected retrieval method and sends the query and up to five excerpts to that local endpoint. The app checks citation numbers for validity. Check factual support yourself. Model output may be incorrect. No Ollama is needed for search.
+- BM25, TF-IDF and optional embedding retrieval return passages with page links.
+- LangGraph splits a question into searches and checks evidence coverage.
+- The table reader checks units, targets, metrics and experimental conditions.
+- Optional English DeBERTa inference checks paraphrases. The [paired replay](experiments/nli/README.md)
+  shows where a supported answer can still be incomplete.
+- [One retry](experiments/repair.md) cost 4,041 extra content tokens over
+  eight questions and recovered no additional verified answers. It stays opt-in.
 
 ## Evaluation
 
-With the virtual environment activated, run python -m unittest and python benchmark.py. The six toy examples test behavior only. For real evaluation create gold.json containing rows like [["Which estimator controls image risk?", "paper.pdf", 7]] and run python benchmark.py gold.json. Each row names one relevant PDF page. Hit@1 counts first-place matches as a fraction of queries. MRR@3 averages reciprocal rank with zero beyond three. Tune on separate queries.
+On a separate set of 48 SQuAD articles we calibrated retrieval on 32 and
+held out 16. At a target miss rate of 10%, the grouped policy selected
+six passages and retrieved the reference paragraph for **75 of 80** test
+questions. This measures source retrieval. [Model answers and limitations](experiments/external/README.md)
+are reported separately.
 
-## Optional GGUF backend
+## Operations
 
-Install llama-cpp-python==0.3.16 separately (a C++ toolchain may be
-needed). Set PAPERTRACE_GGUF to a local ChatML-compatible GGUF file before
-launching. The workspace selects GGUF when configured. Otherwise it offers
-Ollama. The older /answer route still supports constrained excerpt selection.
+Use a single worker. The index and its 128-entry lexical search cache
+are process-local. An import swaps in a fresh index. Each research request
+keeps the same index through its retry. PDF processing runs in the thread
+pool with two concurrent uploads allowed. Excess uploads receive HTTP 429.
 
-## Inspect a pair of published measurements
-
-In **Recherche → Tableaux**, select a paper. Enter a few search terms
-or a PDF page number to bypass ranking. In a supported table, choose
-the target and conditions. Select **Retenir** on a model, then choose
-a second value in that table or another paper. Selecting a third replaces
-the oldest selection. Open each page or inspect the extracted header,
-row and caption. Export from the Tables tab to include the selection.
-
-For example, with SphereNet (2102.05013.pdf, page 8) and PaiNN
-(2102.03150.pdf, page 7), select QM9 U0 MAE. The reported values are
-6.26 and 5.85 meV. The app flags the unverified cross-paper protocol.
-
-GET /tables returns up to three ranked tables or up to twelve on a
-specified page. Each has a measurements array (up to 250 entries).
-POST /measurements/compare accepts left and right references containing
-file, page, table and id. The server looks up both cells again instead
-of accepting numeric values from the browser. Same-table values are
-labelled as reported. Missing metadata or different papers prevent a
-claim of equivalent conditions. Differing units are not auto-converted.
-
-These readers support selected text layouts, including Model Target Unit
-MAE RMSE and Target Unit followed by model names. Scans, equations,
-multirow headers and grouped uncertainty estimates often require manual
-review. The original QM9 LangGraph audit is still separate.
-
-[Cell extraction evaluation](experiments/extraction/cells.md)
-
-## Multi-step research
-
-Choose **Recherche → Passages → Recherche approfondie**. Enter a complete
-question, for instance "What does EGNN stand for?" with the QM9 demo PDFs.
-**Explorer** runs locally without a model or key. **Poser la question**
-adds at most one synthesis step after the evidence checks. Open
-**Voir le parcours** to inspect the actual query strings, retrieval methods,
-missing subjects and links between subjects and returned passages.
-
-The LangGraph planner uses deterministic English and French patterns.
-It splits up to three named subjects or clauses. Write longer investigations
-as separate questions. The graph searches the original question, focuses on
-each subject, then retries missing evidence with BM25 and sometimes a shared
-acronym. It inspects up to eight pages per query and uses at most five queries.
-The selected method applies to initial searches. The planner uses the current
-question only. Prior accepted turns can still inform the final synthesis.
-
-Common bibliography patterns are filtered. Narrow rules flag explicit
-different data partitions and nearly identical English sentences with
-opposite polarity. A missing subject or detected conflict blocks generation.
-A draft must cite a selected passage for each subject. A single passage can
-cover multiple subjects. These checks only establish lexical coverage.
-They can miss contradictions or accept irrelevant evidence. Review the PDF.
-
-POST /research accepts the /chat JSON body. Set provider to ollama for
-keyless exploration. Query parameters are mode (default bm25), budget
-(1–5), and synthesize (default false). The NDJSON response starts with
-an audit event after retrieval finishes. Without generation it ends with
-extracts or abstain. API calls to remote models still require allow_external.
-The original search, chat and QM9 comparison remain available.
-
-[Development benchmark and failure cases](experiments/research.md)
-
-## Verify a claim
-
-Go to Recherche → Tableaux, choose a PDF and open a result. Expand
-**Vérifier une affirmation** under the extracted values. Edit the example
-and press **Vérifier dans ce tableau**. The server reopens the selected
-page. This works without a model, API key or remote inference.
-
-With PaiNN (2102.03150.pdf, PDF page 7, Table II), try these statements.
-
-- PaiNN reports 5.85 meV on QM9 U0
-- PaiNN rapporte une MAE de 4,12 meV sur QM9 U₀
-- PaiNN generalizes better than EGNN
-
-The first matches a cell. The second conflicts with that cell. The last
-does not follow from an error metric. A verdict is relative to the cited
-source, not a guarantee of scientific validity.
-
-Try **PaiNN reports 5.9 meV on QM9 U0**. The published 5.85 could round to
-5.9. PaperTrace keeps the evidence visible and abstains. Expand the result
-for experimental frequencies from [the calibration study](experiments/risk/claims.md).
-
-Both streaming endpoints now return a claims array in the final done event.
-The verifier inspects the cited PDF pages locally. It splits sentences and
-some coordinated measurement clauses, then checks explicit values against
-the parsed rows. For prose it checks literal reproduction and a narrow
-English negation pattern. A paraphrase often yields insufficient evidence.
-Only fully supported turns enter subsequent prompts through the UI.
-Disputed and unverified drafts remain visible with labels for inspection.
-
-POST /verify takes a JSON object with file, page, table (string) and
-text (one statement without citation markers). The response contains
-status, reason, refs and evidence. The selected table scopes quantitative
-checks. Literal prose is checked against the page. Server-side file and
-page validation also apply here. See [the contrastive test](experiments/claims.md).
-
-## Cited conversations
-
-In Recherche → Passages, choose a ranking method and model. Rechercher
-only retrieves passages. Poser la question streams a draft and opens the
-first source in the reader. Select a numbered citation to inspect its page.
-An answer needs at least one valid reference and no malformed brackets.
-This check cannot establish factual support. Rejected text is replaced by
-an explanation and a separately labelled retrieval result.
-
-The tab keeps prior turns in memory. Effacer clears the conversation.
-Export includes visible conversation text when searching. Each request
-uses the latest question and the previous accepted question for retrieval.
-The model receives up to three shortened exchanges, with old citation
-numbers stripped, and up to five passages (three for GGUF, 850 characters
-per passage). Document names are not added to the prompt. Content itself
-can contain sensitive information. Keep the server on localhost.
-
-### Optional remote generation
-
-Set a matching pair of server environment variables before starting the
-Python server. You supply the model ID. No paid provider is selected by
-default. The UI asks before each external generation, including follow-ups
-that may include text from previous local turns. Only use documents you
-can share. Never commit API keys or put them in frontend code.
-
-| Provider | Secret | Model |
-|---|---|---|
-| OpenAI | OPENAI_API_KEY | PAPERTRACE_OPENAI_MODEL |
-| Mistral | MISTRAL_API_KEY | PAPERTRACE_MISTRAL_MODEL |
-| Claude | ANTHROPIC_API_KEY | PAPERTRACE_ANTHROPIC_MODEL |
-
-Choose a text model supporting streaming chat, or Messages for Claude.
-Only the server reads the API key. GET /providers
-exposes available names and model IDs only. The standalone Docker setup
-does not forward these secrets. The optional rates below are USD per
-million input and output tokens for the selected model.
-
-    PAPERTRACE_OPENAI_INPUT_USD_PER_M
-    PAPERTRACE_OPENAI_OUTPUT_USD_PER_M
-
-Replace OPENAI with MISTRAL or ANTHROPIC for the other adapters. Each
-completed request with usage and rates displays a simple estimate. It
-excludes cache pricing, volume discounts and fees. If either is missing,
-the price is unavailable. Canceling a stream does not guarantee a billing
-stop. A 429 or 503 may be retried once before the first token, with up to
-five seconds of backoff. Partial answers are never retried.
-
-POST /chat?mode=bm25 accepts JSON with question, provider, history (up to
-three question/answer objects) and allow_external (required true for cloud).
-The response is newline-delimited JSON. Expect sources, draft deltas, usage
-when available, then done with citations, abstain or error. Treat draft text
-as provisional. The app does not store conversations in a server database.
-
-Run python -m experiments.chat_eval with PAPERTRACE_GGUF configured to
-check citation behavior on the first 12 atomistic questions. This uses
-short annotated notes, not PDF page numbers. See [results](experiments/chat_eval.md).
-
-## Reproduce checks
+GET /status reports library readiness. GET /metrics exposes aggregate
+HTTP counts, cumulative duration and cache counters. Protect both routes
+alongside the PDFs. The [container guide](GUIDE.md#storage-and-containers)
+covers PostgreSQL and optional pgvector.
 
     python -m unittest discover
-    python -m unittest experiments.agent.check experiments.extraction.check
+    node --check workspace.js
 
-Set QM9_PDFS to the absolute papers directory for PDF integration tests.
-See [experiments](experiments/README.md) for offline retrieval, calibration
-and ranking tests. Neural search is still experimental. The web application
-uses lexical and structural retrieval.
-
-### End-to-end check
-
-[Eight questions on five PDFs](experiments/end_to_end/README.md) compare
-the chat and LangGraph paths with the same Qwen model. Replaying the
-strict verifier exposed two false rejections. The run includes discarded
-drafts, page IDs, latency and a review of every answer.
-
-### Optional English paraphrase verification
-
-    python -m experiments.nli.fetch ../models/nli
-    PAPERTRACE_NLI=../models/nli python -m uvicorn app:app
-
-The server checks cited text locally with a quantized DeBERTa model when
-literal matching is inconclusive. The default installation keeps the
-literal reader. The numeric reader retains priority in either mode.
-See [the paired replay and its limits](experiments/nli/README.md).
-
-### Retry a local research answer
-
-Choose a local model, enable **Recherche approfondie** and check
-**Vérifier et réessayer une fois** before asking a question. The server
-holds the draft until every claim passes verification and citations cover
-the search tasks. The optional English NLI reader improves paraphrase
-handling. Without it, many paraphrases will be withheld.
-
-The API equivalent is POST /research?synthesize=true&correct=true.
-The default path is unchanged. Correction accepts GGUF and Ollama only.
-It permits two generations in total and uses the original search budget
-(default five searches, including the retry). An initial evidence block
-or a provider error stops the run. A retry event gives the reason and
-query. The final sources and citations share one numbering scheme.
-The usage event includes both attempts and totals where available.
-
-See [the paired Qwen run](experiments/repair.md) for costs and failures.
+[GitHub Actions](.github/workflows/checks.yml) runs tests against pgvector,
+builds the container and checks /status. A manual run or v-prefixed tag
+also packages the image as a private workflow artifact for seven days.
+There is no automatic deployment to a public server.

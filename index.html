@@ -164,6 +164,16 @@ th{color:var(--gray);font-size:13px}
 .claim pre{white-space:pre-wrap}
 .cells form{margin:8px 0}
 .cells form input{min-width:0}
+mark{background:#e0eaff;color:#133995;padding:0 1px;border-radius:2px}
+.excerpt{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;line-height:1.65}
+.excerpt.open{display:block;overflow:visible}
+.passage-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.passage-actions button{font-size:13px;font-weight:500}
+.passage-actions button:first-child{color:var(--gray)}
+#list article.active{background:#f2f6ff;border-left:3px solid var(--blue);padding:15px 12px}
+#list article button:first-child{min-width:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:800px){.reader{min-height:65vh}.analysis{min-width:0}.readerbar{max-width:100vw}}
 </style>
 <header><div class=brand><svg viewBox="0 0 30 30"><path d="M1 3h12l3 4h13v4H14l-3-4H1zm0 9h12l3 4h13v4H14l-3-4H1zm0 9h11l3 4H1z"/></svg>PaperTrace</div>
 <nav aria-label="Espace de travail">

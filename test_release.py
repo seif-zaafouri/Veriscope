@@ -63,3 +63,12 @@ class ReleaseTests(TestCase):
         finally:
             with first.db.begin() as conn:
                 conn.execute(text("DELETE FROM papertrace_vectors WHERE corpus=:c"),dict(c=first.key))
+
+    def test_group_risk(self):
+        from experiments.external.grouped import choose_k
+        self.assertIsNone(choose_k([[1],[2]],.1,2))
+        self.assertEqual(choose_k([[1,1],[2,2],[1,2]],.25,3),2)
+        data = json.loads(Path("experiments/external/grouped.json").read_text())
+        cal = [a["ranks"] for a in data["articles"][:32]]
+        for row in data["policies"]:
+            self.assertEqual(row["k"],choose_k(cal,row["alpha"],50))

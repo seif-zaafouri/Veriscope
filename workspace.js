@@ -147,7 +147,8 @@ el('form').onsubmit = async event => {
     hits.forEach((hit,i)=>{
       const a = add(out,'article')
       source(a,hit.file || data.file,hit.page,'['+(i+1)+'] '+(hit.file || data.file))
-      add(a,'p',hit.caption || hit.text)
+      if (hit.caption) add(a,'p',hit.caption)
+      else passage(a,hit,params.get('q'))
       if (hit.score) add(a,"small","Score · "+hit.score)
       if (hit.body) {
         showCells(a,hit.measurements || [])
@@ -230,6 +231,7 @@ async function read(file, page = 1, reveal = true, highlight = null) {
     el('next').disabled = page >= total
     el('empty').hidden = true
     viewer.hidden = false
+    try {localStorage.setItem('papertrace:position', JSON.stringify({file,page}))} catch {}
     resize(100)
     annotate(file,highlight)
     viewer.scrollTo(0,highlight && file==='2011.14115.pdf' ? sheet.clientWidth*.26 : 0)
@@ -258,6 +260,35 @@ el('export').onclick = () => {
   link.download = 'PaperTrace.md'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 3000)
+}
+
+function passage(parent,hit,query) {
+  const text = add(parent,'p')
+  text.className = 'excerpt'
+  const terms = new Set(query.toLowerCase().match(/[\p{L}\d]{3,}/gu) || [])
+  for (const word of hit.text.split(/([\p{L}\d]+)/u)) {
+    if (terms.has(word.toLowerCase())) add(text,'mark',word)
+    else text.append(word)
+  }
+  const actions = add(parent,'div')
+  actions.className = 'passage-actions'
+  const expand = add(actions,'button','Lire la suite')
+  expand.setAttribute('aria-expanded','false')
+  expand.onclick = () => {
+    const open = text.classList.toggle('open')
+    expand.textContent = open ? 'Réduire' : 'Lire la suite'
+    expand.setAttribute('aria-expanded',String(open))
+  }
+  expand.hidden = text.scrollHeight <= text.clientHeight
+  const save = add(actions,'button','Ajouter aux notes')
+  const entry = '> '+hit.text+'\n\n'+hit.file+', p. '+hit.page
+  save.onclick = () => {
+    if (!notes.value.includes(entry)) {
+      notes.value += (notes.value ? '\n\n' : '') + entry
+      notes.oninput()
+    }
+    save.textContent = 'Ajouté aux notes ✓'
+  }
 }
 
 function showFiles() {
@@ -296,7 +327,8 @@ async function reloadLibrary() {
   option('chars','TF-IDF · caractères')
   el('file').replaceChildren()
   lib.files.forEach(f=>add(el('file'),'option',f))
-  el('status').textContent = lib.files.length+' PDF · '+status.chunks+' passages'
+  el('status').textContent = lib.files.length ? lib.files.length+' PDF · '+status.chunks+' passages' : 'PDF avec texte sélectionnable · 24 Mo par fichier'
+  el('filter').hidden = !lib.files.length
   showFiles()
   select('library')
   el('note').textContent = status.warnings.join('\n')
@@ -330,7 +362,10 @@ for (const id of ['cite','prev','next']) el(id).disabled = true
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>select(b.dataset.kind))
 select('library')
 reloadLibrary().then(()=>{
-  if (library.files.length) read(library.files[0],1,false)
+  let last
+  try {last = JSON.parse(localStorage.getItem('papertrace:position'))} catch {}
+  if (last && library.files.includes(last.file) && Number.isInteger(last.page)) read(last.file,last.page,false)
+  else if (library.files.length) read(library.files[0],1,false)
 }).catch(()=>{el('note').textContent='Serveur indisponible.'})
 
 

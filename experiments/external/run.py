@@ -79,7 +79,7 @@ def grade(prediction, answers):
 def generate(docs, queries, report, name, path):
     from llama_cpp import Llama
     check(path, MODELS[name])
-    model = Llama(model_path=str(path), n_ctx=4096, n_threads=2, n_threads_batch=2, verbose=False, chat_format="chatml")
+    model = Llama(model_path=str(path), n_ctx=4096, n_threads=4 if name=="1.5B" else 2, n_threads_batch=4 if name=="1.5B" else 2, verbose=False, chat_format="chatml")
     try:
         for r, (_,_,q) in zip(report["rows"],queries,strict=True):
             if r["split"]!="test":
