@@ -1,4 +1,4 @@
-# When should PaperTrace decline a page citation?
+# When should Veriscope decline a page citation?
 
 Given a known paper, can a confidence score flag a result that misses a
 specific comparison table? This measures exact PDF page localization.

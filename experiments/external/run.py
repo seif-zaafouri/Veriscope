@@ -10,7 +10,7 @@ import sys
 from time import perf_counter
 
 from experiments.fetch_assets import check
-from experiments.retrieval import BM25, tokens
+from experiments.retrieval import BM25
 
 DATA = "95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9"
 MODELS = {
