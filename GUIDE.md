@@ -1,4 +1,4 @@
-# Veriscope
+# Veriscope setup and API
 
 Search local research papers, inspect numeric tables and check a QM9
 comparison against its caption. The FastAPI application serves the UI,
@@ -18,7 +18,7 @@ public papers and verifies their hashes. Skip it for personal PDF search.
     .\.venv\Scripts\python.exe -m uvicorn veriscope.api.app:app --host 127.0.0.1
 
 Open http://127.0.0.1:8000. Use trusted PDFs in papers/ or set
-VERISCOPE_PAPERS before startup. Import trusted text PDFs in Library (24 MiB, 300 pages per file).
+`VERISCOPE_PAPERS` before startup. Import trusted text PDFs in Library (24 MiB, 300 pages per file).
 Imports refresh the index automatically in the single-worker Python server.
 Restart after changing files outside the app. The Compose mount is read-only,
 so add files from the host and restart the web service in that setup.
@@ -37,6 +37,11 @@ Keep the server on localhost. It serves the PDFs without authentication.
    the comparison verdict. Search and comparison work with no model.
 
 ## Storage and containers
+
+Use the `VERISCOPE_` prefix for new settings. The reader accepts older
+`PAPERTRACE_` names when the corresponding setting is absent. Database
+table names and browser storage keys are unchanged to preserve notes
+and saved measurements.
 
 Measurements are upserted by SQLAlchemy into ~/.papertrace-evidence.sqlite
 by default. Set VERISCOPE_DATABASE_URL to a PostgreSQL SQLAlchemy URL to
@@ -309,9 +314,6 @@ The usage event includes both attempts and totals where available.
 See [the paired Qwen run](experiments/repair.md) for costs and failures.
 
 ## Evidence review
-
-Veriscope keeps the original VERISCOPE_ environment variables so that
-existing libraries, model paths and scripts still work.
 
 Start the local reader, install a tool-capable Ollama model and set
 VERISCOPE_MODEL to its installed name before launching Uvicorn.

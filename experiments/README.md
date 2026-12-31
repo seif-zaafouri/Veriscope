@@ -1,4 +1,10 @@
-# When is 6 better than 11?
+# Experiments
+
+- [Retrieval coverage](external/README.md) and [question decomposition](research.md)
+- [Claim verification](claims.md) and [retry analysis](repair.md)
+- [Throughput and worker concurrency](imports.md)
+
+## When is 6 better than 11?
 
 Table 3 of [EGNN](https://arxiv.org/pdf/2102.09844#page=8) lists U0 errors of 6 and 11 meV for DimeNet++ and EGNN. The caption flags a difference in data partitions. A reader can rank the two reported numbers. The same evidence cannot establish a win on identical splits.
 
