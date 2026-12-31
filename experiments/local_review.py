@@ -21,7 +21,7 @@ METHODS = ("bm25", "graph", "tools")
 MODEL = "qwen2.5:3b"
 
 
-def measure(method, case, index):
+def measure(method, case, index, *, retry_protocol=False):
     def page(file, number):
         if number != 1 or int(file) == case.hidden:
             raise ValueError("Citation outside this case")
@@ -29,9 +29,16 @@ def measure(method, case, index):
 
     start = monotonic()
     if method == "tools":
-        review = reviewer.Review(lambda q: index.search(q, "bm25", 3), page)
+        searches = []
+
+        def search(query):
+            hits = index.search(query, "bm25", 3)
+            searches.append(dict(query=query, notes=[int(h["file"]) for h in hits]))
+            return hits
+
+        review = reviewer.Review(search, page)
         before = reviewer.runs.snapshot()
-        report = reviewer.run(case.question, review)
+        report = reviewer.run(case.question, review, retry_protocol=retry_protocol)
         after = reviewer.runs.snapshot()
 
         def delta(key):
@@ -43,6 +50,9 @@ def measure(method, case, index):
             answer=[c["statement"] for c in report["checks"]],
             tokens=delta("input_tokens") + delta("output_tokens"),
             steps=report["steps"],
+            searches=searches,
+            retry_enabled=retry_protocol,
+            retry_reason=report["retry_reason"],
             reason=report["reason"],
             verdicts=report["verdicts"],
             source_notes={n: int(key[0]) for key, n in review.sources.items()},
@@ -114,6 +124,11 @@ def main():
         action="store_true",
         help="Run one single-source, one paired and one withheld case",
     )
+    parser.add_argument(
+        "--retry-protocol",
+        action="store_true",
+        help="Allow one correction for zero or multiple tool calls within eight turns",
+    )
     parser.add_argument("--output", type=Path, default=Path("local-review.jsonl"))
     args = parser.parse_args()
     os.environ["PAPERTRACE_MODEL"] = MODEL
@@ -146,7 +161,9 @@ def main():
             offset = turn % len(METHODS)
             for method in METHODS[offset:] + METHODS[:offset]:
                 try:
-                    row = measure(method, case, index)
+                    row = measure(
+                        method, case, index, retry_protocol=args.retry_protocol
+                    )
                 except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
                     row = dict(status="error", cited=[], reason=type(exc).__name__)
                 row.update(

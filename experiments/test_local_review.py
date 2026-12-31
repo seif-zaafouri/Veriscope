@@ -85,3 +85,37 @@ class LocalReviewTests(TestCase):
                 patch("chat.generate", return_value=[answer]),
             ):
                 self.assertEqual(measure("bm25", cases[0], index)["status"], expected)
+
+    def test_retry_requires_explicit_export_of_a_verified_id(self):
+        index = Index([("1", 1, corpus[1])])
+        turns = [
+            call("search_documents", query="SchNet"),
+            call("verify_claim", source=1, statement=corpus[1].rstrip(".")),
+            {"message": {"content": "unverified extra claim"}},
+            call("export_report", checks=[1]),
+        ]
+        with patch("reviewer.call_model", side_effect=turns) as model:
+            row = measure("tools", cases[0], index, retry_protocol=True)
+        self.assertEqual(row["retry_reason"], "no_tool_call")
+        self.assertEqual(row["reason"], "exported")
+        self.assertEqual(row["cited"], [1])
+        self.assertNotIn("unverified extra claim", str(model.call_args))
+        self.assertEqual(row["searches"], [{"query": "SchNet", "notes": [1]}])
+
+    def test_repeated_bad_turns_remain_incomplete(self):
+        repeated = call("search_documents", query="SchNet")
+        repeated["message"]["tool_calls"] *= 2
+        with patch("reviewer.call_model", return_value=repeated) as model:
+            row = measure("tools", cases[40], Index([]), retry_protocol=True)
+        self.assertEqual(model.call_count, 2)
+        self.assertEqual(row["status"], "incomplete")
+        self.assertEqual(row["retry_reason"], "multiple_calls")
+        self.assertEqual(row["searches"], [])
+
+    def test_last_turn_cannot_extend_budget(self):
+        turns = [call("search_documents", query="SchNet")] * 7 + [{"message": {}}]
+        with patch("reviewer.call_model", side_effect=turns) as model:
+            row = measure("tools", cases[0], Index([]), retry_protocol=True)
+        self.assertEqual(model.call_count, 8)
+        self.assertIsNone(row["retry_reason"])
+        self.assertEqual(row["status"], "incomplete")

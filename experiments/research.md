@@ -92,3 +92,18 @@ fixture IDs. Check it against `required` to separate retrieval misses
 from later failures. The tool path also records verification verdicts by
 source. For case 35 the graph retrieves notes 8 and 14, so a missing
 answer on that path warrants looking at generation and citation coverage.
+
+### Can the model finish a check it already passed?
+
+A local Qwen2.5 3B smoke run reached a supported check on the SchNet
+question but stopped without calling the export tool. In case 35 the
+agent missed both required notes. Fixing the export alone cannot repair
+that retrieval miss.
+
+    python -m experiments.local_review --smoke --retry-protocol --output local-review-retry.jsonl
+
+This option gives the tool loop one reminder after a missing or multiple
+call, within the same eight turns. The model still has to choose which
+verified IDs to export. A second invalid turn remains incomplete.
+Inspect retry_reason, searches and verdicts alongside the final citations
+and token count. The other two methods and the default run stay unchanged.
