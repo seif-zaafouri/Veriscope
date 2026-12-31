@@ -1,9 +1,10 @@
-**/__pycache__
-.git
-.env*
-papers
-*.sqlite*
-.venv
-models/
-
-local-review*.jsonl
+# Only include the runtime files copied by Dockerfile.
+**
+!requirements.txt
+!veriscope/
+!veriscope/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.pdf
+**/*.sqlite*

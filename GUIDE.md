@@ -1,21 +1,18 @@
-# Veriscope setup and API
+# Veriscope user guide
 
-Search local research papers, inspect numeric tables and check a QM9
-comparison against its caption. The FastAPI application serves the UI,
-with links back to the original PDF pages. No key or LLM required.
+[First search](README.md#get-started) · [Tables](#inspect-a-pair-of-published-measurements) · [Questions](#cited-conversations) · [Troubleshooting](#troubleshooting) · [Experiments](experiments/README.md)
 
-## Windows PowerShell · Python 3.12
+## Windows setup
 
-Double-click Start.cmd with Python 3.12 installed, or follow the manual steps below.
-The launcher offers to fetch the two papers for the optional demo.
+Use `Start.cmd` or run these commands from the project folder in PowerShell.
 
-Run from the repository root. The third command downloads just the two
-public papers and verifies their hashes. Skip it for personal PDF search.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn veriscope.api.app:app --host 127.0.0.1
+```
 
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe -m experiments.tables.demo
-    .\.venv\Scripts\python.exe -m uvicorn veriscope.api.app:app --host 127.0.0.1
+## Your library
 
 Open http://127.0.0.1:8000. Use trusted PDFs in papers/ or set
 `VERISCOPE_PAPERS` before startup. Import trusted text PDFs in Library (24 MiB, 300 pages per file).
@@ -27,12 +24,29 @@ before clearing site data. Blue overlays apply to the verified DimeNet++ vs
 EGNN comparison only.
 Keep the server on localhost. It serves the PDFs without authentication.
 
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| The browser cannot connect | Keep the terminal running. Wait for the server to start, then open [the reader](http://127.0.0.1:8000). |
+| A paper is missing | Import it in **Library**. If you copied it into `papers/` by hand, restart the server. |
+| Search finds no text | Try selecting a sentence in the PDF. Image-only scans need text recognition before import. |
+| **Ask** fails | Check that [your local model](#optional-generation) is running. **Search** works independently. |
+| **Compare** is disabled | This tab is a guided example. To inspect your own papers, use [Search → Tables](#inspect-a-pair-of-published-measurements). |
+
+## Optional comparison demo
+
+Stop the server. From the project folder with your virtual environment active,
+run `python -m experiments.tables.demo`, then restart the reader. This downloads
+two public papers and checks their file hashes. On Windows you can also accept
+the download offered by `Start.cmd`.
+
 1. In Search → Tables select 2102.09844.pdf and search for "QM9 DimeNet++ EGNN MAE".
    Open the page link to inspect table 3. The parser uses text order and
    numeric blocks. Check column alignment in the original.
-2. In Compare choose EGNN and DimeNet++, U0, and two tables. The graph
+2. In **Compare**, keep DimeNet++ and EGNN, U₀ and two tables. The reader
    finds 11 and 6 meV and flags different splits. Try a one-table budget
-   to see abstention. Only these two pinned PDF layouts support this audit.
+   to see when evidence is missing. Switch from **Matching splits** to **Reported scores** to rank the numbers alone.
 3. Passages searches across files. Optional synthesis is separate from
    the comparison verdict. Search and comparison work with no model.
 
@@ -102,7 +116,20 @@ Compare word unigrams/bigrams and within-word character 3–5 grams. Fusion comb
 
 ## Optional generation
 
-Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set VERISCOPE_MODEL to another installed local model before startup. Synthesis uses the selected retrieval method and sends the query and up to five excerpts to that local endpoint. The app checks citation numbers for validity. Check factual support yourself. Model output may be incorrect. No Ollama is needed for search.
+With [Ollama](https://ollama.com/) running locally on port 11434, download the default model once.
+
+```sh
+ollama pull qwen2.5:3b
+```
+
+Open **Search → Passages**, select **Ollama local** under **Answer model**,
+enter a question and choose **Ask**. To use a different installed model,
+set `VERISCOPE_MODEL` before starting the reader.
+
+Veriscope sends the question and up to five excerpts to Ollama on your
+computer. Open the numbered citations to check whether each passage
+supports the answer. The reader checks that the reference numbers exist.
+[Remote models](#optional-remote-generation) require separate configuration.
 
 ## Evaluation
 
@@ -119,7 +146,7 @@ Ollama. The older /answer route still supports constrained excerpt selection.
 
 In **Search → Tables**, select a paper. Enter a few search terms
 or a PDF page number to bypass ranking. In a supported table, choose
-the target and conditions. Select **Retenir** on a model, then choose
+the target and conditions. Click **Select** on a model, then choose
 a second value in that table or another paper. Selecting a third replaces
 the oldest selection. Open each page or inspect the extracted header,
 row and caption. Export from the Tables tab to include the selection.
@@ -149,7 +176,7 @@ Choose **Search → Passages → Multi-step search**. Enter a complete
 question, for instance "What does EGNN stand for?" with the QM9 demo PDFs.
 **Explore** runs locally without a model or key. **Ask**
 adds at most one synthesis step after the evidence checks. Open
-**Voir le parcours** to inspect the actual query strings, retrieval methods,
+**Show steps** to inspect the actual query strings, retrieval methods,
 missing subjects and links between subjects and returned passages.
 
 The LangGraph planner uses deterministic English and French patterns.

@@ -18,3 +18,13 @@ dist/
 
 preview/
 !docs/Reading-QM9.pdf
+
+# Reader exports and local development files
+Veriscope.md
+*.db
+*.db-wal
+*.db-shm
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.DS_Store

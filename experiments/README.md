@@ -1,8 +1,16 @@
 # Experiments
 
-- [Retrieval coverage](external/README.md) and [question decomposition](research.md)
-- [Claim verification](claims.md) and [retry analysis](repair.md)
-- [Throughput and worker concurrency](imports.md)
+The reader shows the source page so you can check the evidence yourself.
+These experiments measure different parts of that process.
+
+| Question | What we found |
+| --- | --- |
+| [How many passages should a reader inspect?](external/README.md) | After calibration on 32 SQuAD articles, BM25 retrieved the reference paragraph in the top six for 75 of 80 held-out questions. This measures retrieval coverage. |
+| [Does splitting a question help?](research.md) | BM25 found all required notes for 35 of 40 development questions. Splitting recovered two and lost one. |
+| [Does a second attempt help?](repair.md) | Across eight questions, four retries used 4,041 extra content tokens without recovering a verified answer. |
+| [How many workers should index PDFs?](imports.md) | On batches of 1,000 synthetic one-page PDFs, median throughput rose from 228 documents/s with one process to 448 with two. |
+
+See also [claim verification](claims.md) and the [comparison walkthrough](../GUIDE.md#optional-comparison-demo).
 
 ## When is 6 better than 11?
 
