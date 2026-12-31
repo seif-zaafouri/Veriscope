@@ -1,44 +1,10 @@
-# Does a second ranking pass help?
+# Search on notes and full PDFs
 
-Run from the repository root with Python 3.12 and a CPU supporting AVX2.
-Choose a directory outside the checkout for assets. Replace ../assets if needed.
+Combining keyword and vector search found all required notes for **40/40 questions**. With full PDFs it found the required papers in **34/40** at the same depth.
 
-    python -m pip install -r experiments/requirements-semantic.txt
-    python -m experiments.fetch_assets ../assets --pdfs
-    python -m experiments.semantic_eval ../assets
-    python -m experiments.semantic_eval ../assets --pdfs ../assets/atoms
-    python -m unittest discover
+## Notes
 
-Omit --pdfs when downloading to run only the passage experiment.
-The downloader checks SHA-256 against assets.txt. If arXiv replaces a PDF,
-retrieve the matching version before comparing runs. No inference API is used.
-
-## What is measured
-
-Both runs use the same 40 answerable development questions. Missing-evidence
-controls are excluded because full papers can reveal the withheld answer.
-
-- Notes: all annotated passages must appear among the first k passages.
-- PDFs: rank chunks first, then keep the first occurrence of each paper.
-  All designated source papers must appear among the first k distinct papers.
-  A hit may be a reference or unrelated paragraph. This does not test support
-  for an answer. The reranker can return fewer than k papers if its ten
-  candidates contain repeated papers.
-
-The PDF run uses PDFium text extraction and the app's 160-word windows with 35 words
-of overlap. Encoder inputs truncate at 256 wordpieces and pairs at 512.
-The sentence-transformers/all-MiniLM-L6-v2 encoder produces 384-dimensional
-unit vectors with masked mean pooling and exact cosine search. RRF adds
-1/(60 + rank) from BM25 and dense rankings, taking up to 50 chunks from each.
-The cross-encoder/ms-marco-MiniLM-L-6-v2 scores the ten highest RRF candidates.
-Both use quantized ONNX weights from the upstream repositories.
-
-Latency in milliseconds covers warm ranking, including query embedding when
-applicable. RRF and reranking include previous stages. Indexing, model loading,
-source deduplication and generation are excluded. One warmup, 40 queries,
-two ONNX threads, OPENBLAS_NUM_THREADS=1. Tail estimates are noisy.
-
-## Annotated passages
+All required passage IDs must appear in the first three or five results.
 
 | Method | @3 | @5 | p50 | p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -48,11 +14,9 @@ two ONNX threads, OPENBLAS_NUM_THREADS=1. Tail estimates are noisy.
 | RRF | 40 | 40 | 4.97 | 7.63 |
 | RRF + cross-encoder | 38 | 38 | 81.80 | 104.19 |
 
-Reranking loses evidence for questions 35 and 39. Both require two papers.
-The development set reuses model names and facts across questions. None of
-these results estimate performance on an unseen scientific domain.
+## Full papers
 
-## Source papers from 1,877 PDF chunks
+Rank 1,877 chunks, then keep each paper once. A matching paper can contain many unrelated pages.
 
 | Method | @3 | @5 | p50 | p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -62,13 +26,31 @@ these results estimate performance on an unseen scientific domain.
 | RRF | 34 | 38 | 7.11 | 11.53 |
 | RRF + cross-encoder | 31 | 32 | 611.78 | 845.47 |
 
-The PDF run used PDFium after pypdf reported decoding limits on graphics.
-Both recorded runs used a network-disabled process. CPU contention and the
-small sample limit the precision of timings.
+The cross-encoder reduced top-three coverage to 31/40 on PDFs. Questions 35 and 39 also lost evidence on notes. Both require two sources.
 
-BM25 is a useful default for finding papers here. RRF missed questions
-5, 33, 34, 36, 38 and 39 at three papers. Eight of the nine reranker misses
-were two-paper questions. The last row combines candidate truncation and
-reranking. Test a per-paper candidate cap and a truncation-only control
-before attributing the drop to the cross-encoder. Annotate supporting pages
-before optimizing for answer quality.
+[Why the second source disappears](diversity.md)
+
+## Asset setup
+
+Use an AVX2 CPU. Keep downloads outside the checkout. Omit `--pdfs` from the download for a notes-only run and skip the PDF command.
+
+```sh
+python -m pip install -r experiments/requirements-semantic.txt
+python -m experiments.fetch_assets ../assets --pdfs
+python -m experiments.semantic_eval ../assets
+python -m experiments.semantic_eval ../assets --pdfs ../assets/atoms
+python -m unittest discover
+```
+
+The downloader verifies [file hashes](assets.txt). Use the pinned revisions when comparing runs.
+
+<details>
+<summary>Model and timing settings</summary>
+
+- PDFium extraction with 160-word windows and 35 words of overlap.
+- MiniLM-L6-v2 uses 384-dimensional unit vectors and exact cosine similarity. Inputs stop at 256 wordpieces, pairs at 512.
+- RRF sums `1 / (60 + rank)` over up to 50 matches per method. The MS MARCO MiniLM cross-encoder scores the first ten.
+- p50 and p95 are warm CPU milliseconds over 40 questions. One warmup, two ONNX threads, `OPENBLAS_NUM_THREADS=1`.
+- Timings include query embedding and earlier ranking stages. They exclude loading, indexing, grouping sources and generation.
+
+</details>

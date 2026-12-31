@@ -1,42 +1,8 @@
-# Where did the second paper go?
+# Keeping both papers in the results
 
-Follow the [asset setup](semantic.md), then run from the repository root:
+**Searching each named model separately found both papers in 9/10 comparisons.** Combining rankings alone found both in 5/10.
 
-    python -m experiments.diversity ../assets
-
-Use the same 15 PDFs and 40 answerable development questions. For each ranking,
-keep the first occurrence of each paper. Count a success only if all required
-papers appear in the first three (or five) distinct sources. A reference to a
-model can retrieve its paper without retrieving the relevant table.
-
-## Controls
-
-- **top10** cuts RRF to ten chunks before collapsing duplicate sources.
-  **plain+CE** scores those exact ten chunks with the cross-encoder.
-  If a source disappears before scoring, no reranker can recover it.
-- **cap** scans RRF until ten chunks are collected, allowing two per paper.
-  **MMR** selects ten chunks from the first 50, starting at rank one, then
-  maximizing 0.7 / rank minus 0.3 times maximum cosine similarity to the
-  selected chunks. Evaluate each pool before and after cross-encoding.
-- **decompose** matches names from the public model/dataset vocabulary
-  in passages.psv. It drops the other names in turn, runs one hybrid query
-  per named entity and interleaves results. Ambiguous names such as MACE
-  and MACE-MP-0 use longest match. Shortened queries can be ungrammatical.
-  With fewer than two explicit names it keeps the original RRF ranking.
-- **adaptive** uses the same focused searches for explicit comparisons,
-  falling back to BM25 otherwise. It cannot infer an unnamed architecture.
-
-No case IDs, source IDs for named models, required passages or answers enter
-the router. This vocabulary still favors the development corpus. Two question
-pairs ask about the same underlying facts (31/32 and 33/34). Validate on new
-papers and implicit comparisons before choosing a production policy.
-
-Median CPU times cover query ranking and exclude index construction, offline
-document embedding and source deduplication. Shared stages are timed once and
-added to each dependent method. The ten-chunk budget applies to cross-encoder
-inputs. Decomposition increases first-stage search work.
-
-## Results on 1,877 chunks
+The same 15 PDFs supplied 1,877 chunks. A hit requires all source papers among the first three or five distinct results. The matching page can still be wrong.
 
 | Ranking | Single @3 /30 | Pair @3 /10 | All @5 /40 | All in pool /40 | Median ms |
 |---|---:|---:|---:|---:|---:|
@@ -51,15 +17,33 @@ inputs. Decomposition increases first-stage search work.
 | decompose |29|9|40|40|8.65|
 | adaptive |28|8|40|40|2.55|
 
-Truncation removes at least one required paper on questions 24, 31–36 and
-39. The cross-encoder recovers question 5 at three sources and loses none
-relative to the truncated control. Limiting each paper to two candidates
-restores all required papers to the pool. Reranking that pool still costs
-over half a second per question at the median.
+## Where a source disappears
 
-Focused queries recover questions 33, 34, 36 and 39 relative to RRF.
-Questions 33 and 34 concern the same comparison. Question 38 still needs a
-fourth source. For question 40 the architecture is implicit, so the adaptive
-route uses BM25 and needs five sources where RRF needs two. Use decomposition
-with RRF as the next experimental reference. Review supporting passages and
-test unseen, unnamed comparisons before changing the application.
+- Cutting the pool to ten chunks removed a required paper in eight cases. A later ranking pass cannot recover it.
+- Focused searches recovered cases 33, 34, 36 and 39. Two cover the same comparison.
+- Case 40 leaves one model unnamed. Adaptive search needed five results where fusion needed two.
+
+<details>
+<summary>How the rankings differ</summary>
+
+| Method | Candidate selection |
+| --- | --- |
+| RRF | Combine keyword and vector ranks. |
+| top10 | Keep ten chunks before grouping by paper. |
+| cap | Keep ten chunks with at most two per paper. |
+| MMR | Pick ten of the first 50 using 0.7 / rank minus 0.3 times maximum similarity to previous picks. |
+| +CE | Rescore the selected pool with a cross-encoder. |
+| decompose | Match the longest known names, search each separately and interleave. Fall back to RRF. |
+| adaptive | Use focused searches for explicit comparisons and BM25 otherwise. |
+
+The vocabulary comes from [passages](passages.psv). Timings cover warm CPU ranking. This development set favors familiar names.
+
+</details>
+
+## Reproduce
+
+Follow [asset setup](semantic.md), then run
+
+```sh
+python -m experiments.diversity ../assets
+```

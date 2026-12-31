@@ -1,14 +1,6 @@
-# Does splitting a question recover missing evidence?
+# Does splitting the question help?
 
-This development check uses short, manually written atomistic notes.
-The planner was refined on these examples. They are unsuitable as an
-independent estimate of performance on unfamiliar papers.
-
-Both methods retain at most three notes. A hit requires **all** gold note
-IDs. The baseline calls BM25 once. The graph can inspect eight results
-per search and call retrieval up to five times. It spent 61 searches on
-the 40 answerable questions. This comparison does not isolate the effect
-of extra computation from planning or filtering.
+**One extra question had all its sources.** The planner used 61 searches for 40 questions, compared with 40 for BM25. Both kept up to three notes.
 
 | Questions | BM25 | Research |
 |---|---:|---:|
@@ -16,116 +8,77 @@ of extra computation from planning or filtering.
 | Two required notes | 7/10 | 8/10 |
 | All answerable | 35/40 | 36/40 |
 
-The graph recovered cases 35 and 37 but lost 40. In 35, following the
-identifier COLL linked two notes. In 40, the OC20 entity filter discarded
-the SchNet passage necessary to identify the continuous filters.
-The single additional hit is weak evidence for changing the default.
+## What changed?
 
-On ten separate controls with the required note removed, the graph
-blocked synthesis eight times. It still allowed cases 42 and 44 through.
-An entity and a topic word can match even when a required number is absent.
-These are gating decisions before calling a generator. No factual accuracy
-or calibrated confidence follows from this experiment.
+- **Cases 35 and 37 recovered.** In 35, the term COLL linked two notes.
+- **Case 40 lost.** Filtering on OC20 removed the SchNet passage.
+- **Missing evidence.** With the required note hidden, the planner blocked 8/10 answers. Cases 42 and 44 still matched words without the required number.
 
-## PDF regression
-
-With the two pinned QM9 PDFs, BM25 initially ranked a bibliography on
-page 10 first for "What does EGNN stand for?". The graph looked for a
-parenthesized definition, retried with "EGNN EGNNs" and returned page 1
-of 2102.09844.pdf. Both BM25 and TF-IDF fusion passed this browser check.
-The UI linked the cited page. This check does not evaluate generated text.
+These [development traces](research_results.jsonl) use note IDs, not page numbers. Extra searches and filtering both changed. The planner was tuned on these examples.
 
 ## Reproduce
 
-    python -m experiments.research_eval
-    python -m unittest tests.test_research
+```sh
+python -m experiments.research_eval
+python -m unittest tests.test_research
+```
 
-Set QM9_PDFS to the folder containing the two pinned PDFs for the regression
-test. The [raw trace summary](research_results.jsonl) uses one-based note
-IDs, not actual page numbers. Each hidden ID was excluded from indexing.
+Set `QM9_PDFS` to the [demo directory](../GUIDE.md#optional-comparison-demo) for the PDF regression.
 
-## Does letting the model pick tools change the result?
+For “What does EGNN stand for?”, BM25 ranked a bibliography on page 10 first. A search for `EGNN EGNNs` found the definition on page 1.
 
-Use a local Ollama installation with Python 3.12 and the repository
-requirements. No OpenAI account or key is used. Check three questions
-before running all 50. Use a different output path to keep prior runs.
+## Can the model finish a report?
 
-    ollama pull qwen2.5:3b
-    python -m experiments.local_review --smoke --output local-review-smoke.jsonl
-    python -m experiments.local_review
+Qwen2.5 3B completed **0/3 tool runs** with or without a reminder. Reported tokens rose from 6,767 to 12,127.
 
-Each question runs through BM25 plus generation, LangGraph plus generation,
-and the tool loop. The starting method rotates. The first two retain three
-notes. The tool loop can read three per search within eight actions.
-It must return checked statements, which can leave an arithmetic question
-unanswered. The same public notes and withheld IDs are used throughout.
-This isolates neither retrieval budget nor verification policy.
+- Case 1 verified the evidence twice without exporting.
+- Case 35 repeated the same search three times and missed both required notes.
+- Three timings make the reported p95 the maximum. This is a diagnostic run.
 
-Read the printed counts alongside the JSONL. Divide all_sources by
-answerable for complete citation coverage. Divide matching_citations
-by citations for precision against annotated note IDs. An error does
-not count as an abstention. The p95 excludes errors and includes any
-cold start. Tokens are those reported by Ollama on non-error cases.
-For tool calls, inspect steps and invalid_calls. A valid call can still
-select the wrong source.
+<details>
+<summary>Interpret the local review logs</summary>
 
-For answer quality, read each answer against its reference and cited
-notes. Mark an answer correct only if it addresses the whole question
-and the cited evidence supports it. Inspect case 35 for the bridge
-between papers and case 40 for a dropped source. Report missed answers
-and unsupported conclusions separately. A matching note ID alone cannot
-establish correctness.
+| Field | Interpretation |
+| --- | --- |
+| `abstained` | Explicitly withheld, for example `empty_export`. |
+| `incomplete` | Protocol stopped, for example `no_tool_call`. |
+| `source_notes` | Map local citations to fixture IDs and compare with `required`. |
+| `all_sources / answerable` | Complete source coverage. |
+| `matching_citations / citations` | Precision against annotated IDs. |
+| `steps` and `invalid_calls` | Inspect tool choice and protocol errors. |
 
-### Reading a missing answer
+The tool loop can read three notes per search across eight actions. Other paths keep three notes overall. Each question rotates the starting method.
 
-The local comparison distinguishes a decision to withhold an answer
-(`abstained`) from a run that failed to complete the protocol
-(`incomplete`). Only the first counts toward correct abstentions.
-For example, an explicit empty export and a response without a tool call
-both produce zero citations. Their reasons are `empty_export` and
-`no_tool_call`, respectively. A missing export does not tell us whether
-the evidence was sufficient. Earlier runs without a reason field cannot
-reliably distinguish these outcomes.
+Errors count separately. Latency includes cold starts and excludes errors. Check the answer against the cited text before scoring it.
 
-In each row, `source_notes` maps the model's local source numbers to
-fixture IDs. Check it against `required` to separate retrieval misses
-from later failures. The tool path also records verification verdicts by
-source. For case 35 the graph retrieves notes 8 and 14, so a missing
-answer on that path warrants looking at generation and citation coverage.
+</details>
 
-### Can the model finish a check it already passed?
+<details>
+<summary>Optional Ollama runs</summary>
 
-A local Qwen2.5 3B smoke run reached a supported check on the SchNet
-question but stopped without calling the export tool. In case 35 the
-agent missed both required notes. Fixing the export alone cannot repair
-that retrieval miss.
+Start with three cases. The last command runs all 50. Use fresh output paths.
 
-    python -m experiments.local_review --smoke --retry-protocol --output local-review-retry.jsonl
+```sh
+ollama pull qwen2.5:3b
+python -m experiments.local_review --smoke --output local-review-smoke.jsonl
+python -m experiments.local_review
+```
 
-This option gives the tool loop one reminder after a missing or multiple
-call, within the same eight turns. The model still has to choose which
-verified IDs to export. A second invalid turn remains incomplete.
-Inspect retry_reason, searches and verdicts alongside the final citations
-and token count. The other two methods and the default run stay unchanged.
+Allow one reminder within the same eight actions.
 
-### Model size and tool use
+```sh
+python -m experiments.local_review --smoke --retry-protocol --output local-review-retry.jsonl
+```
 
-In a local three-case check with Qwen2.5 3B, the tool path finished
-zero cases both with and without the reminder. Total reported tokens
-rose from 6,767 to 12,127. On case 1 the model verified evidence twice
-without exporting it. On case 35 it issued the same search three times.
-These are debugging observations from a single pair of runs.
+For a model-size comparison, keep context settings fixed, warm both models and check the recorded digests.
 
-To change only the model, leave the reminder off in both runs. Load
-each model before timing it and keep the same Ollama context settings.
+```sh
+ollama pull qwen2.5:7b
+ollama run qwen2.5:3b "Hello"
+python -m experiments.local_review --smoke --model qwen2.5:3b --output local-review-3b.jsonl
+ollama stop qwen2.5:3b
+ollama run qwen2.5:7b "Hello"
+python -m experiments.local_review --smoke --model qwen2.5:7b --output local-review-7b.jsonl
+```
 
-    ollama pull qwen2.5:7b
-    ollama run qwen2.5:3b "Hello"
-    python -m experiments.local_review --smoke --model qwen2.5:3b --output local-review-3b.jsonl
-    ollama stop qwen2.5:3b
-    ollama run qwen2.5:7b "Hello"
-    python -m experiments.local_review --smoke --model qwen2.5:7b --output local-review-7b.jsonl
-
-Check the model tag and digest in each output. Compare completed
-reports, cited IDs and withheld cases before comparing speed. With
-three observations per method the nearest-rank p95 is just the maximum.
+</details>

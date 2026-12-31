@@ -1,14 +1,6 @@
-# When does another Celery process help?
+# PDF import throughput
 
-The local reader reopens older PDFs on import. The batch path instead
-stores one document at a time. Its workers must still compete with
-the producer for CPU and database time. I wanted to know whether
-increasing concurrency beyond two was worth the memory.
-
-## Throughput
-
-One Celery worker, varying the number of prefork child processes.
-Each cell is the median of three batches in documents per second.
+**Two processes indexed 448 one-page PDFs per second.** Four added just 2.2%, with overlapping [individual runs](import_runs.csv). Two remains the default.
 
 | PDF count | 1 process | 2 processes | 4 processes |
 |---:|---:|---:|---:|
@@ -16,41 +8,42 @@ Each cell is the median of three batches in documents per second.
 | 100 | 132.0 | 475.2 | 306.9 |
 | 1,000 | 227.5 | 447.6 | 457.4 |
 
-At 1,000 files, two processes nearly doubled throughput. Moving from
-two to four added 2.2%. The [individual runs](import_runs.csv) overlap
-at those settings. Two remains the default. This experiment cannot
-establish an optimal concurrency for longer papers.
+Each entry is the median documents per second across three batches. One Celery worker varied its process count. Longer PDFs may behave differently.
 
-The producer generates one-page PDFs with a single line of unique text
-before starting the timer. It calls the same submission function as the
-API, waits for all rows to become ready, then verifies one passage per
-file. Time includes staging, Redis delivery, extraction, PostgreSQL writes
-and polling every 20 ms. It excludes network uploads, OCR, embedding and
-model inference. Short batches are sensitive to the polling interval.
+<details>
+<summary>Timing and hardware</summary>
 
-Linux, AMD EPYC 9V74, 9 logical CPUs visible, Python 3.12.16,
-Celery 5.7.0, Redis 6.2.14, PostgreSQL 16.2 and pgvector 0.6.2 on one
-host. Concurrency increased in order. Four warm-up documents preceded
-each set. The Compose setup below uses Redis 7, so expect different times.
+- Each synthetic PDF had one unique line. Four warm-up documents preceded each setting.
+- The timer included staging, Redis delivery, extraction, PostgreSQL writes and polling every 20 ms.
+- PDF generation, upload, OCR, embeddings and inference were excluded.
+- Linux, AMD EPYC 9V74, 9 visible CPUs, Python 3.12.16, Celery 5.7.0, Redis 6.2.14, PostgreSQL 16.2 and pgvector 0.6.2. Compose now uses Redis 7.
+
+</details>
 
 ## Reproduce on an isolated stack
 
-From the project root, set POSTGRES_PASSWORD locally and use a fresh
-Compose project. The test deletes its own rows after checking them.
-Keep other traffic off this broker. For each concurrency, stop the
-previous worker before starting the next one.
+Set `POSTGRES_PASSWORD`. Use a fresh Compose project and a dedicated broker. The benchmark deletes its own rows.
 
-    docker compose -p vsbench -f compose.yaml -f compose.imports.yaml up --build -d db broker init
-    docker compose -p vsbench -f compose.yaml -f compose.imports.yaml run --rm worker celery -A veriscope.ingestion.jobs:queue worker --concurrency=1 --loglevel=WARNING
+**Terminal 1** — Start one worker.
 
-In a second terminal, run the producer. Repeat with concurrency 2 and 4.
+```sh
+docker compose -p vsbench -f compose.yaml -f compose.imports.yaml up --build -d db broker init
+docker compose -p vsbench -f compose.yaml -f compose.imports.yaml \
+  run --rm worker celery -A veriscope.ingestion.jobs:queue worker --concurrency=1 --loglevel=WARNING
+```
 
-    docker compose -p vsbench -f compose.yaml -f compose.imports.yaml run --rm -v ./experiments:/app/experiments:ro worker python -m experiments.import_bench --disposable
+**Terminal 2** — Submit the batches.
 
-## What happens if the worker is offline?
+```sh
+docker compose -p vsbench -f compose.yaml -f compose.imports.yaml \
+  run --rm -v ./experiments:/app/experiments:ro worker \
+  python -m experiments.import_bench --disposable
+```
 
-With the broker running and no consumer, a submitted document stayed
-queued. Starting the worker brought it to ready. Submitting identical
-bytes again returned the original digest and left one passage.
-A broker outage between staging and publication is a different failure.
-[Resubmit the original bytes](../GUIDE.md#shared-imports) to recover.
+Stop the worker before repeating with concurrency 2 and 4.
+
+## Recovery
+
+With the worker offline, the document stayed queued. Starting the worker completed it. Resubmitting the same bytes left one passage.
+
+[Recover from a broker outage](../docs/imports.md#recover-an-import)
