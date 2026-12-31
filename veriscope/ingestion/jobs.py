@@ -1,4 +1,4 @@
-"""Run with celery -A jobs worker. Retry transient database failures only."""
+"""Index staged PDFs with celery -A veriscope.ingestion.jobs:queue worker."""
 
 from celery import Celery, Task
 from sqlalchemy.exc import OperationalError
@@ -22,6 +22,8 @@ class ImportTask(Task):
 
 
 @queue.task(
+    # Workers must also accept tasks queued before the module move.
+    name="jobs.ingest",
     base=ImportTask,
     acks_late=True,
     autoretry_for=(OperationalError,),

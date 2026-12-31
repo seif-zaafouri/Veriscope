@@ -60,3 +60,14 @@ class CatalogTests(TestCase):
                     text("SELECT payload FROM imports WHERE digest=:d"), dict(d=digest)
                 )
             )
+
+
+class ImportQueueTests(TestCase):
+    @patch.dict(os.environ, VERISCOPE_BROKER="memory://")
+    def test_worker_recognizes_pending_imports(self):
+        from veriscope.ingestion.jobs import ingest, queue
+
+        self.assertEqual(ingest.name, "jobs.ingest")
+        with patch.object(catalog, "index_document") as index:
+            queue.tasks["jobs.ingest"].apply(args=["digest"], throw=True)
+            index.assert_called_once_with("digest")
