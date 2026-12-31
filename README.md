@@ -10,6 +10,17 @@ the authors actually reported.
 
 [Watch the 21-second demo](docs/PaperTrace.mp4) · [Setup and API guide](GUIDE.md) · [Evaluation](experiments/external/README.md)
 
+## Decisions worth checking
+
+- **Keep a single search as the baseline.** On 40 [atomistic questions](experiments/research.md),
+  splitting the query found all required notes in 36 cases, up from 35.
+  It recovered two comparisons and lost one.
+- **Leave automatic retries off.** On [eight questions](experiments/repair.md),
+  four retries spent 4,041 extra content tokens without recovering another verified answer.
+- **Start with two worker processes.** For [1,000 synthetic one-page PDFs](experiments/imports.md),
+  median throughput rose from 228 to 448 documents/s. Four processes reached 457.
+  This measures extraction and lexical indexing only.
+
 ## Try one comparison
 
 With Python 3.12, run the following from the repository root in a virtual
@@ -21,7 +32,7 @@ environment. Windows users can also run **Lancer.cmd**.
 
 Open [localhost:8000](http://127.0.0.1:8000), choose **Comparaison** and
 keep the defaults. DimeNet++ and EGNN report 6 and 11 meV for QM9 U₀.
-The table caption warns that the splits differ. The reader highlights the
+The reader highlights the
 two cells so you can check the comparison yourself. This layout-specific
 overlay works for the two demo PDFs.
 
@@ -51,10 +62,14 @@ page to see whether a supported statement actually answers your question.
 - The table reader checks units, targets, metrics and experimental conditions.
 - Optional English DeBERTa inference checks paraphrases. The [paired replay](experiments/nli/README.md)
   shows where a supported answer can still be incomplete.
-- [One retry](experiments/repair.md) cost 4,041 extra content tokens over
-  eight questions and recovered no additional verified answers. It stays opt-in.
+
 
 ## Evaluation
+
+Run the [local comparison](experiments/research.md#does-letting-the-model-pick-tools-change-the-result)
+to compare the citations returned by a single search, the graph and an
+Ollama model choosing tools. The numbers above concern retrieval before
+generation. The tool loop still needs a model run and human grading.
 
 On a separate set of 48 SQuAD articles we calibrated retrieval on 32 and
 held out 16. At a target miss rate of 10%, the grouped policy selected

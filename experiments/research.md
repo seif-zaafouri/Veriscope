@@ -43,3 +43,35 @@ The UI linked the cited page. This check does not evaluate generated text.
 Set QM9_PDFS to the folder containing the two pinned PDFs for the regression
 test. The [raw trace summary](research_results.jsonl) uses one-based note
 IDs, not actual page numbers. Each hidden ID was excluded from indexing.
+
+## Does letting the model pick tools change the result?
+
+Use a local Ollama installation with Python 3.12 and the repository
+requirements. No OpenAI account or key is used. Check three questions
+before running all 50. Use a different output path to keep prior runs.
+
+    ollama pull qwen2.5:3b
+    python -m experiments.local_review --smoke --output local-review-smoke.jsonl
+    python -m experiments.local_review
+
+Each question runs through BM25 plus generation, LangGraph plus generation,
+and the tool loop. The starting method rotates. The first two retain three
+notes. The tool loop can read three per search within eight actions.
+It must return checked statements, which can leave an arithmetic question
+unanswered. The same public notes and withheld IDs are used throughout.
+This isolates neither retrieval budget nor verification policy.
+
+Read the printed counts alongside the JSONL. Divide all_sources by
+answerable for complete citation coverage. Divide matching_citations
+by citations for precision against annotated note IDs. An error does
+not count as an abstention. The p95 excludes errors and includes any
+cold start. Tokens are those reported by Ollama on non-error cases.
+For tool calls, inspect steps and invalid_calls. A valid call can still
+select the wrong source.
+
+For answer quality, read each answer against its reference and cited
+notes. Mark an answer correct only if it addresses the whole question
+and the cited evidence supports it. Inspect case 35 for the bridge
+between papers and case 40 for a dropped source. Report missed answers
+and unsupported conclusions separately. A matching note ID alone cannot
+establish correctness.
