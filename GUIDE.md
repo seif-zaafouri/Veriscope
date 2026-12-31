@@ -1,4 +1,4 @@
-# PaperTrace
+# Veriscope
 
 Search local research papers, inspect numeric tables and check a QM9
 comparison against its caption. The FastAPI application serves the UI,
@@ -189,7 +189,7 @@ does not follow from an error metric. A verdict is relative to the cited
 source, not a guarantee of scientific validity.
 
 Try **PaiNN reports 5.9 meV on QM9 U0**. The published 5.85 could round to
-5.9. PaperTrace keeps the evidence visible and abstains. Expand the result
+5.9. Veriscope keeps the evidence visible and abstains. Expand the result
 for experimental frequencies from [the calibration study](experiments/risk/claims.md).
 
 Both streaming endpoints now return a claims array in the final done event.
@@ -307,3 +307,102 @@ query. The final sources and citations share one numbering scheme.
 The usage event includes both attempts and totals where available.
 
 See [the paired Qwen run](experiments/repair.md) for costs and failures.
+
+## Evidence review
+
+Veriscope keeps the original PAPERTRACE_ environment variables so that
+existing libraries, model paths and scripts still work.
+
+Start the local reader, install a tool-capable Ollama model and set
+PAPERTRACE_MODEL to its installed name before launching Uvicorn.
+The default is qwen2.5:3b. Try the two demo PDFs with the same question
+on both routes. Run these examples in a POSIX shell.
+
+    curl -s http://127.0.0.1:8000/research -H 'Content-Type: application/json' \
+      -d '{"provider":"ollama","question":"Which splits did EGNN and DimeNet++ use on QM9?"}'
+    curl -s http://127.0.0.1:8000/review -H 'Content-Type: application/json' \
+      -d '{"question":"Which splits did EGNN and DimeNet++ use on QM9?"}'
+
+The first request returns a search audit without generating text. The
+second asks the model to choose one tool per turn. A search assigns
+source IDs. Reading a table assigns cell IDs. A successful verification
+assigns a check ID. Only the last kind can appear in an exported report.
+These IDs expire at the end of the request.
+
+Read the returned steps before interpreting an abstention. The model may
+have found insufficient evidence, produced a free-text answer, attempted
+parallel calls or exhausted its eight turns. The reader discards free text.
+A supported claim can still be irrelevant or incomplete.
+Run the scripted examples with `python -m unittest test_reviewer`.
+They exercise the protocol with fixed model responses.
+
+## Shared imports
+
+The reader needs original PDF files for page previews. The separate batch
+API keeps extracted text in PostgreSQL so workers can add documents
+without rereading older PDFs. Use this API for a growing collection.
+It does not add files to the browser library.
+
+Set POSTGRES_PASSWORD in a local .env file. Use a new Compose project
+so the experiment starts with an empty pgvector database.
+
+    docker compose -p veriscope -f compose.yaml -f compose.imports.yaml up --build --scale worker=2
+
+Submit a PDF from another terminal. Replace DIGEST with the digest in
+the HTTP 202 response.
+
+    curl -s 'http://127.0.0.1:8000/imports?file=paper.pdf' \
+      -H 'Content-Type: application/pdf' --data-binary @paper.pdf
+    curl -s http://127.0.0.1:8000/imports/DIGEST
+    curl -s 'http://127.0.0.1:8000/imports/search?q=QM9'
+    curl -s 'http://127.0.0.1:8000/review?corpus=imports' \
+      -H 'Content-Type: application/json' -d '{"question":"What does the paper report on QM9?"}'
+
+The last command needs Ollama reachable from the web container at
+host.docker.internal on port 11434. A host service listening only on
+loopback may be unreachable from Docker. For a native web process use
+the default loopback address. The operator can set PAPERTRACE_REVIEW_URL
+to a trusted local Ollama chat endpoint.
+
+PostgreSQL temporarily holds the upload. Redis carries only its digest.
+The worker locks one document and writes its passages in one transaction.
+Two deliveries can reach two workers, but only one can commit the import.
+A completed import drops the uploaded bytes. The same content retains its
+first filename. Reusing that name for different content returns HTTP 409.
+
+| State | What to do |
+| --- | --- |
+| queued | Waiting or processing. If a broker outage interrupted delivery, submit the same bytes again. |
+| ready | Search the extracted text. |
+| invalid | Check encryption, page count and text extraction. OCR scanned pages before resubmitting. |
+| failed | Fix the worker or model configuration and resubmit. Failed uploads retain their bytes. |
+
+Transient database errors get up to three retries with exponential backoff.
+The database write and queue publish are separate, so resubmission is also
+the recovery path after a crash between them. Keep the stack on localhost.
+
+Default search uses a PostgreSQL full-text index. To test exact cosine
+search, put the MiniLM weights under models/sentence-transformers as
+described above and set IMPORT_MODELS=/models **before** importing.
+Add &dense=true to the search URL. Earlier text-only rows have no vectors.
+Use a separate database when changing encoders. The batch review tool
+uses lexical retrieval. Its scores are not covered by the BM25 experiment.
+
+## Review traces
+
+Check `GET /metrics` under `reviews`. Counts are per web process. The
+nearest-rank p95 covers the last 256 completed attempts including errors.
+Token totals use Ollama's prompt and generation counts when available.
+Reported and abstained count outcomes, not answer accuracy.
+
+For optional tracing, install `python -m pip install -r requirements-tracing.txt`
+in the native web environment. Configure LANGFUSE_BASE_URL,
+LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, then set PAPERTRACE_TRACE=langfuse
+and restart the web process. Choose a local Langfuse instance to keep
+telemetry on your machine. Each review creates one trace with model and
+tool spans. The application records timing, tool names, token counts and
+outcomes. It omits the question, page contents, arguments and error text.
+
+Run `python -m unittest test_telemetry` to inspect this contract with an
+in-memory exporter. Tests in test_catalog require TEST_PG_URL pointing
+to a disposable PostgreSQL database with pgvector.
