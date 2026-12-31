@@ -31,3 +31,31 @@ python -m experiments.fetch_assets ../assets --tables
 python -m experiments.extraction.evaluate_cells ../assets/atoms
 python -m unittest tests.test_measurements
 ```
+
+## Checking claims
+
+The same 11 missing cells explain all 22 unresolved numerical claims. The verifier decided the other 50 correctly on these templates.
+
+<details>
+<summary>See verdicts for the 36 cells</summary>
+
+We supplied the annotated page and table for each claim. These templates cover known layouts. Free-form answers can fail in other ways.
+
+| Expected outcome | Supported | Contradicted | Insufficient |
+|---|---:|---:|---:|
+| Published value | 25 | 0 | 11 |
+| Value increased by one | 0 | 25 | 11 |
+| Unsupported extrapolation | 0 | 0 | 36 |
+
+[All 108 verdicts](../claim_results.jsonl)
+
+After downloading the PDFs above, run
+
+```sh
+python -m experiments.claim_eval ../assets/atoms
+python -m unittest tests.test_claims
+```
+
+Set `VERISCOPE_TABLE_PDFS` to the PDF folder for the optional source test.
+
+</details>

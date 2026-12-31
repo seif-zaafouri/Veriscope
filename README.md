@@ -1,7 +1,7 @@
 # Veriscope
 
 Search across research PDFs and read each result on the original page.
-Save quotes with page numbers, compare table entries, and export your notes.
+Save quotes with page numbers, [compare table entries](docs/README.md#compare-tables), and export your notes.
 
 ![Search results beside the original PDF page](docs/reader.jpg)
 
@@ -27,10 +27,8 @@ python -m uvicorn veriscope.api.app:app --host 127.0.0.1 --no-access-log
 3. In **Search**, enter a few keywords and open a result.
 4. Choose **Add to notes**. Use **Export** to save a Markdown copy.
 
-Search needs no model or API key. Notes stay in this browser.
+Search works without an API key. You can also [ask a local model](docs/README.md#ask-a-question) about a passage.
 
-Use trusted PDFs and keep the server on localhost. It has no login.
+Notes stay in this browser. Use trusted PDFs and keep the server on localhost. It has no login.
 
-[Compare tables](GUIDE.md#compare-tables) · [Ask a question](GUIDE.md#ask-a-question) · [Benchmarks](experiments/README.md)
-
-[Troubleshooting](GUIDE.md#troubleshooting) · [Report a problem](https://github.com/seif-zaafouri/Veriscope/issues/new/choose) · [Contribute](CONTRIBUTING.md)
+[User guide](docs/README.md) · [Benchmarks](experiments/README.md) · [Troubleshooting](docs/README.md#troubleshooting) · [Contributing](CONTRIBUTING.md)

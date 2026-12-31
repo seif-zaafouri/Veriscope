@@ -11,12 +11,14 @@
 
 Each row uses its own task and dataset. A retrieved passage can still lead to an incorrect answer.
 
-## Explore by task
+## Related checks
 
-- **Find sources** — [Notes](atom/README.md) · [Full papers](atom/semantic.md) · [Source diversity](atom/diversity.md) · [Page ranking](retrieval.md)
-- **Compare numbers** — [Table audit](extraction/README.md) · [Caption boundaries](evidence.md) · [Workflow](agent/README.md)
-- **Check answers** — [Citations](chat_eval.md) · [Claims](claims.md) · [Paraphrases](nli/README.md) · [Full run](end_to_end/README.md)
-- **Decide when to abstain** — [Page selection](risk/README.md) · [Rounding](risk/claims.md)
+| Task | Experiments |
+| --- | --- |
+| Find sources | [Notes](atom/README.md) · [Full papers](atom/semantic.md) · [Page ranking](retrieval.md) |
+| Compare values | [Table audit](extraction/README.md) · [Workflow](agent/README.md) · [Rounding](risk/claims.md) |
+| Evaluate answers | [Cited answers](end_to_end/README.md) · [Numbers](extraction/cells.md#checking-claims) · [Paraphrases](nli/README.md) |
+| Withhold weak results | [Page selection](risk/README.md) |
 
 Run commands from the repository root with the [project environment](../README.md#get-started) active.
 

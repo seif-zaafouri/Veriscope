@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Check [troubleshooting](GUIDE.md#troubleshooting) and [existing issues](https://github.com/seif-zaafouri/Veriscope/issues) first.
+Check [troubleshooting](docs/README.md#troubleshooting) and [existing issues](https://github.com/seif-zaafouri/Veriscope/issues) first.
 
 [Open a report](https://github.com/seif-zaafouri/Veriscope/issues/new/choose) with a public PDF or the [sample](docs/Reading-QM9.pdf). For a wrong citation, include the question, search mode, expected page and returned page.
 

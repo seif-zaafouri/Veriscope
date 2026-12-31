@@ -1,6 +1,6 @@
 # Reader API
 
-[Interactive API](http://127.0.0.1:8000/docs) · [Models and storage](setup.md) · [Batch imports](imports.md)
+[Interactive API](http://127.0.0.1:8000/docs) · [Models and storage](setup.md) · [Batch imports](#batch-imports)
 
 Run the reader on localhost. It serves PDFs without authentication.
 
@@ -12,7 +12,7 @@ Run the reader on localhost. It serves PDFs without authentication.
 | `POST /measurements/compare` | `left` and `right`, each with `file`, `page`, `table` and `id` | The server reads both values again. Missing conditions limit the verdict. |
 | `POST /verify` | `file`, `page`, `table` as a string, and one statement in `text` without citation markers | `status`, `reason`, `refs` and `evidence`. |
 
-Numbers are checked against the selected table. Prose checks use the cited page. Paraphrases can fail [literal verification](../experiments/claims.md).
+Numbers are checked against the selected table. Prose checks use the cited page. Paraphrases can fail [literal verification](../experiments/nli/README.md).
 
 ## Chat
 
@@ -60,7 +60,7 @@ Use `POST /research?synthesize=true&correct=true` with GGUF or Ollama. In the re
 
 ## Tool review
 
-Compare search alone with a tool-capable Ollama model using the [demo papers](../GUIDE.md#optional-comparison-demo).
+Compare search alone with a tool-capable Ollama model using the [demo papers](README.md#optional-comparison-demo).
 
 ```sh
 curl -s http://127.0.0.1:8000/research -H 'Content-Type: application/json' \
@@ -92,3 +92,62 @@ python -m unittest tests.test_reviewer
 Traces contain timing, tools, token counts and outcomes. They omit questions, page text, arguments and errors.
 
 Run `python -m unittest tests.test_telemetry` to check this behavior.
+
+## Batch imports
+
+Index a growing collection in PostgreSQL without rereading older PDFs.
+This index is separate from the [browser library](README.md). Page previews still need the original files.
+
+<details>
+<summary>Start workers, upload a PDF and search</summary>
+
+Set `POSTGRES_PASSWORD` in a local `.env` file. Use a fresh Compose project and keep it on localhost.
+
+```sh
+docker compose -p veriscope -f compose.yaml -f compose.imports.yaml up --build --scale worker=2
+```
+
+**Submit a PDF**
+
+Run the first command in another terminal. Replace `DIGEST` with the ID from the HTTP 202 response. Wait for `ready` before searching.
+
+```sh
+curl -s 'http://127.0.0.1:8000/imports?file=paper.pdf' \
+  -H 'Content-Type: application/pdf' --data-binary @paper.pdf
+curl -s http://127.0.0.1:8000/imports/DIGEST
+curl -s 'http://127.0.0.1:8000/imports/search?q=QM9'
+curl -s 'http://127.0.0.1:8000/review?corpus=imports' \
+  -H 'Content-Type: application/json' -d '{"question":"What does the paper report on QM9?"}'
+```
+
+Only the last request needs Ollama. The container uses `host.docker.internal` on port 11434. A loopback-only host service may be unreachable.
+
+Set `VERISCOPE_REVIEW_URL` to a trusted local Ollama chat endpoint if necessary.
+
+</details>
+
+### Recover an import
+
+| State | Action |
+| --- | --- |
+| `queued` | Check the worker. If broker delivery failed, resubmit identical bytes. |
+| `ready` | Search the extracted text. |
+| `invalid` | Check encryption, page count and text extraction. Run OCR on scans. |
+| `failed` | Fix the worker or model and resubmit. Failed uploads retain their bytes. |
+
+Redis carries only a digest. PostgreSQL holds the PDF until the worker commits its passages. Duplicate deliveries can commit only once.
+
+The first filename stays attached to identical content. Reusing it for different bytes returns HTTP 409. Transient database errors get up to three retries.
+
+<details>
+<summary>Enable vector search</summary>
+
+1. [Download MiniLM](setup.md#enable-neural-ranking) into `models/sentence-transformers`.
+2. Set `IMPORT_MODELS=/models` before importing.
+3. Append `&dense=true` to the search URL.
+
+Earlier text-only rows have no vectors. Use a separate database when changing encoders. Batch review still uses PostgreSQL full-text search.
+
+</details>
+
+[Worker throughput and recovery tests](../experiments/imports.md)

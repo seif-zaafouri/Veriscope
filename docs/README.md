@@ -1,6 +1,6 @@
 # Using Veriscope
 
-[First search](README.md#get-started) · [Compare tables](#compare-tables) · [Ask a question](#ask-a-question) · [Troubleshooting](#troubleshooting)
+[First search](../README.md#get-started) · [Compare tables](#compare-tables) · [Ask a question](#ask-a-question) · [Troubleshooting](#troubleshooting)
 
 ## Compare tables
 
@@ -38,7 +38,7 @@ ollama pull qwen2.5:3b
 
 **Show steps** lists the searches and missing topics. **Clear** removes the conversation from the tab. Export first to keep a copy.
 
-[Change models](docs/setup.md#models) · [What leaves my computer?](docs/setup.md#remote-models)
+[Change models](setup.md#models) · [What leaves my computer?](setup.md#remote-models)
 
 ## Check a claim
 
@@ -53,7 +53,7 @@ For example, PaiNN reports 5.85 meV on page 7 of `2102.03150.pdf`, Table II.
 | 5.9 meV | Rounding could explain the difference. |
 | Better generalization than EGNN | The table alone cannot establish this. |
 
-[How rounding is handled](experiments/risk/claims.md)
+[How rounding is handled](../experiments/risk/claims.md)
 
 ## Optional comparison demo
 
@@ -69,7 +69,7 @@ Restart Veriscope. The demo checks the versions of both downloaded PDFs before h
 2. **Reported scores** shows 6 and 11 meV.
 3. **Matching splits** flags different test sets. The scores alone cannot rank the models on a shared test set.
 
-[Inspect the original rows](experiments/extraction/README.md)
+[Inspect the original rows](../experiments/extraction/README.md)
 
 ## Troubleshooting
 
@@ -85,4 +85,4 @@ Restart Veriscope. The demo checks the versions of both downloaded PDFs before h
 
 Notes are shared across papers in this browser. Export before clearing site data.
 
-[Advanced setup](docs/setup.md) · [API](docs/api.md) · [Batch imports](docs/imports.md) · [Report a problem](CONTRIBUTING.md#report-a-problem)
+[Advanced setup](setup.md) · [API](api.md) · [Report a problem](../CONTRIBUTING.md#report-a-problem)

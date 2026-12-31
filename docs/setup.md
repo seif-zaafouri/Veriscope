@@ -26,7 +26,7 @@ Set variables before startup. Legacy `PAPERTRACE_` names still work when the cor
 
 | Option | Setup |
 | --- | --- |
-| Ollama | [Install the default model](../GUIDE.md#ask-a-question) or set `VERISCOPE_MODEL` to an installed name. |
+| Ollama | [Install the default model](README.md#ask-a-question) or set `VERISCOPE_MODEL` to an installed name. |
 | GGUF | Install `llama-cpp-python==0.3.16` and point `VERISCOPE_GGUF` to a ChatML-compatible file. You may need a C++ compiler. |
 
 GGUF takes precedence when configured. Search needs neither option.
@@ -120,4 +120,4 @@ For existing PostgreSQL, install pgvector and set `VERISCOPE_VECTOR_URL` to a `p
 
 The table stores normalized vectors and indices by encoder and corpus. Old snapshots persist until deleted. Keep the database private.
 
-[Batch imports](imports.md) · [API reference](api.md)
+[Batch imports](api.md#batch-imports) · [API reference](api.md)

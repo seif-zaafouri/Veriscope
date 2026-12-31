@@ -23,7 +23,7 @@ python -m experiments.research_eval
 python -m unittest tests.test_research
 ```
 
-Set `QM9_PDFS` to the [demo directory](../GUIDE.md#optional-comparison-demo) for the PDF regression.
+Set `QM9_PDFS` to the [demo directory](../docs/README.md#optional-comparison-demo) for the PDF regression.
 
 For “What does EGNN stand for?”, BM25 ranked a bibliography on page 10 first. A search for `EGNN EGNNs` found the definition on page 1.
 

@@ -46,4 +46,4 @@ Stop the worker before repeating with concurrency 2 and 4.
 
 With the worker offline, the document stayed queued. Starting the worker completed it. Resubmitting the same bytes left one passage.
 
-[Recover from a broker outage](../docs/imports.md#recover-an-import)
+[Recover from a broker outage](../docs/api.md#recover-an-import)

@@ -36,3 +36,33 @@ The two readers extracted 14 and 10 values. Importing twice preserved the same 2
 - Proposed quotes must appear on the source page. Check attribution manually. Proposals cannot change measurements or verdicts.
 
 </details>
+
+## Caption boundaries
+
+All four searches found the right pages, but only two returned the complete evidence. Expanding to the full page recovered both missing pieces and nearly doubled the text.
+
+<details>
+<summary>Reproduce the caption and prompt checks</summary>
+
+Four reconstructed blocks separate the EGNN caption from the scores and the DimeNet++ energy rows from each other. Four synthetic notes compete for rank.
+
+**Complete matches in the top two**
+
+| Layout | Word search | Character search | Fusion | Mean words for fusion |
+| --- | ---: | ---: | ---: | ---: |
+| Separate blocks | 2/4 | 2/4 | 2/4 | 16.75 |
+| Group before indexing | 3/4 | 4/4 | 4/4 | 31.50 |
+| Expand after ranking | 4/4 | 4/4 | 4/4 | 31.50 |
+
+```sh
+python -m experiments.evidence
+python -m experiments.qm9 --case matched
+```
+
+1. Repeat the prompt command for `reported`, `masked`, `target` and `precision`.
+2. Send each case separately to the same model in a fresh session without browsing. Hide the references.
+3. Save responses under the original case IDs. Run `python -m experiments.qm9 predictions.json`.
+
+The five probes reuse evidence. They help debug the comparison rules.
+
+</details>

@@ -23,7 +23,7 @@ The [review](review.psv) had one AI reviewer and no independent adjudication. A 
 
 ## Reproduce
 
-Use [Qwen 0.5B](../chat_eval.md) with `llama-cpp-python==0.3.16`. Both methods used greedy ChatML and up to three excerpts of 850 characters.
+Use Qwen2.5-0.5B-Instruct Q4_K_M with `llama-cpp-python==0.3.16`. Both methods used greedy ChatML and up to three excerpts of 850 characters.
 
 ```sh
 python -m experiments.fetch_assets ../assets --tables
@@ -33,3 +33,25 @@ VERISCOPE_TABLE_PDFS=../assets/atoms python -m unittest experiments.end_to_end.t
 ```
 
 The scorer reads the committed run. Review new drafts and citations before replacing it. Timing excludes loading and indexing. Early exits affected this CPU run.
+
+## Citation checks on notes
+
+The correct note appeared in 11 of 12 searches. Only two answers passed the citation filter. Nine rejected drafts had the right note available.
+
+<details>
+<summary>Inspect the 12-question check and model version</summary>
+
+Cases 5 and 6 passed. The [run](../chat_results.jsonl) uses note IDs. Missing and malformed citations both count as withheld.
+
+The first 12 [questions](../atom/questions.psv) used the same model as the PDF run, three BM25 matches, greedy ChatML and no history.
+
+```sh
+VERISCOPE_GGUF=/path/to/qwen.gguf python -m experiments.chat_eval
+```
+
+Model SHA-256
+`74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`
+
+[Example of a valid citation to an irrelevant page](../research.md#reproduce)
+
+</details>
