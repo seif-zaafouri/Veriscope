@@ -1,9 +1,23 @@
-# Reproducing a bad citation
+# Contributing to Veriscope
+
+## Report a problem
+
+Check the [troubleshooting guide](GUIDE.md#troubleshooting) and
+[existing issues](https://github.com/seif-zaafouri/Veriscope/issues) first.
+If you can reproduce the problem, [open a bug report](https://github.com/seif-zaafouri/Veriscope/issues/new/choose).
+Include your operating system, browser, installation method and steps to reproduce.
 
 A useful bug report starts with a question, the page you expected and
 the page Veriscope cited. Include the search mode and model tag if you
 used one. A small public example or a synthetic table is enough. Keep
 private PDFs, prompts and credentials out of issues and pull requests.
+
+## Propose a change
+
+Start with the [local setup](README.md#get-started). Create a branch from
+`main` and keep the pull request focused on one change. Describe what a
+reader can do differently and how to check it. Include a screenshot for
+interface changes or a regression test for a bug fix.
 
 For a ranking change, run `python -m experiments.research_eval` and list
 the cases that gained or lost a required note. Leave the original case

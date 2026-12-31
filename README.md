@@ -1,44 +1,38 @@
 # Veriscope
 
-Search research PDFs, open a result on the original page and check whether two reported numbers belong in the same comparison. The reader runs locally without an API key.
+Veriscope is a local PDF reader for literature reviews. Search across papers, open a result on the original page, and save quotes with the filename and page number attached.
 
-![Veriscope showing a search for QM9 prediction error alongside the original PDF](docs/reader.jpg)
+When two papers report the same metric, you can put the values side by side and check the table headings, units, and captions before citing them.
 
-## Why I built it
+![A search result on the left and its source page on the right](docs/reader.jpg)
 
-While reading papers on molecular property prediction, I found two errors in [the same table](https://arxiv.org/pdf/2102.09844#page=8). DimeNet++ scored 6 meV and EGNN scored 11 meV on QM9 U₀. The caption explains why the smaller error alone cannot settle the comparison. The authors used different data splits.
+## Get started
 
-I wanted to keep that caveat attached to the numbers when I took notes. Veriscope lets me return to the page, inspect the rows and export the evidence with my notes.
+[Download the ZIP](https://github.com/seif-zaafouri/Veriscope/archive/refs/heads/main.zip) and extract it, or clone the repository. Use Python 3.12.
 
-## Try it locally
+**Windows** — Double-click `Start.cmd`. Skip the optional paper download to use your own PDFs.
 
-From a checkout with a Python 3.12 virtual environment activated, run
+**macOS and Linux** — Open a terminal in the project folder and run
 
 ```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m uvicorn veriscope.api.app:app --host 127.0.0.1 --no-access-log
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000), import [the sample PDF](docs/Reading-QM9.pdf) and search for **QM9 prediction error**. Select **Add to notes**, then **Export** to save a Markdown file. On Windows, [Start.cmd](Start.cmd) handles setup.
+Open [Veriscope](http://127.0.0.1:8000) in your browser.
 
-Use trusted text PDFs. The reader has no authentication. Notes stay in the browser, and remote generation requires explicit configuration.
+1. Choose **Import PDFs** and select a paper with selectable text or the included [sample PDF](docs/Reading-QM9.pdf).
+2. In **Search**, enter a few keywords. Select a result to open its page.
+3. Choose **Add to notes**, then **Export** to save your notes as Markdown.
 
-### Reproduce the comparison
+Search works without an AI model or API key. Your notes stay in this browser. Use trusted PDFs and keep the server on localhost. It has no login.
 
-Stop the server, run `python -m experiments.tables.demo` to download the two original papers and restart it. Open **Compare** and keep the defaults. Switch from **Matching splits** to **Reported scores** to see how the conclusion changes.
+## Go further
 
-The highlighted comparison uses two specific PDF revisions. For other papers, use **Search → Tables** to inspect the source rows and select measurements yourself.
+- [Compare measurements from two tables](GUIDE.md#inspect-a-pair-of-published-measurements)
+- [Ask questions with a local model](GUIDE.md#optional-generation)
+- [See how search quality was measured](experiments/README.md)
 
-## Design and results
-
-The [FastAPI reader](veriscope/api/app.py) builds an in-memory passage index. [BM25 and TF-IDF](veriscope/retrieval/) work offline. A [LangGraph workflow](veriscope/agents/research.py) can split a question into searches and check which parts have evidence. The [Ollama tool loop](veriscope/agents/reviewer.py) is experimental and can stop before exporting a report.
-
-| Question | Observation |
-| --- | --- |
-| [How many passages should I read?](experiments/external/README.md) | With a cutoff calibrated on 32 SQuAD articles, BM25 found the reference paragraph in the top six for 75 of 80 held-out questions. This measures retrieval coverage. |
-| [Does splitting questions help?](experiments/research.md) | BM25 retrieved every required note on 35 of 40 development questions. Splitting recovered two cases and lost one. |
-| [Should the model retry?](experiments/repair.md) | Four retries across eight questions used 4,041 additional content tokens without recovering a verified answer. Retries default to off. |
-
-For larger imports, an optional [Celery worker](veriscope/ingestion/) reads jobs from Redis and writes passages to PostgreSQL. Its index is separate from the reader. On [1,000 synthetic one-page PDFs](experiments/imports.md), two processes indexed 448 documents/s versus 228 with one. Longer papers were outside this benchmark.
-
-[Setup and API guide](GUIDE.md) · [Experiments](experiments/README.md) · [Contributing](CONTRIBUTING.md)
+[Troubleshooting](GUIDE.md#troubleshooting) · [Report a problem](https://github.com/seif-zaafouri/Veriscope/issues/new/choose) · [Contribute](CONTRIBUTING.md)
