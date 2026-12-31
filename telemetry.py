@@ -25,11 +25,26 @@ def observe(name, kind="span"):
         if backend
         else nullcontext()
     )
+    # Do not let the SDK record exception messages with prompts or SQL parameters.
+    error = None
     with context as span:
         fields = {}
-        yield fields
+        try:
+            yield fields
+        except Exception as exc:
+            error = exc
         if span:
-            span.update(metadata=fields)
+            attributes = {"metadata": fields}
+            if kind == "generation":
+                attributes["usage_details"] = {
+                    "input": fields.get("input_tokens", 0),
+                    "output": fields.get("output_tokens", 0),
+                }
+            if error is not None:
+                attributes["level"] = "ERROR"
+            span.update(**attributes)
+    if error is not None:
+        raise error
 
 
 class Runs:
