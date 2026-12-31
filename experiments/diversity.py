@@ -8,8 +8,8 @@ from time import perf_counter
 import numpy as np
 
 from experiments.atom_eval import cases, sources
-from experiments.semantic import MiniLM, fuse
 from experiments.semantic_eval import BM25, dataset
+from veriscope.retrieval.semantic import MiniLM, fuse
 
 
 def cap(ranking, source, per_paper=2, budget=10):

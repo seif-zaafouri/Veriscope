@@ -11,3 +11,10 @@ papers/*.pdf
 models/
 
 local-review*.jsonl
+
+build/
+dist/
+*.egg-info/
+
+preview/
+!docs/Reading-QM9.pdf

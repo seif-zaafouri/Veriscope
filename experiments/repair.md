@@ -30,7 +30,7 @@ Times are single CPU observations and exclude model and index loading.
 
 Use the same PDFs and GGUF as in the [semantic evaluation](nli/README.md).
 
-    PAPERTRACE_GGUF=/path/to/model.gguf python -m experiments.repair_eval ../assets/atoms > trial.jsonl
+    VERISCOPE_GGUF=/path/to/model.gguf python -m experiments.repair_eval ../assets/atoms > trial.jsonl
 
 ## Results
 

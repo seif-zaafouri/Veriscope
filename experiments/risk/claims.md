@@ -55,5 +55,5 @@ Run from the repository root with the 18 pinned PDFs in one folder.
     python -m experiments.risk.claim_calibration ../assets/atoms > run.json
     python -m unittest experiments.risk.test_claim_calibration test_claims
 
-The app loads the model section frozen in claim_model.json. The tests
+The app loads the model section frozen in [claim_model.json](../../veriscope/data/claim_model.json). The tests
 recompute the fit from saved examples and check the deployed copy.

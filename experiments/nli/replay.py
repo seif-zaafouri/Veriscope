@@ -1,13 +1,13 @@
 """Audit only answers that passed the original citation and coverage checks."""
 import csv
 import json
-import os
 from pathlib import Path
 import sys
 
-import claims
-import nli
-import workspace
+from veriscope import documents
+from veriscope.config import required
+from veriscope.verification import claims
+from veriscope.verification import nli
 
 ROOT = Path(__file__).parent
 
@@ -34,8 +34,8 @@ def probes():
 
 
 if __name__ == "__main__":
-    workspace.folder = Path(sys.argv[1])
-    nli.load(os.environ["PAPERTRACE_NLI"])
+    documents.folder = Path(sys.argv[1])
+    nli.load(required("NLI"))
     print(json.dumps(dict(probes=list(probes()),
         small=list(replay(ROOT.parent/"end_to_end/run.jsonl")),
         larger=list(replay(ROOT/"larger.jsonl"))), ensure_ascii=False, indent=2))

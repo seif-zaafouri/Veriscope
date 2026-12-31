@@ -35,9 +35,9 @@ The downloader verifies the expected PDF revisions.
 
     python -m experiments.fetch_assets ../assets --tables
     python -m experiments.extraction.evaluate_cells ../assets/atoms
-    python -m unittest test_measurements
+    python -m unittest tests.test_measurements
 
-Set PAPERTRACE_TABLE_PDFS to the absolute atoms directory for the OC20
+Set VERISCOPE_TABLE_PDFS to the absolute atoms directory for the OC20
 integration test. The reader uses text in PDF order, without page IDs or
 paper titles as parsing rules. Some layouts have explicit task-specific
 rules, including the QM9 column suffix and OC20 S2EF groups.

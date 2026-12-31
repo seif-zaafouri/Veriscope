@@ -2,20 +2,20 @@
 
 import argparse
 import json
-import os
 from math import ceil
+import os
 from pathlib import Path
 from time import monotonic
 from unittest.mock import patch
 
 import httpx
 
-import chat
-import claims
-import research
-import reviewer
-from app import Index
 from experiments.atom_eval import cases, corpus
+from veriscope.agents import chat
+from veriscope.agents import research
+from veriscope.agents import reviewer
+from veriscope.retrieval.library import Index
+from veriscope.verification import claims
 
 METHODS = ("bm25", "graph", "tools")
 MODELS = ("qwen2.5:3b", "qwen2.5:7b")
@@ -133,11 +133,13 @@ def main():
     parser.add_argument("--model", choices=MODELS, default=MODELS[0])
     parser.add_argument("--output", type=Path, default=Path("local-review.jsonl"))
     args = parser.parse_args()
-    os.environ["PAPERTRACE_MODEL"] = args.model
-    os.environ["PAPERTRACE_REVIEW_URL"] = chat.ENDPOINTS["ollama"]
+    os.environ["VERISCOPE_MODEL"] = args.model
+    os.environ["VERISCOPE_REVIEW_URL"] = chat.ENDPOINTS["ollama"]
     for key in (
-        "PAPERTRACE_TRACE",
         "PAPERTRACE_NLI",
+        "PAPERTRACE_TRACE",
+        "VERISCOPE_TRACE",
+        "VERISCOPE_NLI",
         "LANGSMITH_TRACING",
         "LANGCHAIN_TRACING_V2",
     ):

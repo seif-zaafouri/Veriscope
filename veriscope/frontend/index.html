@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Veriscope</title>
+<link rel="stylesheet" href="/reader.css">
+<header><div class=brand><svg viewBox="0 0 30 30"><path d="M1 3h12l3 4h13v4H14l-3-4H1zm0 9h12l3 4h13v4H14l-3-4H1zm0 9h11l3 4H1z"/></svg>Veriscope</div>
+<nav aria-label="Workspace">
+<button data-mode="library">Library</button><button data-mode="search">Search</button><button data-mode="compare">Compare</button>
+</nav><button id=export title="Export Markdown"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export</button></header>
+
+<main><aside><div class=analysis>
+<div class=hero><div><h1 id=title></h1><p class=sub id=hint></p></div><svg class=molecule viewBox="0 0 126 96" aria-hidden=true>
+<defs><radialGradient id=orb cx=".3" cy=".2" r=".85"><stop stop-color="#aecaff"/><stop offset=".6" stop-color="#4071fa"/><stop offset="1" stop-color="#1839ba"/></radialGradient></defs>
+<g stroke="#afc3f9" stroke-dasharray="2 4"><path d="M6 57 45 10 97 13 120 58 76 89 24 78Z M45 10 76 89M24 78 97 13"/></g>
+<path d="M10 51 32 39 56 52 84 32 106 46 109 69 89 82 65 72 56 52M32 39 34 15M84 32 81 9M106 46 121 36M65 72 56 87M61 53 84 37M104 49 106 67M88 77 70 70"/>
+<g fill="url(#orb)" stroke="none"><circle cx="32" cy="39" r="9"/><circle cx="56" cy="52" r="11"/><circle cx="84" cy="32" r="8"/><circle cx="106" cy="46" r="7"/><circle cx="109" cy="69" r="6"/><circle cx="89" cy="82" r="7"/><circle cx="65" cy="72" r="8"/></g>
+<g fill="white"><circle cx="10" cy="51" r="4"/><circle cx="34" cy="15" r="4"/><circle cx="81" cy="9" r="4"/><circle cx="121" cy="36" r="4"/><circle cx="56" cy="87" r="4"/></g></svg></div>
+
+<section id=catalog>
+<small id=status></small>
+<input id=picker type=file accept=".pdf,application/pdf" multiple hidden>
+<button class="btn primary" id=import>＋ Import PDFs</button>
+<input id=filter type=search aria-label="Filter library" placeholder="Filter by title…">
+<div id=list></div></section>
+<div id=kinds class=toggle style="margin-top:22px;width:max-content" hidden>
+<button data-kind=search style="width:100px">Passages</button>
+<button data-kind=tables style="width:100px">Tables</button></div>
+<form id="form">
+<label class="wide" id="question">Question or keywords
+<input id="q" minlength="2" maxlength="500" required placeholder="QM9 energy errors and test partitions"></label>
+<label id="method">Ranking<select id="mode"><option value="fusion">Fusion</option><option value="words">Words</option><option value="chars">Characters</option></select></label>
+<label id="locate" hidden>PDF page (optional)<input id="tablepage" type="number" min="1" placeholder="All"></label>
+<label id="paper" hidden>Paper<select id="file"></select></label>
+<label class="pair" hidden>Model A<input id="left" value="DimeNet++" maxlength="60"></label>
+<label class="pair" hidden>Model B<input id="right" value="EGNN" maxlength="60"></label>
+<label class="pair" hidden>Target<select id="target"><option value="U0">U₀</option><option>U</option></select></label>
+<label class="pair" hidden>Compare by<select id="goal"><option value="matched">Matching splits</option><option value="reported">Reported scores</option></select></label>
+<label class="pair" hidden>Table limit<select id="budget"><option>2</option><option>1</option></select></label>
+<label id="generator" hidden>Answer model<select id="provider"></select></label>
+<label id="depth" hidden><input id="multi" type="checkbox"> Multi-step search</label>
+<label id="correction" hidden><input id="correct" type="checkbox"> Verify and retry once</label>
+<button id="go" class="btn primary">Search</button><button id="ask" class="btn" value="ask">Ask</button>
+<button class="btn" id="review" title="Experimental review with local Ollama tools">Review with Ollama</button>
+</form>
+
+<section id=selection hidden aria-live=polite></section><p role=status id=note></p><div id=threadbar hidden><span>Conversation</span><button id=stop hidden>Stop</button><button id=clear>Clear</button></div>
+<div id=dialog hidden></div><div id=out aria-live=polite></div></div>
+<section class=notes><div class=row><h2>Notes</h2><button id=cite><svg viewBox="0 0 24 24"><path d="M4 13c0-6 1-7 6-8v3c-2 .5-3 1-3 4h3v7H4zm10 0c0-6 1-7 6-8v3c-2 .5-3 1-3 4h3v7h-6z"/></svg>Cite page</button></div>
+<textarea rows=3 aria-label="Notes" placeholder="Add a note…"></textarea><small role=status id=saved></small></section>
+</aside>
+<section class=reader>
+<div class=readerbar>
+
+<div class=tabs><button id=prev aria-label="Previous page">‹</button><span id=filename></span><button id=next aria-label="Next page">›</button></div>
+<div class=tools><span id=page></span><span class=divider></span>
+<button id=minus aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id=fit title="Fit width"></button>
+<button id=plus aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button>
+<button id=focus aria-pressed=false aria-label="Focus on page" title="Focus on page"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button><span class=divider></span><a id=pdf title="Open original PDF" aria-label="Open original PDF" target=_blank rel=noopener><svg viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 10 14M9 5H4v15h15v-5"/></svg></a>
+</div></div>
+
+<div id=empty>
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M11 14L39 6l11 39-28 8z" fill="#dce5ff"/>
+    <path d="M22 12h23l9 9v36H22z" fill="white"/>
+    <path d="M45 12v10h9M29 30h17M29 36h17M29 42h10"/>
+  </svg>
+  <h2>Read alongside your sources</h2>
+  <p>Open a paper or select a search result to see the original page.</p>
+</div>
+<div class=viewer hidden tabindex=0><div class=sheet><img alt="Selected page"></div></div></section></main>
+<script src="/workspace.js"></script></html>

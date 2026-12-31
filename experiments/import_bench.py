@@ -1,9 +1,8 @@
 """Time a batch from staging to the last committed page in a disposable stack."""
 
 import argparse
-import json
-import os
 from io import BytesIO
+import json
 from time import monotonic, sleep
 from uuid import uuid4
 
@@ -11,8 +10,9 @@ from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from sqlalchemy import text
 
-import catalog
-from imports_api import submit
+from veriscope.api.imports_api import submit
+from veriscope.config import setting
+from veriscope.ingestion import catalog
 
 
 def paper(label):
@@ -87,7 +87,7 @@ if __name__ == "__main__":
     parser.add_argument("--sizes", nargs="+", type=int, default=[10, 100, 1000])
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
-    if os.getenv("PAPERTRACE_MODELS"):
+    if setting("MODELS"):
         parser.error("Use a lexical-only stack for this benchmark")
     catalog.initialize()
     batch(4)

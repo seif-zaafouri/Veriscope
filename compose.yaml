@@ -15,7 +15,7 @@ services:
   web:
     build: .
     environment:
-      PAPERTRACE_DATABASE_URL: postgresql+psycopg://papertrace@db/papertrace
+      VERISCOPE_DATABASE_URL: postgresql+psycopg://papertrace@db/papertrace
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set a local database password}
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/status', timeout=3)"]

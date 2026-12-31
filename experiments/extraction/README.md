@@ -11,7 +11,7 @@ prevents accidentally applying a table reader to a different revision.
 
 On PowerShell set $env:QM9_PDFS="../assets/atoms" before running the tests.
 The CLI creates a transient SQLite database by default. To persist results,
-set PAPERTRACE_DATABASE_URL to a SQLAlchemy URL for a dedicated database
+set VERISCOPE_DATABASE_URL to a SQLAlchemy URL for a dedicated database
 (sqlite:///measurements.db or postgresql+psycopg://user@localhost/papertrace).
 The importer creates papertrace_measurements, then upserts each observation
 by PDF digest, location, architecture and target. Keep credentials outside Git.

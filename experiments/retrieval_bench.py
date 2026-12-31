@@ -1,15 +1,16 @@
 """Page retrieval on 15 PDFs. One annotated relevant page per question."""
+import argparse
 import csv
 from math import log2
 from pathlib import Path
 from statistics import mean, median
-import argparse
 from time import perf_counter
 
-from app import Index, pages
 import pypdfium2 as pdfium
+
 from experiments.fetch_assets import check
 from experiments.risk.data import annotations
+from veriscope.retrieval.library import Index, pages
 
 
 def extract(folder):

@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from statistics import mean
 
-from app import Index
+from veriscope.retrieval.library import Index
 
 # Short manual reconstructions. Page numbers refer to the PDFs.
 # EGNN, arXiv:2102.09844, table 3. DimeNet++, arXiv:2011.14115, table 2.

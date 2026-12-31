@@ -3,11 +3,10 @@ import argparse
 from collections import Counter
 from dataclasses import dataclass, replace
 import json
-from math import log1p
 from pathlib import Path
-import re
 
-from app import Index
+from veriscope.retrieval.index import BM25
+from veriscope.retrieval.library import Index
 
 ROOT = Path(__file__).with_name("atom")
 
@@ -34,22 +33,8 @@ for i in (4, 6, 7, 12, 13, 19, 23, 24, 25, 28):
     cases.append(replace(case, hidden=i, answer="UNKNOWN", required=()))
 
 
-def tokens(text):
-    return re.findall(r"\w+\+*", text.lower())
-
-
 def bm25(docs, question):
-    counts = {i: Counter(tokens(text)) for i, text in docs.items()}
-    avg = sum(c.total() for c in counts.values()) / len(counts)
-    scores = Counter()
-    for term in sorted(set(tokens(question))):
-        df = sum(term in c for c in counts.values())
-        weight = log1p((len(counts) - df + 0.5) / (df + 0.5))
-        for i, c in counts.items():
-            if c[term]:
-                norm = 1.2 * (0.25 + 0.75 * c.total() / avg)
-                scores[i] += weight * c[term] * 2.2 / (c[term] + norm)
-    return sorted(scores, key=lambda i: (-scores[i], i))
+    return BM25(docs).search(question)
 
 
 def retrieve(case, mode):

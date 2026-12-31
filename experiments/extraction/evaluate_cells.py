@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 import sys
 
-from experiments.extraction.measurements import read_cells
 from experiments.fetch_assets import check
-from experiments.tables.index import Paper, decode
+from veriscope.tables.index import Paper, decode
+from veriscope.tables.measurements import read_cells
 
 ROOT = Path(__file__).parent
 

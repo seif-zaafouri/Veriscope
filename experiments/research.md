@@ -38,7 +38,7 @@ The UI linked the cited page. This check does not evaluate generated text.
 ## Reproduce
 
     python -m experiments.research_eval
-    python -m unittest test_research
+    python -m unittest tests.test_research
 
 Set QM9_PDFS to the folder containing the two pinned PDFs for the regression
 test. The [raw trace summary](research_results.jsonl) uses one-based note

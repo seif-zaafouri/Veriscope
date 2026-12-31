@@ -6,13 +6,14 @@ import sys
 from time import perf_counter
 from unittest.mock import patch
 
-import claims
-import chat
-import inference
-import repair
-import research
 from experiments.end_to_end.run import prepare, questions
 from experiments.fetch_assets import check
+from veriscope.agents import chat
+from veriscope.agents import inference
+from veriscope.agents import repair
+from veriscope.agents import research
+from veriscope.config import required
+from veriscope.verification import claims
 
 
 def evaluate(index, model, start_at=0):
@@ -74,8 +75,9 @@ def evaluate(index, model, start_at=0):
 
 
 if __name__=="__main__":
-    path = os.environ["PAPERTRACE_GGUF"]
+    path = required("GGUF")
     check(Path(path), "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e")
+    os.environ.pop("VERISCOPE_NLI", None)
     os.environ.pop("PAPERTRACE_NLI", None)
     offset = int(sys.argv[2]) if len(sys.argv)>2 else 0
     for result in evaluate(prepare(Path(sys.argv[1])), inference.load(path),offset):
