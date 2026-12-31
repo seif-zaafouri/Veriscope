@@ -30,7 +30,7 @@ def files():
 def resolve(name):
     path = files().get(name)
     if not path:
-        raise HTTPException(404, "Document introuvable.")
+        raise HTTPException(404, "Document not found.")
     return path
 
 
@@ -56,7 +56,7 @@ def table_index(path, revision):
 def tables(file: str, q: str = Query("", max_length=500),
            page: int | None = Query(None, ge=1)):
     if page is None and len(q.strip()) < 2:
-        raise HTTPException(422, "Indique une page ou une recherche.")
+        raise HTTPException(422, "Enter a page or search query.")
     path = resolve(file)
     try:
         index = table_index(path, path.stat().st_mtime_ns)
@@ -66,7 +66,7 @@ def tables(file: str, q: str = Query("", max_length=500),
         else:
             pages, hits = [page], [t for t in index.tables if t.page == page][:12]
     except (ValueError, OSError, RuntimeError) as exc:
-        raise HTTPException(422, "PDF illisible ou sans texte exploitable.") from exc
+        raise HTTPException(422, "Could not read text from the PDF.") from exc
     results = []
     for table in hits:
         cells = records(index, file, table)
@@ -92,19 +92,19 @@ class Reference(BaseModel):
         try:
             index = table_index(path, path.stat().st_mtime_ns)
         except (ValueError, OSError, RuntimeError) as exc:
-            raise HTTPException(422, "PDF illisible.") from exc
+            raise HTTPException(422, "Unreadable PDF.") from exc
         for table in index.tables:
             if (table.page, table.number) == (self.page, self.table):
                 for cell in records(index,self.file,table):
                     if cell.record()["id"] == self.id:
                         return cell
-        raise HTTPException(409, "Mesure introuvable. Relance la recherche.")
+        raise HTTPException(409, "Measurement unavailable. Run the search again.")
 
 
 @router.post("/measurements/compare")
 def compare_published(left: Reference, right: Reference):
     if left.id == right.id:
-        raise HTTPException(422, "Choisis deux mesures distinctes.")
+        raise HTTPException(422, "Choose two different measurements.")
     a, b = left.resolve_cell(), right.resolve_cell()
     status, reason = check_cells(a, b)
     return dict(status=status, reason=reason, measurements=[a.record(), b.record()])
@@ -129,14 +129,14 @@ def database():
 def compare(request: Comparison):
     from veriscope.agents.workflow import build, read_pages
     if request.left.casefold() == request.right.casefold():
-        raise HTTPException(422, "Choisis deux architectures différentes.")
+        raise HTTPException(422, "Choose two different architectures.")
     for name in demo:
         resolve(name)
     try:
         with pdf_lock:
             pages, digests = read_pages(folder)
     except (ValueError, OSError, RuntimeError) as exc:
-        raise HTTPException(422, "Vérifie les deux versions des PDF QM9.") from exc
+        raise HTTPException(422, "Check both QM9 PDF versions.") from exc
     state = build(pages, digests, None).invoke({"request": request.model_dump()},
                                                {"max_concurrency": 2})
     response = {k: state[k] for k in ("result", "visited", "observations", "errors")}

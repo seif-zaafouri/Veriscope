@@ -160,11 +160,11 @@ def reconcile(state):
     text = " ".join(h["text"][:850] for h in state["hits"])
     warning = ""
     if opposing_claims(state["hits"]):
-        warning = "Formulations opposées détectées. Consulte les deux passages."
+        warning = "The sources may disagree. Check both passages."
     elif re.search(r"different (?:train/val/test |data )?(?:splits|partitions)|partitions différentes", text, re.I):
-        warning = "Partitions différentes signalées. Comparaison directe suspendue."
+        warning = "Different splits detected. Direct comparison blocked."
     elif len(state["tasks"]) > 1 and len({h["file"] for h in state["hits"]}) < 2:
-        warning = "Un seul document couvre les sous-questions."
+        warning = "Only one document covers the subquestions."
     blocked = bool(state["missing"]) or warning.startswith(("Partitions", "Formulations"))
     return dict(warning=warning, decision="abstain" if blocked else "ready")
 
@@ -230,17 +230,17 @@ def events(state, request, model):
     if state["decision"] == "abstain" or model is None:
         yield chat.event("sources", hits=hits, model="Recherche locale")
         if state["missing"]:
-            yield chat.event("abstain", reason="missing_source", message="Passage manquant pour "+", ".join(state["log"][-1]["missing"])+".")
+            yield chat.event("abstain", reason="missing_source", message="No passage found for "+", ".join(state["log"][-1]["missing"])+".")
         elif state["decision"] == "abstain":
             yield chat.event("abstain", reason="evidence_block", message=state["warning"])
         else:
-            yield chat.event("extracts", message="Passages à examiner")
+            yield chat.event("extracts", message="Passages to review")
         return
     for line in chat.stream(request, model, hits):
         msg = json.loads(line)
         if msg["type"] == "done":
             cited = {c["id"] for c in msg["citations"]}
             if any(not cited.intersection(group) for group in state["groups"]):
-                yield chat.event("abstain", reason="incomplete_citations", message="La réponse ne cite pas toutes les sous-questions.")
+                yield chat.event("abstain", reason="incomplete_citations", message="Some subquestions lack citations.")
                 return
         yield line

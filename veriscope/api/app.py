@@ -46,7 +46,7 @@ def pages(folder, warnings):
             for number, page in enumerate(reader.pages, 1):
                 text = " ".join((page.extract_text() or "").split())
                 if not text:
-                    warnings.append(f"{path.name} p.{number} — texte absent, OCR requis")
+                    warnings.append(f"{path.name} p.{number} — no text found, OCR required")
                 else:
                     yield path.name, number, text
         except Exception as exc:
@@ -87,7 +87,7 @@ class Index:
             except Unavailable as exc:
                 raise HTTPException(503, str(exc)) from exc
             except SQLAlchemyError as exc:
-                raise HTTPException(503, "Stockage pgvector indisponible.") from exc
+                raise HTTPException(503, "pgvector storage unavailable.") from exc
             hits, seen = [], set()
             for i in order:
                 row = self.rows[i]
@@ -151,11 +151,16 @@ def search(q: str = Query(min_length=2, max_length=500),
 def answer(q: str = Query(min_length=2, max_length=500), mode: Mode = "fusion"):
     hits = index.search(q, mode)
     if not hits:
-        return dict(answer="Aucun passage trouvé.", hits=[])
+        return dict(answer="No passages found.", hits=[])
     return dict(answer=inference.answer(q, hits), hits=hits)
 
 
-@app.get("/workspace.js")
+@app.get("/reader.css", include_in_schema=False)
+def stylesheet():
+    return FileResponse(ROOT / "reader.css", media_type="text/css")
+
+
+@app.get("/workspace.js", include_in_schema=False)
 def script():
     return FileResponse(ROOT / "workspace.js", media_type="text/javascript")
 
@@ -168,16 +173,16 @@ MAX_BYTES = 24 * 1024 * 1024
 def add_document(name, content):
     global index, warnings
     if not content.startswith(b"%PDF-"):
-        raise HTTPException(422, "Ce fichier n’est pas un PDF.")
+        raise HTTPException(422, "Expected a PDF file.")
     try:
         reader = PdfReader(BytesIO(content))
         if reader.is_encrypted or not 1 <= len(reader.pages) <= 300:
             raise ValueError()
         texts = [" ".join((page.extract_text() or "").split()) for page in reader.pages]
     except Exception as exc:
-        raise HTTPException(422, "PDF illisible, protégé ou de plus de 300 pages.") from exc
+        raise HTTPException(422, "Unreadable, password-protected or longer than 300 pages.") from exc
     if not any(re.search(r"\w\w", text) for text in texts):
-        raise HTTPException(422, "Aucun texte exploitable. Passe le document à l’OCR.")
+        raise HTTPException(422, "No readable text. Run OCR before importing.")
     with import_lock:
         try:
             workspace.folder.mkdir(exist_ok=True, parents=True)
@@ -185,14 +190,14 @@ def add_document(name, content):
                 if path.name.casefold() == name.casefold() or (
                     path.stat().st_size == len(content) and path.read_bytes() == content
                 ):
-                    raise HTTPException(409, f"Déjà présent ou nom réservé par {path.name}.")
+                    raise HTTPException(409, f"File exists or name reserved by {path.name}.")
             notices = []
             rows = list(pages(workspace.folder, notices))
             for number, text in enumerate(texts, 1):
                 if text:
                     rows.append((name, number, text))
                 else:
-                    notices.append(f"{name} p.{number} — texte absent, OCR requis")
+                    notices.append(f"{name} p.{number} — no text found, OCR required")
             rebuilt = Index(rows)
             target = workspace.folder / name
             with target.open("xb") as stream:
@@ -204,9 +209,9 @@ def add_document(name, content):
                     raise
             index, warnings = rebuilt, notices
         except FileExistsError as exc:
-            raise HTTPException(409, "Nom déjà utilisé.") from exc
+            raise HTTPException(409, "Filename already in use.") from exc
         except OSError as exc:
-            raise HTTPException(503, "Dossier inaccessible en écriture.") from exc
+            raise HTTPException(503, "Cannot write to the library folder.") from exc
     return {"file": name, "pages": len(texts)}
 
 
@@ -226,19 +231,19 @@ if os.getenv("PAPERTRACE_BROKER"):
 
 async def receive_pdf(request, file, handler):
     if request.headers.get("content-type") != "application/pdf":
-        raise HTTPException(415, "PDF requis.")
+        raise HTTPException(415, "PDF required.")
     if not re.fullmatch(r"[\w(][\w .()+,\-]*\.pdf", file):
-        raise HTTPException(422, "Renomme le fichier, par exemple article.pdf.")
+        raise HTTPException(422, "Rename the file using a simple name such as paper.pdf.")
     if not import_slots.acquire(blocking=False):
-        raise HTTPException(429, "Deux imports sont déjà en cours.", headers={"Retry-After":"3"})
+        raise HTTPException(429, "Two imports are already running.", headers={"Retry-After":"3"})
     try:
         content = bytearray()
         async for part in request.stream():
             if len(content) + len(part) > MAX_BYTES:
-                raise HTTPException(413, "Maximum 24 Mo.")
+                raise HTTPException(413, "Maximum size is 24 MiB.")
             content.extend(part)
         if not content.startswith(b"%PDF-"):
-            raise HTTPException(422, "PDF requis.")
+            raise HTTPException(422, "PDF required.")
         return await run_in_threadpool(handler, file, bytes(content))
     finally:
         import_slots.release()
@@ -251,7 +256,7 @@ def page_image(file: str, page: int = Query(ge=1)):
     try:
         with workspace.pdf_lock, pdfium.PdfDocument(path) as doc:
             if page > len(doc):
-                raise HTTPException(404, "Page introuvable.")
+                raise HTTPException(404, "Page not found.")
             source = doc[page - 1]
             scale = 2000 / max(source.get_size())
             image = source.render(scale=scale).to_pil()
@@ -260,7 +265,7 @@ def page_image(file: str, page: int = Query(ge=1)):
             return Response(buffer.getvalue(), media_type="image/png",
                             headers={"X-Pages": str(len(doc)), "Cache-Control": "no-store"})
     except (ValueError, RuntimeError, OSError, ZeroDivisionError, pdfium.PdfiumError) as exc:
-        raise HTTPException(422, "Impossible de lire la page.") from exc
+        raise HTTPException(422, "Could not read page.") from exc
 
 
 @app.get("/providers")
@@ -270,10 +275,10 @@ def available_providers():
 
 def selected_model(body):
     if body.provider in chat.REMOTE and not body.allow_external:
-        raise HTTPException(403, "Confirme l’envoi des extraits au fournisseur.")
+        raise HTTPException(403, "Confirm sharing excerpts with the provider.")
     model = chat.providers().get(body.provider)
     if not model:
-        raise HTTPException(422, "Ce modèle n’est pas configuré.")
+        raise HTTPException(422, "Model not configured.")
     return model
 
 
@@ -292,7 +297,7 @@ def converse(body: chat.Request, mode: Mode = "fusion"):
 def investigate(body: chat.Request, mode: Mode = "bm25", budget: int = Query(5, ge=1, le=5),
                 synthesize: bool = False, correct: bool = False):
     if correct and (not synthesize or body.provider in chat.REMOTE):
-        raise HTTPException(422, "La correction nécessite une synthèse locale.")
+        raise HTTPException(422, "Retries require a local model.")
     model = selected_model(body) if synthesize else None
     limit = 3 if model and body.provider == "gguf" else 5
     snapshot = index
@@ -315,14 +320,14 @@ def verify_statement(body: CheckClaim):
     try:
         page = claims.load_page(body.file,body.page,body.table)
     except (ValueError, OSError, RuntimeError, claims.pdfium.PdfiumError) as exc:
-        raise HTTPException(422,"PDF illisible.") from exc
+        raise HTTPException(422,"Unreadable PDF.") from exc
     if not page.cells:
-        raise HTTPException(422,"Aucune mesure disponible dans ce tableau.")
+        raise HTTPException(422,"No measurements found in this table.")
     if "[" in body.text or "]" in body.text:
-        raise HTTPException(422,"La référence est ajoutée automatiquement.")
+        raise HTTPException(422,"The reference is added automatically.")
     statement = body.text.rstrip(".!?").strip()+" [1]"
     if len(list(claims.split(statement))) != 1:
-        raise HTTPException(422,"Saisis une seule affirmation.")
+        raise HTTPException(422,"Enter a single claim.")
     return claims.verify(statement, {1:page})[0]
 
 

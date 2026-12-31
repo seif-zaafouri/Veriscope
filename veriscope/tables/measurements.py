@@ -218,13 +218,13 @@ def read_cells(file, table, lines):
 
 def compare(a, b):
     if re.search(r"different.{0,30}(?:splits|partitions)", a.caption+" "+b.caption, re.I):
-        return "incompatible", "Partitions différentes signalées dans la légende."
+        return "incompatible", "Caption reports different splits."
     if a.dataset is None or b.dataset is None or "—" in (a.target, b.target):
-        return "unknown", "Jeu de données ou cible non identifié."
-    for key, label in [("dataset","jeu de données"),("target","cible"),("metric","métrique"),
-                       ("unit","unité"),("protocol","protocole")]:
+        return "unknown", "Unknown dataset or target."
+    for key, label in [("dataset","dataset"),("target","target"),("metric","metric"),
+                       ("unit","unit"),("protocol","protocol")]:
         if getattr(a,key) != getattr(b,key):
-            return "incompatible", "Écart de "+label+" entre les deux mesures."
+            return "incompatible", f"The measurements differ in {label}."
     if (a.file,a.page,a.table)!=(b.file,b.page,b.table):
-        return "unknown", "Même métrique et même cible. Identité des partitions non vérifiée entre tableaux."
-    return "reported", "Même tableau et même mesure. Vérifie les conditions avant de conclure."
+        return "unknown", "Same metric and target. Matching splits across tables are unverified."
+    return "reported", "Same table and metric. Check experimental conditions before ranking."

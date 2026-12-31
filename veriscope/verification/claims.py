@@ -45,7 +45,7 @@ def load_page(file, page, table=None):
     path = workspace.resolve(file)
     with workspace.pdf_lock, pdfium.PdfDocument(path) as pdf:
         if page < 1 or page > len(pdf):
-            raise HTTPException(404, "Page introuvable.")
+            raise HTTPException(404, "Page not found.")
         obj = pdf[page-1]
         text = obj.get_textpage().get_text_bounded()
     cells = [c for t, lines in extract({page:text}, with_lines=True)
@@ -108,34 +108,34 @@ def numeric(match, pages):
         if fields.get(key):
             pool = [(i,c) for i,c in pool if normalize(getattr(c,key) or "") == fields[key]]
     if not pool:
-        return "insufficient","Aucune cellule ne correspond au contexte indiqué.", []
+        return "insufficient","No cell matches this context.", []
     scopes = {(c.dataset,c.target,c.metric,c.protocol) for _,c in pool}
     if len(scopes)!=1 or any(not c.dataset or c.target=="—" for _,c in pool):
-        return "insufficient","Plusieurs mesures possibles ou contexte incomplet.", []
+        return "insufficient","Ambiguous measurement or missing context.", []
     if not fields.get("protocol") and any(c.protocol for _,c in pool):
-        return "insufficient","Précise le protocole ou le sous-ensemble.", []
+        return "insufficient","Specify a protocol or subset.", []
     try:
         value, unit = quantity(fields["value"],fields["unit"])
         values = {quantity(c.value,c.unit) for _,c in pool}
     except (InvalidOperation, ValueError):
-        return "insufficient","Valeur illisible.", []
+        return "insufficient","Unreadable value.", []
     evidence = [dict(ref=i, table=c.table, row=c.row, header=c.header,
                      context=" · ".join(filter(None,[c.model,c.dataset,c.target,c.metric,
                                                     c.value+" "+c.unit,c.protocol])))
                 for i,c in pool[:6]]
     if len(values)!=1 or next(iter(values))[1]!=unit:
-        return "insufficient","Valeurs divergentes ou unités non comparables.", evidence
+        return "insufficient","Conflicting values or incompatible units.", evidence
     if (value,unit) in values:
-        return "supported","Valeur retrouvée dans le tableau cité.", evidence
+        return "supported","Value found in the cited table.", evidence
     published = next(iter(values))[0]
     if compatible_rounding(value, published):
-        return "rounding","Un arrondi peut expliquer cet écart. Vérifie la précision publiée.", evidence
-    return "contradicted","La valeur publiée diffère pour cette même mesure.", evidence
+        return "rounding","Check the reported precision. Rounding may explain this difference.", evidence
+    return "contradicted","The reported value differs for this measurement.", evidence
 
 
 def prose(text, pages):
     if len(text.split())<4 or BIB.search(text):
-        return "insufficient","Aucune phrase probante identifiée.", []
+        return "insufficient","No supporting sentence found.", []
     opposite = re.sub(r"\b(is|are|can|will|does|do) (not )?",
                       lambda m: m[1]+(" " if m[2] else " not "),text,count=1)
     found = set()
@@ -147,10 +147,10 @@ def prose(text, pages):
                 found.add(quote==text)
                 evidence.append(dict(ref=i,row=sentence))
     if found=={True}:
-        return "supported","Phrase identique dans la source.", evidence[:4]
+        return "supported","Exact sentence found.", evidence[:4]
     if found=={False}:
-        return "contradicted","Négation explicite dans la source.", evidence[:4]
-    return "insufficient","Sources divergentes ou aucune correspondance littérale.", evidence[:4]
+        return "contradicted","Explicit negation in source.", evidence[:4]
+    return "insufficient","Conflicting sources or no exact match.", evidence[:4]
 
 
 def verify(answer, pages):
@@ -159,7 +159,7 @@ def verify(answer, pages):
         cited = {i:pages[i] for i in refs if i in pages}
         match = None
         if not refs or len(cited)!=len(refs):
-            result = "insufficient","Référence absente ou inaccessible.", []
+            result = "insufficient","Missing or inaccessible reference.", []
         else:
             normalized = normalize(text)
             match = parse_measurement(normalized)

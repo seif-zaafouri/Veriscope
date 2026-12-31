@@ -46,7 +46,7 @@ def workflow(index, request, model):
             return {}
         reason = ("unsupported" if failed else "coverage" if result["type"]=="done" else "references")
         return dict(final=dict(type="abstain", reason=reason,
-                               message="Les sources ne suffisent pas à vérifier toute la réponse."),
+                               message="The sources do not support the full answer."),
                     feedback=reason, targets=missing or search["tasks"])
 
     def route(state):

@@ -96,7 +96,7 @@ def assess(text, pages):
     if len(relations)>1:
         return "insufficient", "Les passages donnent des indications contradictoires.", evidence
     if {e["ref"] for e in evidence} != set(pages):
-        return "insufficient", "Le modèle ne peut pas conclure à partir des citations.", evidence
+        return "insufficient", "Inconclusive evidence.", evidence
     if relations == {"entailment"}:
-        return "supported", "Reformulation appuyée par la source selon le modèle.", evidence
-    return "contradicted", "Contradiction détectée par le modèle.", evidence
+        return "supported", "Model found a supporting paraphrase.", evidence
+    return "contradicted", "Model detected a contradiction.", evidence

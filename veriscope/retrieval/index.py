@@ -59,12 +59,12 @@ def configured():
 @lru_cache(maxsize=3)
 def model(root, name):
     if name not in configured():
-        raise Unavailable("Modèle absent. Vérifie PAPERTRACE_MODELS.")
+        raise Unavailable("Missing model. Check PAPERTRACE_MODELS.")
     try:
         return MiniLM(Path(root)/name, 256 if name == "sentence-transformers" else 512,
                       cls=name == "specter")
     except Exception as exc:
-        raise Unavailable("Modèle illisible. Vérifie ONNX Runtime et les poids.") from exc
+        raise Unavailable("Could not load model. Check ONNX Runtime and weights.") from exc
 
 
 @lru_cache(maxsize=1)

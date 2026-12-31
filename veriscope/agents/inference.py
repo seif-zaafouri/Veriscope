@@ -49,8 +49,8 @@ def answer(question, hits):
                         grammar=grammar, max_tokens=1, temperature=0)
                     n = int(pick["choices"][0]["message"]["content"])
                     if 1 <= n <= len(hits):
-                        return f"Extrait proposé par le modèle [{n}]\n" + hits[n-1]["text"]
-                    return "Données insuffisantes dans les extraits."
+                        return f"Model-selected excerpt [{n}]\n" + hits[n-1]["text"]
+                    return "Insufficient evidence in excerpts."
         else:
             res = httpx.post("http://127.0.0.1:11434/api/generate", trust_env=False,
                              timeout=100, json=dict(model=os.getenv("PAPERTRACE_MODEL","qwen2.5:3b"),
@@ -60,6 +60,6 @@ def answer(question, hits):
         refs = re.findall(r"\[(\d+)\]", output)
         if refs and all(1 <= int(n) <= len(hits) for n in refs):
             return output
-        return "Références manquantes ou invalides. Consulte les extraits."
+        return "Missing or invalid citations. See excerpts."
     except (httpx.HTTPError, ValueError, KeyError, TypeError, ImportError, OSError, RuntimeError, IndexError):
-        return "Modèle indisponible. Les passages restent accessibles."
+        return "Model unavailable. You can still read the passages."

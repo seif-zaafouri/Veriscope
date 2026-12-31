@@ -90,13 +90,13 @@ def decode(lines, name, usage):
             return
         obj = json.loads(raw)
         if "error" in obj:
-            raise ChatError("Erreur du fournisseur.")
+            raise ChatError("Provider error.")
         if name == "ollama":
             yield obj.get("message", {}).get("content", "")
             if obj.get("done"):
                 usage.update(input=obj.get("prompt_eval_count"), output=obj.get("eval_count"))
                 if obj.get("done_reason") == "length":
-                    raise ChatError("Réponse tronquée.")
+                    raise ChatError("Truncated response.")
                 return
         elif name == "anthropic":
             stats = obj.get("usage") or obj.get("message", {}).get("usage", {})
@@ -106,7 +106,7 @@ def decode(lines, name, usage):
             if obj.get("type") == "message_stop":
                 return
             if obj.get("delta", {}).get("stop_reason") == "max_tokens":
-                raise ChatError("Réponse tronquée.")
+                raise ChatError("Truncated response.")
             yield obj.get("delta", {}).get("text", "")
         else:
             stats = obj.get("usage")
@@ -114,9 +114,9 @@ def decode(lines, name, usage):
                 usage.update(input=stats.get("prompt_tokens"), output=stats.get("completion_tokens"))
             for choice in obj.get("choices", []):
                 if choice.get("finish_reason") in ("length", "content_filter"):
-                    raise ChatError("Réponse incomplète.")
+                    raise ChatError("Incomplete response.")
                 yield choice.get("delta", {}).get("content") or ""
-    raise ChatError("Flux interrompu avant la fin de la réponse.")
+    raise ChatError("Stream ended early.")
 
 
 def generate(name, model, question, usage):
@@ -128,7 +128,7 @@ def generate(name, model, question, usage):
                                                    temperature=0, stream=True):
                 choice = part["choices"][0]
                 if choice.get("finish_reason") == "length":
-                    raise ChatError("Réponse tronquée.")
+                    raise ChatError("Truncated response.")
                 yield choice["delta"].get("content") or ""
         return
     headers, data = payload(name, model, question)
@@ -166,7 +166,7 @@ def event(kind, **data):
 def stream(req, model, hits, feedback=''):
     yield event("sources", hits=hits, model=model)
     if not hits:
-        yield event("abstain", reason="no_hits", message="Aucun passage trouvé.")
+        yield event("abstain", reason="no_hits", message="No passages found.")
         return
     usage, answer = {}, ""
     try:
@@ -176,14 +176,14 @@ def stream(req, model, hits, feedback=''):
                 continue
             answer += token
             if len(answer) > 6000:
-                raise ChatError("Réponse trop longue.")
+                raise ChatError("Response too long.")
             yield event("delta", text=token)
         yield event("usage", tokens=usage, usd=price(req.provider, usage))
         refs = list(dict.fromkeys(int(n) for n in re.findall(r"\[([1-9]\d{0,2})\]", answer)))
         rest = re.sub(r"\[[1-9]\d{0,2}\]", "", answer).strip()
         if not rest or not refs or "[" in rest or "]" in rest or max(refs) > len(hits) or rest.startswith("UNKNOWN"):
             reason = "unknown" if rest.rstrip(".!?") == "UNKNOWN" and not refs else "invalid_citations"
-            yield event("abstain", reason=reason, message="Preuves insuffisantes ou références invalides. Consulte les extraits.")
+            yield event("abstain", reason=reason, message="Missing evidence or invalid references. Check the excerpts.")
             return
         citations = [dict(id=i, file=hits[i-1]["file"], page=hits[i-1]["page"]) for i in refs]
         checks = claims.audit(answer, citations)
@@ -191,4 +191,4 @@ def stream(req, model, hits, feedback=''):
     except ChatError as exc:
         yield event("error", message=str(exc))
     except (httpx.HTTPError, ImportError, OSError, RuntimeError, ValueError, KeyError, TypeError, IndexError, AttributeError):
-        yield event("error", message="Modèle indisponible. Vérifie la configuration. Les passages restent accessibles.")
+        yield event("error", message="Model unavailable. Check your settings. You can still read the passages.")

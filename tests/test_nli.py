@@ -37,7 +37,7 @@ class SemanticChecks(TestCase):
             self.assertEqual(len(result[2]),2)
 
     def test_missing_model(self):
-        with self.assertLogs("nli",level="WARNING"):
+        with self.assertLogs(nli.__name__, level="WARNING"):
             result = claims.verify(self.text+" [1]", {1:self.page})
         self.assertEqual(result[0]["status"],"insufficient")
 

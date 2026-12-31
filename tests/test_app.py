@@ -9,6 +9,16 @@ from pypdf.generic import DecodedStreamObject, NameObject
 from veriscope.api import app
 
 class Tests(unittest.TestCase):
+    def test_reader_assets(self):
+        page = self.client.get("/")
+        self.assertEqual(page.status_code, 200)
+        for url, mime in [("/reader.css", "text/css"), ("/workspace.js", "text/javascript")]:
+            with self.subTest(url=url):
+                self.assertIn(url, page.text)
+                asset = self.client.get(url)
+                self.assertEqual(asset.status_code, 200)
+                self.assertTrue(asset.headers["content-type"].startswith(mime))
+
     def setUp(self):
         self.index = app.Index([("a",2,"TabPFN tabular learning"),("b",1,"TabPFN tabular learning"),
                                 ("b",3,"atomic forces")])
