@@ -1,7 +1,12 @@
-# PaperTrace
+# Veriscope
 
-A local reader for checking claims in research papers. Search PDFs, open
-the cited page, and inspect the table behind a model comparison.
+**Can I compare these two numbers?** DimeNet++ reports 6 meV and EGNN
+reports 11 meV on QM9 U₀. Ranking them seems straightforward until you
+read the table caption. The two models used different data splits.
+
+Veriscope is a local PDF reader built around that problem. Follow a claim
+back to its page, inspect the row it came from and check which conditions
+the authors actually reported.
 
 [Watch the 21-second demo](docs/PaperTrace.mp4) · [Setup and API guide](GUIDE.md) · [Evaluation](experiments/external/README.md)
 
@@ -26,6 +31,19 @@ Export to Markdown to keep a copy. Search works without model weights.
 Optional synthesis supports Ollama, local GGUF and explicitly enabled
 remote providers. Keep the service on localhost. It has no user accounts.
 
+## Two ways to check a claim
+
+For a known question, use **Recherche approfondie**. A LangGraph workflow
+searches for each part of the question and flags missing sources. This
+works without a model.
+
+For an open question, **Vérifier avec Ollama** lets a local model choose
+what to search, which tables to read and which statements to verify.
+The model can only export IDs from successful checks. Open the cited
+page to see whether a supported statement actually answers your question.
+
+[Run the two paths side by side](GUIDE.md#evidence-review) · [Import a larger collection](GUIDE.md#shared-imports)
+
 ## What gets checked
 
 - BM25, TF-IDF and optional embedding retrieval return passages with page links.
@@ -46,13 +64,13 @@ are reported separately.
 
 ## Operations
 
-Use a single worker. The index and its 128-entry lexical search cache
+Use one web process for the local PDF library. The index and its 128-entry lexical search cache
 are process-local. An import swaps in a fresh index. Each research request
 keeps the same index through its retry. PDF processing runs in the thread
 pool with two concurrent uploads allowed. Excess uploads receive HTTP 429.
 
 GET /status reports library readiness. GET /metrics exposes aggregate
-HTTP counts, cumulative duration and cache counters. Protect both routes
+HTTP counts, cache counters and review latency. [Optional Langfuse tracing](GUIDE.md#review-traces) records the tool sequence. Protect both routes
 alongside the PDFs. The [container guide](GUIDE.md#storage-and-containers)
 covers PostgreSQL and optional pgvector.
 
