@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-from .index import Paper, decode
+from veriscope.tables.index import Paper, decode
 
 
 def main():

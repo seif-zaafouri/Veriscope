@@ -20,14 +20,14 @@ services:
   init:
     build: .
     environment: *settings
-    command: python -m catalog
+    command: python -m veriscope.ingestion.catalog
     depends_on:
       db:
         condition: service_healthy
   worker:
     build: .
     environment: *settings
-    command: celery -A jobs:queue worker --concurrency=2 --loglevel=INFO
+    command: celery -A veriscope.ingestion.jobs:queue worker --concurrency=2 --loglevel=INFO
     volumes:
       - ./models:/models:ro
     depends_on: &ready

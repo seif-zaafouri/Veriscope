@@ -1,7 +1,7 @@
 from unittest import TestCase
 
 from .benchmark import papers
-from .index import Paper, extract
+from veriscope.tables.index import Paper, extract
 
 
 class TableTests(TestCase):

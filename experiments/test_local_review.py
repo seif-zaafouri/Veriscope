@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from app import Index
+from veriscope.api.app import Index
 from experiments.atom_eval import cases, corpus
 from experiments.local_review import METHODS, measure, summary
 
@@ -30,8 +30,8 @@ class LocalReviewTests(TestCase):
             yield fact + " [1]"
 
         with (
-            patch("reviewer.call_model", side_effect=turns),
-            patch("chat.generate", generate),
+            patch("veriscope.agents.reviewer.call_model", side_effect=turns),
+            patch("veriscope.agents.chat.generate", generate),
         ):
             for method in METHODS:
                 with self.subTest(method=method):
@@ -59,7 +59,7 @@ class LocalReviewTests(TestCase):
             {"message": {"content": "UNKNOWN"}},
         ]
         index = Index([("1", 1, corpus[1])])
-        with patch("reviewer.call_model", side_effect=turns):
+        with patch("veriscope.agents.reviewer.call_model", side_effect=turns):
             row = measure("tools", cases[40], index)
         self.assertEqual(row["reason"], "no_tool_call")
         self.assertEqual(row["verdicts"], [{"source": 1, "status": "insufficient"}])
@@ -68,7 +68,7 @@ class LocalReviewTests(TestCase):
 
     def test_explicit_empty_export_is_an_abstention(self):
         with patch(
-            "reviewer.call_model", return_value=call("export_report", checks=[])
+            "veriscope.agents.reviewer.call_model", return_value=call("export_report", checks=[])
         ):
             row = measure("tools", cases[40], Index([]))
         self.assertEqual(row["reason"], "empty_export")
@@ -82,7 +82,7 @@ class LocalReviewTests(TestCase):
         ]:
             with (
                 self.subTest(answer=answer),
-                patch("chat.generate", return_value=[answer]),
+                patch("veriscope.agents.chat.generate", return_value=[answer]),
             ):
                 self.assertEqual(measure("bm25", cases[0], index)["status"], expected)
 
@@ -94,7 +94,7 @@ class LocalReviewTests(TestCase):
             {"message": {"content": "unverified extra claim"}},
             call("export_report", checks=[1]),
         ]
-        with patch("reviewer.call_model", side_effect=turns) as model:
+        with patch("veriscope.agents.reviewer.call_model", side_effect=turns) as model:
             row = measure("tools", cases[0], index, retry_protocol=True)
         self.assertEqual(row["retry_reason"], "no_tool_call")
         self.assertEqual(row["reason"], "exported")
@@ -105,7 +105,7 @@ class LocalReviewTests(TestCase):
     def test_repeated_bad_turns_remain_incomplete(self):
         repeated = call("search_documents", query="SchNet")
         repeated["message"]["tool_calls"] *= 2
-        with patch("reviewer.call_model", return_value=repeated) as model:
+        with patch("veriscope.agents.reviewer.call_model", return_value=repeated) as model:
             row = measure("tools", cases[40], Index([]), retry_protocol=True)
         self.assertEqual(model.call_count, 2)
         self.assertEqual(row["status"], "incomplete")
@@ -114,7 +114,7 @@ class LocalReviewTests(TestCase):
 
     def test_last_turn_cannot_extend_budget(self):
         turns = [call("search_documents", query="SchNet")] * 7 + [{"message": {}}]
-        with patch("reviewer.call_model", side_effect=turns) as model:
+        with patch("veriscope.agents.reviewer.call_model", side_effect=turns) as model:
             row = measure("tools", cases[0], Index([]), retry_protocol=True)
         self.assertEqual(model.call_count, 8)
         self.assertIsNone(row["retry_reason"])
@@ -124,8 +124,8 @@ class LocalReviewTests(TestCase):
         index = Index([("1", 1, corpus[1])])
         with (
             patch.dict("os.environ", PAPERTRACE_MODEL="qwen2.5:7b"),
-            patch("chat.generate", return_value=["UNKNOWN"]) as generate,
-            patch("reviewer.httpx.post") as post,
+            patch("veriscope.agents.chat.generate", return_value=["UNKNOWN"]) as generate,
+            patch("veriscope.agents.reviewer.httpx.post") as post,
         ):
             post.return_value.json.return_value = call("export_report", checks=[])
             for method in METHODS:

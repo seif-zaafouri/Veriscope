@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 import httpx
 
-import chat
-import claims
-import research
-import reviewer
-from app import Index
+from veriscope.agents import chat
+from veriscope.verification import claims
+from veriscope.agents import research
+from veriscope.agents import reviewer
+from veriscope.api.app import Index
 from experiments.atom_eval import cases, corpus
 
 METHODS = ("bm25", "graph", "tools")

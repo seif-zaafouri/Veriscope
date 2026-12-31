@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import sys
 
-import claims
-import workspace
+from veriscope.verification import claims
+from veriscope.api import workspace
 from experiments.extraction.evaluate_cells import ROOT, read
 from experiments.fetch_assets import check
 

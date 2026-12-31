@@ -21,7 +21,7 @@ On Windows you can also use [Lancer.cmd](Lancer.cmd).
 ```sh
 python -m pip install -r requirements.txt
 python -m experiments.tables.demo
-python -m uvicorn app:app --host 127.0.0.1 --no-access-log
+python -m uvicorn veriscope.api.app:app --host 127.0.0.1 --no-access-log
 ```
 
 Open [localhost:8000](http://127.0.0.1:8000), select **Comparaison** and
@@ -37,10 +37,10 @@ number so you can open the original evidence.
 
 | Path | What happens | Entry point |
 |---|---|---|
-| Search | Rank passages with BM25 or TF-IDF. Optionally combine lexical and dense retrieval and rerank with a cross-encoder. | [Retrieval](experiments/retrieval.py) |
-| Research | LangGraph splits a question into searches and checks whether the results cover each part. | [Search workflow](research.py) |
-| Review · experimental | A local Ollama model chooses tools. The server only exports statements that passed verification. The model can still fail to complete an export. | [Tool loop](reviewer.py) |
-| Batch import · optional | Redis queues document IDs. Celery workers extract new PDFs and commit passages to PostgreSQL, with optional pgvector search. | [Worker](jobs.py) and [storage](catalog.py) |
+| Search | Rank passages with BM25 or TF-IDF. Optionally combine lexical and dense retrieval and rerank with a cross-encoder. | [Retrieval](veriscope/retrieval/index.py) |
+| Research | LangGraph splits a question into searches and checks whether the results cover each part. | [Search workflow](veriscope/agents/research.py) |
+| Review · experimental | A local Ollama model chooses tools. The server only exports statements that passed verification. The model can still fail to complete an export. | [Tool loop](veriscope/agents/reviewer.py) |
+| Batch import · optional | Redis queues document IDs. Celery workers extract new PDFs and commit passages to PostgreSQL, with optional pgvector search. | [Worker](veriscope/ingestion/jobs.py) and [storage](veriscope/ingestion/catalog.py) |
 
 The [batch API](GUIDE.md#shared-imports) stores text separately from the
 browser library. Use it to index a collection without reprocessing
@@ -78,7 +78,7 @@ and checks that the Docker image starts. For a local check, run
 
 ```sh
 python -m unittest discover
-node --check workspace.js
+node --check veriscope/frontend/workspace.js
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to reproduce a bad citation.

@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 from unittest import TestCase
 
-from claims import CALIBRATION
+from veriscope.verification.claims import CALIBRATION
 from experiments.risk.claim_calibration import fit, evaluate, curve
 
 

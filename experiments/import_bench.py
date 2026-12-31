@@ -11,8 +11,8 @@ from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from sqlalchemy import text
 
-import catalog
-from imports_api import submit
+from veriscope.ingestion import catalog
+from veriscope.api.imports_api import submit
 
 
 def paper(label):

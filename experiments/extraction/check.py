@@ -6,9 +6,9 @@ from unittest.mock import Mock
 
 from sqlalchemy import create_engine
 
-from .conditions import propose
-from .qm9 import compare, dimenet, egnn, extract
-from .store import save, load
+from veriscope.tables.conditions import propose
+from veriscope.tables.qm9 import compare, dimenet, egnn, extract
+from veriscope.tables.store import save, load
 
 TABLE = """Task X U U0 ZPVE
 Units bohr3 meV meV meV

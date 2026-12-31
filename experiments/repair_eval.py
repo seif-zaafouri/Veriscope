@@ -6,11 +6,11 @@ import sys
 from time import perf_counter
 from unittest.mock import patch
 
-import claims
-import chat
-import inference
-import repair
-import research
+from veriscope.verification import claims
+from veriscope.agents import chat
+from veriscope.agents import inference
+from veriscope.agents import repair
+from veriscope.agents import research
 from experiments.end_to_end.run import prepare, questions
 from experiments.fetch_assets import check
 

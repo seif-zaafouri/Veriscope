@@ -10,6 +10,6 @@ the cases that gained or lost a required note. Leave the original case
 numbers intact. For a table reader change, include one near miss, such as
 two columns with matching units but different test partitions.
 
-Run `python -m unittest discover` and `node --check workspace.js` before
+Run `python -m unittest discover` and `node --check veriscope/frontend/workspace.js` before
 opening a pull request. Mention any skipped model or database tests.
 The [setup guide](GUIDE.md) covers the optional services.

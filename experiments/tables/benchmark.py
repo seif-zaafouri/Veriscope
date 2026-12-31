@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 from experiments.risk.data import annotations
-from .index import Paper, decode
+from veriscope.tables.index import Paper, decode
 
 ROOT = Path(__file__).parent
 

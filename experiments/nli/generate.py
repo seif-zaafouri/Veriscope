@@ -4,7 +4,7 @@ import os
 import sys
 import json
 
-import inference
+from veriscope.agents import inference
 from experiments.fetch_assets import check
 from experiments.end_to_end.run import prepare, questions, trial
 

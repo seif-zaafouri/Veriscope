@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import numpy as np
 
 from experiments.atom_eval import bm25, cases, corpus
-from experiments.semantic import MiniLM, fuse
+from veriscope.retrieval.semantic import MiniLM, fuse
 from experiments.semantic_eval import BM25
 
 

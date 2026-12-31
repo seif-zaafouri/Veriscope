@@ -8,11 +8,11 @@ from tempfile import TemporaryDirectory
 from shutil import copyfile
 from time import perf_counter
 
-import chat
-import inference
-import research
-import workspace
-from app import Index, pages
+from veriscope.agents import chat
+from veriscope.agents import inference
+from veriscope.agents import research
+from veriscope.api import workspace
+from veriscope.api.app import Index, pages
 from experiments.fetch_assets import check
 
 ROOT = Path(__file__).parent

@@ -1,8 +1,8 @@
 """Equal final passage budget for one BM25 search and bounded research."""
 import json
-from app import Index
+from veriscope.api.app import Index
 from experiments.atom_eval import cases, corpus
-from research import run
+from veriscope.agents.research import run
 
 
 def evaluate():

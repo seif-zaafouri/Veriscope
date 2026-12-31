@@ -4,8 +4,8 @@ from pathlib import Path
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-import claims
-import workspace
+from veriscope.verification import claims
+from veriscope.api import workspace
 from .run import ROOT, collect
 from .score import saved
 

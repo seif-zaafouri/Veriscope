@@ -6,7 +6,7 @@ from statistics import mean, median
 import argparse
 from time import perf_counter
 
-from app import Index, pages
+from veriscope.api.app import Index, pages
 import pypdfium2 as pdfium
 from experiments.fetch_assets import check
 from experiments.risk.data import annotations

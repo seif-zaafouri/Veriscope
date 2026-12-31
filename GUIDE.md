@@ -15,7 +15,7 @@ public papers and verifies their hashes. Skip it for personal PDF search.
     py -3.12 -m venv .venv
     .\.venv\Scripts\python.exe -m pip install -r requirements.txt
     .\.venv\Scripts\python.exe -m experiments.tables.demo
-    .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1
+    .\.venv\Scripts\python.exe -m uvicorn veriscope.api.app:app --host 127.0.0.1
 
 Open http://127.0.0.1:8000. Use trusted PDFs in papers/ or set
 PAPERTRACE_PAPERS before startup. Import trusted text PDFs in Bibliothèque (24 MiB, 300 pages per file).
@@ -57,7 +57,7 @@ environment on an AVX2 CPU, run these PowerShell commands from the project root.
     python -m pip install -r requirements.txt
     python -m experiments.fetch_assets models --specter
     $env:PAPERTRACE_MODELS = (Resolve-Path models).Path
-    python -m uvicorn app:app --host 127.0.0.1
+    python -m uvicorn veriscope.api.app:app --host 127.0.0.1
 
 Alternatively, launch Lancer.cmd after downloading the weights. The model
 files are pinned by SHA-256 and excluded from Git. Omit --specter for the
@@ -101,7 +101,7 @@ Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set PAPE
 
 ## Evaluation
 
-With the virtual environment activated, run python -m unittest and python benchmark.py. The six toy examples test behavior only. For real evaluation create gold.json containing rows like [["Which estimator controls image risk?", "paper.pdf", 7]] and run python benchmark.py gold.json. Each row names one relevant PDF page. Hit@1 counts first-place matches as a fraction of queries. MRR@3 averages reciprocal rank with zero beyond three. Tune on separate queries.
+With the virtual environment activated, run python -m unittest and python -m experiments.benchmark. The six toy examples test behavior only. For real evaluation create gold.json containing rows like [["Which estimator controls image risk?", "paper.pdf", 7]] and run python -m experiments.benchmark gold.json. Each row names one relevant PDF page. Hit@1 counts first-place matches as a fraction of queries. MRR@3 averages reciprocal rank with zero beyond three. Tune on separate queries.
 
 ## Optional GGUF backend
 
@@ -283,7 +283,7 @@ drafts, page IDs, latency and a review of every answer.
 ### Optional English paraphrase verification
 
     python -m experiments.nli.fetch ../models/nli
-    PAPERTRACE_NLI=../models/nli python -m uvicorn app:app
+    PAPERTRACE_NLI=../models/nli python -m uvicorn veriscope.api.app:app
 
 The server checks cited text locally with a quantized DeBERTa model when
 literal matching is inconclusive. The default installation keeps the

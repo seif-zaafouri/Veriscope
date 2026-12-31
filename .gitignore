@@ -11,3 +11,7 @@ papers/*.pdf
 models/
 
 local-review*.jsonl
+
+build/
+dist/
+*.egg-info/

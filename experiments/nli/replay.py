@@ -5,9 +5,9 @@ import os
 from pathlib import Path
 import sys
 
-import claims
-import nli
-import workspace
+from veriscope.verification import claims
+from veriscope.verification import nli
+from veriscope.api import workspace
 
 ROOT = Path(__file__).parent
 

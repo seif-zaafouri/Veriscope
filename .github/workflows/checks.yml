@@ -1,4 +1,4 @@
-name: PaperTrace
+name: Veriscope
 on:
   push:
   pull_request:
@@ -29,14 +29,14 @@ jobs:
       - run: python -m unittest discover
         env:
           TEST_PG_URL: postgresql+psycopg://postgres:ephemeral@localhost:5432/postgres
-      - run: node --check workspace.js
+      - run: node --check veriscope/frontend/workspace.js
       - run: docker compose -f compose.yaml -f compose.vector.yaml config --quiet
         env:
           POSTGRES_PASSWORD: ephemeral
-      - run: docker build -t papertrace:ci .
+      - run: docker build -t veriscope:ci .
       - name: Smoke test container
         run: |
-          docker run -d --name reader -p 127.0.0.1:8000:8000 papertrace:ci
+          docker run -d --name reader -p 127.0.0.1:8000:8000 veriscope:ci
           trap 'docker logs reader; docker rm -f reader' EXIT
           for attempt in {1..30}; do
             if curl -fs --max-time 3 http://127.0.0.1:8000/status > status.json; then
@@ -48,10 +48,10 @@ jobs:
           exit 1
       - name: Package tested container
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
-        run: docker save papertrace:ci | gzip > papertrace.tar.gz
+        run: docker save veriscope:ci | gzip > veriscope.tar.gz
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         with:
-          name: papertrace-image
-          path: papertrace.tar.gz
+          name: veriscope-image
+          path: veriscope.tar.gz
           retention-days: 7

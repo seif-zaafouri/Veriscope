@@ -3,8 +3,8 @@ import json
 import os
 from pathlib import Path
 
-from app import Index
-from chat import Request, stream
+from veriscope.api.app import Index
+from veriscope.agents.chat import Request, stream
 from experiments.atom_eval import corpus, cases
 
 

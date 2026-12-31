@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veriscope"
+version = "0.1.0"
+description = "Search local research papers and check claims against PDF pages"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["veriscope*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+veriscope = ["frontend/*", "data/*.json", "data/*.txt"]

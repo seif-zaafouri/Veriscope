@@ -1,6 +1,6 @@
 import unittest
 
-from app import Index
+from veriscope.api.app import Index
 from experiments.evidence import documents, expand, measure, probes
 
 

@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import sys
 
-from claims import load_page, verify
+from veriscope.verification.claims import load_page, verify
 from experiments.extraction.evaluate_cells import read, ROOT
 from experiments.fetch_assets import check
-import workspace
+from veriscope.api import workspace
 
 
 def evaluate():

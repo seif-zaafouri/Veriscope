@@ -5,9 +5,9 @@ from pathlib import Path
 
 from sqlalchemy import create_engine
 
-from .conditions import Ollama, propose
-from .qm9 import compare, extract, page_text
-from .store import load, save
+from veriscope.tables.conditions import Ollama, propose
+from veriscope.tables.qm9 import compare, extract, page_text
+from veriscope.tables.store import load, save
 
 
 def main():

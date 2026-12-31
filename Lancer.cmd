@@ -14,6 +14,6 @@ if not exist papers\2102.09844.pdf (
 )
 if exist models\sentence-transformers set "PAPERTRACE_MODELS=%CD%\models"
 echo Ouvre http://127.0.0.1:8000 dans ton navigateur quand le serveur est pret.
-.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m uvicorn veriscope.api.app:app --host 127.0.0.1 --port 8000
 :fail
 pause

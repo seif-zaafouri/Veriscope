@@ -41,7 +41,7 @@ Keep other traffic off this broker. For each concurrency, stop the
 previous worker before starting the next one.
 
     docker compose -p vsbench -f compose.yaml -f compose.imports.yaml up --build -d db broker init
-    docker compose -p vsbench -f compose.yaml -f compose.imports.yaml run --rm worker celery -A jobs:queue worker --concurrency=1 --loglevel=WARNING
+    docker compose -p vsbench -f compose.yaml -f compose.imports.yaml run --rm worker celery -A veriscope.ingestion.jobs:queue worker --concurrency=1 --loglevel=WARNING
 
 In a second terminal, run the producer. Repeat with concurrency 2 and 4.
 

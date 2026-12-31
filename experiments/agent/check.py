@@ -10,7 +10,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from pydantic import ValidationError
 
 from experiments.extraction.check import TABLE, TRANSPOSED
-from .workflow import Request, build, read_pages
+from veriscope.agents.workflow import Request, build, read_pages
 
 PAGES = {"2102.09844/8": TABLE, "2011.14115/4": TRANSPOSED}
 HASHES = {"2102.09844": "one", "2011.14115": "two"}
@@ -62,11 +62,11 @@ class GraphTests(TestCase):
         provider.generate.assert_not_called()
 
     def test_invalid_citation_blocks_decision(self):
-        from experiments.extraction.qm9 import egnn
+        from veriscope.tables.qm9 import egnn
         def corrupt(text, digest):
             for row in egnn(text, digest):
                 yield row.model_copy(update={"source": row.source.model_copy(update={"row": "fake"})})
-        with patch.dict("experiments.agent.workflow.READERS", {"2102.09844/8": corrupt}):
+        with patch.dict("veriscope.agents.workflow.READERS", {"2102.09844/8": corrupt}):
             state = self.invoke()
         self.assertEqual(state["result"]["reason"], "invalid citation")
         self.assertNotIn("lower", state["result"])
