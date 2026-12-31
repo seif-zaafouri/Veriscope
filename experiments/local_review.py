@@ -43,6 +43,9 @@ def measure(method, case, index):
             answer=[c["statement"] for c in report["checks"]],
             tokens=delta("input_tokens") + delta("output_tokens"),
             steps=report["steps"],
+            reason=report["reason"],
+            verdicts=report["verdicts"],
+            source_notes={n: int(key[0]) for key, n in review.sources.items()},
             invalid_calls=delta("invalid_calls"),
         )
     else:
@@ -62,9 +65,24 @@ def measure(method, case, index):
             status={"done": "reported", "error": "error"}.get(
                 final["type"], "abstained"
             ),
+            reason=final.get("reason", final["type"]),
+            source_notes={
+                n: int(hit["file"])
+                for event in events
+                if event["type"] == "sources"
+                for n, hit in enumerate(event["hits"], 1)
+            },
             answer=final.get("answer", ""),
             tokens=sum(v or 0 for v in usage.values()),
         )
+    if result["status"] == "abstained" and result["reason"] not in {
+        "unknown",
+        "empty_export",
+        "no_hits",
+        "missing_source",
+        "evidence_block",
+    }:
+        result["status"] = "incomplete"
     return dict(result, ms=round(1000 * (monotonic() - start)), cited=sorted(set(refs)))
 
 
@@ -75,6 +93,7 @@ def summary(rows):
     answerable = [r for r in rows if r["required"]]
     return dict(
         errors=len(rows) - len(ok),
+        incomplete=sum(r["status"] == "incomplete" for r in ok),
         answerable=len(answerable),
         all_sources=sum(set(r["required"]) <= set(r["cited"]) for r in answerable),
         matching_citations=sum(cited),

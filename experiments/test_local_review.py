@@ -51,3 +51,37 @@ class LocalReviewTests(TestCase):
         self.assertEqual(result["matching_citations"], 1)
         self.assertEqual(result["answerable"], 2)
         self.assertEqual(result["errors"], 2)
+
+    def test_missing_export_is_not_a_correct_abstention(self):
+        turns = [
+            call("search_documents", query="SchNet"),
+            call("verify_claim", source=1, statement="SchNet uses continuous filters"),
+            {"message": {"content": "UNKNOWN"}},
+        ]
+        index = Index([("1", 1, corpus[1])])
+        with patch("reviewer.call_model", side_effect=turns):
+            row = measure("tools", cases[40], index)
+        self.assertEqual(row["reason"], "no_tool_call")
+        self.assertEqual(row["verdicts"], [{"source": 1, "status": "insufficient"}])
+        self.assertEqual(row["source_notes"], {1: 1})
+        self.assertEqual(summary([dict(row, required=[])])["correct_abstentions"], 0)
+
+    def test_explicit_empty_export_is_an_abstention(self):
+        with patch(
+            "reviewer.call_model", return_value=call("export_report", checks=[])
+        ):
+            row = measure("tools", cases[40], Index([]))
+        self.assertEqual(row["reason"], "empty_export")
+        self.assertEqual(summary([dict(row, required=[])])["correct_abstentions"], 1)
+
+    def test_uncited_answer_is_not_unknown(self):
+        index = Index([("1", 1, corpus[1])])
+        for answer, expected in [
+            ("UNKNOWN", "abstained"),
+            ("SchNet uses continuous filters.", "incomplete"),
+        ]:
+            with (
+                self.subTest(answer=answer),
+                patch("chat.generate", return_value=[answer]),
+            ):
+                self.assertEqual(measure("bm25", cases[0], index)["status"], expected)

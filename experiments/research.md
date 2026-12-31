@@ -75,3 +75,20 @@ and the cited evidence supports it. Inspect case 35 for the bridge
 between papers and case 40 for a dropped source. Report missed answers
 and unsupported conclusions separately. A matching note ID alone cannot
 establish correctness.
+
+### Reading a missing answer
+
+The local comparison distinguishes a decision to withhold an answer
+(`abstained`) from a run that failed to complete the protocol
+(`incomplete`). Only the first counts toward correct abstentions.
+For example, an explicit empty export and a response without a tool call
+both produce zero citations. Their reasons are `empty_export` and
+`no_tool_call`, respectively. A missing export does not tell us whether
+the evidence was sufficient. Earlier runs without a reason field cannot
+reliably distinguish these outcomes.
+
+In each row, `source_notes` maps the model's local source numbers to
+fixture IDs. Check it against `required` to separate retrieval misses
+from later failures. The tool path also records verification verdicts by
+source. For case 35 the graph retrieves notes 8 and 14, so a missing
+answer on that path warrants looking at generation and citation coverage.

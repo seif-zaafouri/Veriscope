@@ -230,9 +230,9 @@ def events(state, request, model):
     if state["decision"] == "abstain" or model is None:
         yield chat.event("sources", hits=hits, model="Recherche locale")
         if state["missing"]:
-            yield chat.event("abstain", message="Passage manquant pour "+", ".join(state["log"][-1]["missing"])+".")
+            yield chat.event("abstain", reason="missing_source", message="Passage manquant pour "+", ".join(state["log"][-1]["missing"])+".")
         elif state["decision"] == "abstain":
-            yield chat.event("abstain", message=state["warning"])
+            yield chat.event("abstain", reason="evidence_block", message=state["warning"])
         else:
             yield chat.event("extracts", message="Passages à examiner")
         return
@@ -241,6 +241,6 @@ def events(state, request, model):
         if msg["type"] == "done":
             cited = {c["id"] for c in msg["citations"]}
             if any(not cited.intersection(group) for group in state["groups"]):
-                yield chat.event("abstain", message="La réponse ne cite pas toutes les sous-questions.")
+                yield chat.event("abstain", reason="incomplete_citations", message="La réponse ne cite pas toutes les sous-questions.")
                 return
         yield line

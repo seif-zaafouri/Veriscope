@@ -158,6 +158,8 @@ def run(question, review):
         dict(role="user", content=question),
     ]
     steps = []
+    verdicts = []
+    reason = "budget_exhausted"
     with runs.track() as stats:
         for _ in range(8):
             with observe("ollama", "generation") as fields:
@@ -170,11 +172,18 @@ def run(question, review):
                     stats[field] += fields[field]
             message = response["message"]
             calls = message.get("tool_calls") or []
+            if response.get("done_reason") == "length":
+                reason = "truncated"
+                break
             if len(calls) != 1:
+                reason = "multiple_calls" if calls else "no_tool_call"
+                stats["invalid_calls"] += 1
                 break
             fn = calls[0]["function"]
             name = fn["name"]
             if name not in TOOLS:
+                reason = "unknown_tool"
+                stats["invalid_calls"] += 1
                 break
             messages.append(message)
             steps.append(name)
@@ -191,6 +200,9 @@ def run(question, review):
                     }
                 else:
                     if isinstance(args, Verify):
+                        verdicts.append(
+                            dict(source=args.source, status=result["status"])
+                        )
                         stats["verified" if "check" in result else "rejected"] += 1
                     if isinstance(args, Export):
                         if result:
@@ -200,7 +212,10 @@ def run(question, review):
                                 checks=result,
                                 comparisons=review.comparisons,
                                 steps=steps,
+                                reason="exported",
+                                verdicts=verdicts,
                             )
+                        reason = "empty_export"
                         break
             messages.append(
                 dict(
@@ -210,4 +225,6 @@ def run(question, review):
                 )
             )
         stats["abstained"] += 1
-        return dict(status="abstained", checks=[], steps=steps)
+        return dict(
+            status="abstained", checks=[], steps=steps, reason=reason, verdicts=verdicts
+        )
