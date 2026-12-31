@@ -15,6 +15,8 @@ import chat
 import claims
 from pydantic import BaseModel, ConfigDict, Field
 import research
+import reviewer
+from telemetry import runs
 import repair
 from fastapi.responses import StreamingResponse
 import workspace
@@ -131,7 +133,7 @@ def status():
 
 @app.get("/metrics")
 def counters():
-    return dict(http=metrics.snapshot(), search_cache=index.cached_search.cache_info()._asdict())
+    return dict(http=metrics.snapshot(), reviews=runs.snapshot(), search_cache=index.cached_search.cache_info()._asdict())
 
 
 Mode = Literal["words", "chars", "fusion", "bm25", "dense", "hybrid", "rerank",
@@ -311,3 +313,17 @@ def verify_statement(body: CheckClaim):
     if len(list(claims.split(statement))) != 1:
         raise HTTPException(422,"Saisis une seule affirmation.")
     return claims.verify(statement, {1:page})[0]
+
+
+class ReviewRequest(reviewer.Arguments):
+    question: str = Field(min_length=2, max_length=500)
+
+
+@app.post("/review")
+def review_document(body: ReviewRequest):
+    snapshot = index
+    review = reviewer.Review(lambda q: snapshot.search(q,"bm25",3), claims.load_page)
+    try:
+        return reviewer.run(body.question, review)
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(502, "Check the local Ollama server and tool-capable model.") from exc
