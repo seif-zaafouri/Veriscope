@@ -1,21 +1,21 @@
 ---
 name: Bug report
-about: Report a problem opening a paper, finding a passage or checking a result
+about: Report a problem with a PDF, search result or citation
 ---
 
-<!-- Use a public paper or the sample in docs/. Remove private text, paths and keys. -->
-
-**What were you trying to do?**
+<!-- Use a public paper or docs/Reading-QM9.pdf. Remove private text, paths and keys. -->
 
 **Steps to reproduce**
 
 1.
 2.
 
-**What happened, and what did you expect?**
+**Expected result**
 
-<!-- For an incorrect citation, include the expected and returned page numbers. -->
+**Actual result**
+
+<!-- For a wrong citation, include both page numbers. -->
 
 **Setup**
 
-<!-- Operating system, browser, install method, and search mode or model if relevant. -->
+<!-- OS, browser, install method and search mode or model. -->

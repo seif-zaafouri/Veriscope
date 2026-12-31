@@ -1,53 +1,40 @@
-# A bounded comparison workflow
+# Compare two models with a table budget
 
-When a paper quotes a lower error, is the evaluation split identical?
-Run from the repository root with Python 3.12 and the two pinned PDFs from
-the [table audit](../extraction/README.md).
+**One table misses EGNN. Two tables reveal different splits.** The first result is DimeNet++ page 4. EGNN page 8 contains both models.
 
-    python -m pip install -r experiments/requirements-agent.txt
-    python -m experiments.agent ../assets/atoms audit EGNN DimeNet++ --pause
-    python -m experiments.agent ../assets/atoms audit --resume
-    python -m experiments.agent ../assets/atoms scores EGNN DimeNet++ --goal reported
-    python -m experiments.agent ../assets/atoms limited EGNN DimeNet++ --tables 1
+| Request | Outcome |
+| --- | --- |
+| Compare reported U₀ errors | DimeNet++ has the lower value, 6 vs 11 meV. |
+| Require matching splits | The caption rules out a direct comparison. |
+| Missing model or unknown split | The workflow withholds a verdict. |
 
-Use a fresh ID per run. SQLite checkpoints live in ~/.papertrace-sessions.sqlite
-unless --db selects another trusted local file. Reuse the same database and
-model on resume. Pause stops before extraction. Resuming without --pause
-continues until completion. Keep checkpoints private because they include
-source text. Use one writer per session.
+## Run the comparison
 
-## What changes the decision?
+Use the two [verified PDFs](../extraction/README.md). The workflow ranks 22 pages with two BM25 searches. The budget limits table extraction, not PDF loading.
 
-LangGraph runs two BM25 searches concurrently over 22 pages already decoded
-serially by PDFium. It fuses the rankings and selects an unvisited page with
-a supported reader. Only two pages have readers. The table budget limits
-extraction, not ingestion. Each observation retains its row, header, caption,
-page and digest. A and B refer to the requested left and right architectures.
+```sh
+python -m pip install -r experiments/requirements-agent.txt
+python -m experiments.agent ../assets/atoms audit EGNN DimeNet++ --pause
+python -m experiments.agent ../assets/atoms audit --resume
+python -m experiments.agent ../assets/atoms scores EGNN DimeNet++ --goal reported
+python -m experiments.agent ../assets/atoms limited EGNN DimeNet++ --tables 1
+```
 
-On the pinned PDFs the first table is DimeNet++ page 4. It omits EGNN.
-With one table the workflow abstains. With two it adds partition terms to
-both queries and finds EGNN page 8. Only one supported page remains at
-this step, so this example cannot establish a gain from reformulation.
+- Use a new session ID per run. Pause stops before extraction.
+- Resume with the same database and model. Use one writer per session.
+- Checkpoints contain source text. Keep `~/.papertrace-sessions.sqlite` private or specify `--db`.
 
-- For reported U0 MAE the lower entry is B (6 versus 11 meV).
-- For matched splits the caption contradicts comparability. The lower
-  reported value is still displayed. Equality of protocols is never inferred.
-- For an absent model or unverified split the workflow abstains.
-  Comparisons are confined to a shared table.
+## Optional model review
 
-## Optional condition review
+Append `--ollama MODEL --calls 1`. Use the same model on resume. Up to two calls are allowed. Failures count, and an interrupted call may repeat.
 
-Append --ollama MODEL --calls 1 to enable one structured review. The limit
-is two calls. Use --ollama MODEL again on resume. Failed requests consume
-the call allowance. The provider checks quotes, and its proposals are
-reported separately. It cannot change the verdict. No model is needed to
-run the graph. Routing is rule-based. Live Ollama inference remains untested.
-Checkpoints are taken between graph steps. A crash during an external call
-can cause it to be repeated on recovery.
+Quotes appear separately and cannot change the verdict. Live Ollama review was not tested here.
 
 ## Tests
 
-    python -m unittest discover
-    QM9_PDFS=../assets/atoms python -m unittest experiments.extraction.check experiments.agent.check
+```sh
+python -m unittest discover
+QM9_PDFS=../assets/atoms python -m unittest experiments.extraction.check experiments.agent.check
+```
 
-On PowerShell set $env:QM9_PDFS="../assets/atoms" before the second command.
+In PowerShell set `$env:QM9_PDFS="../assets/atoms"` before the PDF checks.

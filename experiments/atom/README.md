@@ -1,13 +1,6 @@
-# Does retrieval preserve both sides of a comparison?
+# Finding both sources in short notes
 
-From the repository root run `python -m experiments.atom_eval`.
-Each row of passages.psv is an arXiv ID, model or dataset name, and a short
-paraphrase of part of the abstract. Each row of questions.psv holds required
-passage numbers, the question and the reference answer. Numbering starts at 1.
-Keep row order fixed. Only passage text and names are indexed.
-
-A hit requires **every** annotated passage in the first k results. IDs represent
-passages rather than pages. Python 3.12, scikit-learn 1.8.0, no learned reranker.
+Character search found every required note for **38 of 40 questions** within three results. At five results it covered all 40.
 
 | Method | One source @3 | Two sources @3 | All @3 | All @5 |
 |---|---:|---:|---:|---:|
@@ -16,33 +9,37 @@ passages rather than pages. Python 3.12, scikit-learn 1.8.0, no learned reranker
 | Weighted fusion |29/30|8/10|37/40|40/40|
 | BM25 (k1=1.2, b=0.75) |28/30|7/10|35/40|38/40|
 
-Fusion misses questions 11, 35 and 37 at k=3. On 35 the collision dataset
-is named in the first hit, but the GemNet evidence ranks fifth. A correct
-short answer can hide this gap. Increasing k adds context cost.
+A hit requires every annotated passage. On question 35 the first fusion result mentions the dataset, but the required GemNet evidence ranks fifth.
 
-## Paired generation experiment
+## Reproduce
 
-Run `python -m experiments.atom_eval --case 35 --mode fusion`. Compare
-`all` (full context) with `fusion` and `bm25` (top three). Send only the
-JSON to the same model in separate fresh sessions without browsing. Shuffle
-case order and record model version, settings, date, timing and raw responses.
-Cases 41–50 repeat ten questions after removing their supporting passage before
-indexing. UNKNOWN is relative to the supplied evidence. These controls are
-excluded from retrieval scores. No model outputs have been collected yet.
+```sh
+python -m experiments.atom_eval
+python -m experiments.atom_eval --case 35 --mode fusion
+```
 
-Save one JSON object per mode keyed by case numbers "1" through "50".
-Each value has the form `{"answer":"text","citations":[1,2]}`.
-Run `python -m experiments.atom_eval --mode fusion --score responses.json`.
-Correct and over_abstained count exact answers and UNKNOWN on the first 40.
-Grounded requires the correct answer and the exact visible gold citation set.
-Abstained counts UNKNOWN on the last ten. Inspect synonyms, alternate evidence
-and formatting errors manually. Citation matching does not check entailment.
+[Passages](passages.psv) use one-based row IDs. Keep their order fixed. The index sees only names and text. [Questions](questions.psv) include the expected IDs and answers.
 
-This development set uses related papers, repeated facts and manually written
-questions. Performance on full PDFs, new paper families and calibrated risk
-remains open. Keep this set out of final validation.
+These are development notes from related abstracts. [Full PDF results](semantic.md) differ.
 
-## Sources (abstracts in passage order)
+<details>
+<summary>Optional generation protocol</summary>
+
+1. Compare `all` with `fusion` and `bm25` using the same model in fresh sessions. Send only the JSON.
+2. Shuffle case order. Record settings, timing, date and raw output.
+3. Save one JSON object per mode. Use keys `"1"` through `"50"` and values like `{"answer":"text","citations":[1,2]}`.
+
+```sh
+python -m experiments.atom_eval --mode fusion --score responses.json
+```
+
+- Cases 1–40 score exact answers and citation sets. Check paraphrases manually.
+- Cases 41–50 remove the supporting note before indexing. The expected response is `UNKNOWN`.
+
+</details>
+
+<details>
+<summary>Source abstracts in passage order</summary>
 
 - [SchNet: A continuous-filter convolutional neural network for modeling quantum interactions](https://arxiv.org/abs/1706.08566)
 - [Equivariant message passing for the prediction of tensorial properties and molecular spectra](https://arxiv.org/abs/2102.03150)
@@ -59,3 +56,5 @@ remains open. Keep this set out of final validation.
 - [The Open Catalyst 2022 (OC22) Dataset and Challenges for Oxide Electrocatalysts](https://arxiv.org/abs/2206.08917)
 - [A Universal Graph Deep Learning Interatomic Potential for the Periodic Table](https://arxiv.org/abs/2202.02450)
 - [A foundation model for atomistic materials chemistry](https://arxiv.org/abs/2401.00096)
+
+</details>
