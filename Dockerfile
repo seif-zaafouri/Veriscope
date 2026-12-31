@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 COPY requirements.txt .
 COPY experiments/requirements-extraction.txt experiments/
 RUN pip install --no-cache-dir -r requirements.txt
-COPY reviewer.py telemetry.py operations.py app.py chat.py claims.py nli.py repair.py research.py workspace.py inference.py workspace.js index.html ./
+COPY catalog.py jobs.py imports_api.py reviewer.py telemetry.py operations.py app.py chat.py claims.py nli.py repair.py research.py workspace.py inference.py workspace.js index.html ./
 COPY experiments/ experiments/
 ENV HOME=/home/reader
 RUN mkdir -p /home/reader /app/papers && chown 10001:10001 /home/reader /app/papers

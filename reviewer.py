@@ -1,6 +1,7 @@
 """Ollama chooses the next action. Only checked statements can leave the loop."""
 
 import json
+import os
 from typing import Annotated
 
 import httpx
@@ -73,7 +74,7 @@ Use one tool call per turn. You have eight calls including export."""
 
 def call_model(messages):
     response = httpx.post(
-        chat.ENDPOINTS["ollama"],
+        os.getenv("PAPERTRACE_REVIEW_URL", chat.ENDPOINTS["ollama"]),
         json={
             "model": chat.providers()["ollama"],
             "messages": messages,

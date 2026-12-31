@@ -212,6 +212,19 @@ def add_document(name, content):
 
 @app.post("/library", status_code=201)
 async def upload(request: Request, file: str = Query(max_length=150)):
+    return await receive_pdf(request, file, add_document)
+
+
+if os.getenv("PAPERTRACE_BROKER"):
+    import imports_api
+    app.include_router(imports_api.router)
+
+    @app.post("/imports", status_code=202)
+    async def enqueue(request: Request, file: str = Query(max_length=150)):
+        return await receive_pdf(request, file, imports_api.submit)
+
+
+async def receive_pdf(request, file, handler):
     if request.headers.get("content-type") != "application/pdf":
         raise HTTPException(415, "PDF requis.")
     if not re.fullmatch(r"[\w(][\w .()+,\-]*\.pdf", file):
@@ -219,18 +232,16 @@ async def upload(request: Request, file: str = Query(max_length=150)):
     if not import_slots.acquire(blocking=False):
         raise HTTPException(429, "Deux imports sont déjà en cours.", headers={"Retry-After":"3"})
     try:
-        return await receive_pdf(request,file)
+        content = bytearray()
+        async for part in request.stream():
+            if len(content) + len(part) > MAX_BYTES:
+                raise HTTPException(413, "Maximum 24 Mo.")
+            content.extend(part)
+        if not content.startswith(b"%PDF-"):
+            raise HTTPException(422, "PDF requis.")
+        return await run_in_threadpool(handler, file, bytes(content))
     finally:
         import_slots.release()
-
-
-async def receive_pdf(request, file):
-    content = bytearray()
-    async for part in request.stream():
-        if len(content) + len(part) > MAX_BYTES:
-            raise HTTPException(413, "Maximum 24 Mo.")
-        content.extend(part)
-    return await run_in_threadpool(add_document, file, bytes(content))
 
 
 @app.get("/page")
@@ -320,9 +331,14 @@ class ReviewRequest(reviewer.Arguments):
 
 
 @app.post("/review")
-def review_document(body: ReviewRequest):
+def review_document(body: ReviewRequest, corpus: Literal["local", "imports"] = "local"):
     snapshot = index
     review = reviewer.Review(lambda q: snapshot.search(q,"bm25",3), claims.load_page)
+    if corpus == "imports":
+        if not os.getenv("PAPERTRACE_BROKER"):
+            raise HTTPException(409, "Shared imports are disabled.")
+        import catalog
+        review = reviewer.Review(catalog.search, catalog.load_page)
     try:
         return reviewer.run(body.question, review)
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
