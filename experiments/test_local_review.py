@@ -119,3 +119,18 @@ class LocalReviewTests(TestCase):
         self.assertEqual(model.call_count, 8)
         self.assertIsNone(row["retry_reason"])
         self.assertEqual(row["status"], "incomplete")
+
+    def test_model_selection_is_shared_by_all_three_paths(self):
+        index = Index([("1", 1, corpus[1])])
+        with (
+            patch.dict("os.environ", PAPERTRACE_MODEL="qwen2.5:7b"),
+            patch("chat.generate", return_value=["UNKNOWN"]) as generate,
+            patch("reviewer.httpx.post") as post,
+        ):
+            post.return_value.json.return_value = call("export_report", checks=[])
+            for method in METHODS:
+                measure(method, cases[0], index)
+            self.assertEqual(
+                [c.args[1] for c in generate.call_args_list], ["qwen2.5:7b"] * 2
+            )
+            self.assertEqual(post.call_args.kwargs["json"]["model"], "qwen2.5:7b")

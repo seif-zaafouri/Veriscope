@@ -107,3 +107,25 @@ call, within the same eight turns. The model still has to choose which
 verified IDs to export. A second invalid turn remains incomplete.
 Inspect retry_reason, searches and verdicts alongside the final citations
 and token count. The other two methods and the default run stay unchanged.
+
+### Model size and tool use
+
+In a local three-case check with Qwen2.5 3B, the tool path finished
+zero cases both with and without the reminder. Total reported tokens
+rose from 6,767 to 12,127. On case 1 the model verified evidence twice
+without exporting it. On case 35 it issued the same search three times.
+These are debugging observations from a single pair of runs.
+
+To change only the model, leave the reminder off in both runs. Load
+each model before timing it and keep the same Ollama context settings.
+
+    ollama pull qwen2.5:7b
+    ollama run qwen2.5:3b "Hello"
+    python -m experiments.local_review --smoke --model qwen2.5:3b --output local-review-3b.jsonl
+    ollama stop qwen2.5:3b
+    ollama run qwen2.5:7b "Hello"
+    python -m experiments.local_review --smoke --model qwen2.5:7b --output local-review-7b.jsonl
+
+Check the model tag and digest in each output. Compare completed
+reports, cited IDs and withheld cases before comparing speed. With
+three observations per method the nearest-rank p95 is just the maximum.

@@ -18,7 +18,7 @@ from app import Index
 from experiments.atom_eval import cases, corpus
 
 METHODS = ("bm25", "graph", "tools")
-MODEL = "qwen2.5:3b"
+MODELS = ("qwen2.5:3b", "qwen2.5:7b")
 
 
 def measure(method, case, index, *, retry_protocol=False):
@@ -59,12 +59,13 @@ def measure(method, case, index, *, retry_protocol=False):
             invalid_calls=delta("invalid_calls"),
         )
     else:
+        model = chat.providers()["ollama"]
         request = chat.Request(provider="ollama", question=case.question)
         if method == "graph":
             state = research.run(index, case.question, limit=3)
-            stream = research.events(state, request, MODEL)
+            stream = research.events(state, request, model)
         else:
-            stream = chat.stream(request, MODEL, index.search(case.question, "bm25", 3))
+            stream = chat.stream(request, model, index.search(case.question, "bm25", 3))
         # The atom fixture consists of abstract notes. Only the page reader changes.
         with patch.object(claims, "load_page", page):
             events = [json.loads(line) for line in stream]
@@ -129,9 +130,10 @@ def main():
         action="store_true",
         help="Allow one correction for zero or multiple tool calls within eight turns",
     )
+    parser.add_argument("--model", choices=MODELS, default=MODELS[0])
     parser.add_argument("--output", type=Path, default=Path("local-review.jsonl"))
     args = parser.parse_args()
-    os.environ["PAPERTRACE_MODEL"] = MODEL
+    os.environ["PAPERTRACE_MODEL"] = args.model
     os.environ["PAPERTRACE_REVIEW_URL"] = chat.ENDPOINTS["ollama"]
     for key in (
         "PAPERTRACE_TRACE",
@@ -146,10 +148,10 @@ def main():
         )
         response.raise_for_status()
         digest = next(
-            m["digest"] for m in response.json()["models"] if m["name"] == MODEL
+            m["digest"] for m in response.json()["models"] if m["name"] == args.model
         )
     except (httpx.HTTPError, StopIteration):
-        parser.error(f"Start Ollama locally and run ollama pull {MODEL}")
+        parser.error(f"Start Ollama locally and run ollama pull {args.model}")
     records = []
     ids = [1, 35, 41] if args.smoke else range(1, len(cases) + 1)
     with args.output.open("x", encoding="utf-8") as out:
@@ -172,6 +174,7 @@ def main():
                     required=case.required,
                     reference=case.answer,
                     model=digest,
+                    model_tag=args.model,
                 )
                 records.append(row)
                 print(json.dumps(row, ensure_ascii=False), file=out, flush=True)
