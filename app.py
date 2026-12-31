@@ -31,7 +31,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).parent
-app = FastAPI(title="PaperTrace")
+app = FastAPI(title="Veriscope")
 app.include_router(workspace.router)
 app.add_middleware(Measure)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])

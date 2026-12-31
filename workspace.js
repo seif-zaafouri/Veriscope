@@ -38,7 +38,7 @@ function select(mode) {
   el('kinds').hidden = compare || mode === 'library'
   document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===mode))
   el('q').disabled = el('question').hidden = compare
-  el('method').hidden = el('ask').hidden = mode !== 'search'
+  el('method').hidden = el('review').hidden = el('ask').hidden = mode !== 'search'
   el('locate').hidden = el('paper').hidden = mode !== 'tables'
   el('tablepage').disabled = mode !== 'tables'
   locatePage()
@@ -54,7 +54,7 @@ function select(mode) {
   el('ask').disabled = false
   const missing = !library?.files.length
   const unavailable = compare && !library?.comparison
-  el('go').disabled = el('ask').disabled = missing || unavailable
+  el('go').disabled = el('review').disabled = el('ask').disabled = missing || unavailable
   el('note').textContent = unavailable ? 'Installe les deux articles QM9 avec python -m experiments.tables.demo puis redémarre le serveur.' :
     missing ? 'Importe un PDF dans la bibliothèque.' : ''
 }
@@ -111,6 +111,8 @@ el('form').onsubmit = async event => {
   event.preventDefault()
   cancelChat()
   const id = ++sequence
+  el('review').disabled = false
+  if (event.submitter === el('review')) return reviewQuestion(id)
   const synthesize = event.submitter === el('ask')
   if (tab === 'search' && (el('multi').checked || synthesize)) return ask(id,synthesize)
   const params = new URLSearchParams({q:el('q').value})
@@ -257,7 +259,7 @@ el('export').onclick = () => {
   const text = ['# ' + el('title').textContent, out.innerText, tab==='tables' ? el('selection').innerText : '', tab==='search' ? el('dialog').innerText : '', '## Notes', notes.value].join('\n\n')
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([text], {type:'text/markdown'}))
-  link.download = 'PaperTrace.md'
+  link.download = 'Veriscope.md'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 3000)
 }
@@ -698,4 +700,47 @@ function checkForm(parent, cell) {
     finally {field.readOnly = submit.disabled = false}
   }
   field.oninput = () => result.replaceChildren()
+}
+
+async function reviewQuestion(id) {
+  const button = el('review')
+  button.disabled = true
+  const note = el('note')
+  note.textContent = 'Vérification des sources avec Ollama…'
+  out.replaceChildren()
+  try {
+    const response = await fetch('/review', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({question: el('q').value.trim()})
+    })
+    if (id !== sequence) return
+    if (!response.ok) {
+      note.textContent = response.status === 502
+        ? 'Vérifie qu’Ollama est lancé et que le modèle accepte les appels d’outils.'
+        : 'Vérification indisponible.'
+      return
+    }
+    const report = await response.json()
+    if (id !== sequence) return
+    note.textContent = report.checks.length
+      ? 'Ouvre les pages citées pour contrôler les résultats.'
+      : 'Aucune affirmation vérifiée à présenter. Essaie une question plus précise.'
+    for (const check of report.checks) {
+      const card = add(out, 'article')
+      add(card, 'p', check.statement)
+      source(card, check.file, check.page, check.file)
+    }
+    for (const pair of report.comparisons || []) {
+      const card = add(out, 'article')
+      add(card, 'p', pair.reason)
+      for (const cell of [pair.left, pair.right]) {
+        source(card, cell.file, cell.page, cell.model+' · '+cell.value+' '+cell.unit)
+      }
+    }
+    detail(out, 'Outils utilisés', report.steps.join('\n') || 'Aucun appel')
+  } catch {
+    if (id === sequence) note.textContent = 'Le serveur local ne répond pas.'
+  } finally {
+    if (id === sequence) button.disabled = false
+  }
 }
