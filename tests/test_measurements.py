@@ -8,6 +8,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from veriscope.api import app
+from veriscope import documents
 from veriscope.api import workspace
 from veriscope.tables.index import Paper, Table
 from veriscope.tables.measurements import compare, read_cells
@@ -47,7 +48,7 @@ class MeasurementTests(TestCase):
 
     def test_server_checks_source(self):
         index = Paper({3:"\n".join([self.table.caption,*self.lines])})
-        with TemporaryDirectory() as tmp, patch.object(workspace,"folder",Path(tmp)), \
+        with TemporaryDirectory() as tmp, patch.object(documents,"folder",Path(tmp)), \
                 patch.object(workspace,"table_index",return_value=index):
             (Path(tmp)/"a.pdf").touch()
             client = TestClient(app.app)
@@ -64,9 +65,9 @@ class MeasurementTests(TestCase):
             self.assertEqual(post().status_code,422)
             self.assertEqual(client.get("/tables?file=a.pdf&page=0").status_code,422)
 
-    @skipUnless(os.getenv("PAPERTRACE_TABLE_PDFS"), "set PAPERTRACE_TABLE_PDFS")
+    @skipUnless(os.getenv("VERISCOPE_TABLE_PDFS"), "set VERISCOPE_TABLE_PDFS")
     def test_oc20_validation_and_test(self):
-        with patch.object(workspace,"folder",Path(os.environ["PAPERTRACE_TABLE_PDFS"])):
+        with patch.object(documents,"folder",Path(os.environ["VERISCOPE_TABLE_PDFS"])):
             data = TestClient(app.app).get("/tables?file=2204.02782.pdf&page=8").json()
             sets = [c for t in data["tables"] for c in t["measurements"]
                     if c["model"]=="SchNet" and c["target"]=="Energy"]

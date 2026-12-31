@@ -30,9 +30,9 @@ A real answer can faithfully quote a paper and still miss the question.
 
     python -m experiments.fetch_assets ../assets --tables
     python -m experiments.claim_eval ../assets/atoms
-    python -m unittest test_claims
+    python -m unittest tests.test_claims
 
-Set PAPERTRACE_TABLE_PDFS to the PDF folder for the optional source-level
+Set VERISCOPE_TABLE_PDFS to the PDF folder for the optional source-level
 test. See [all inputs and verdicts](claim_results.jsonl). Tests also cover
 negation, conflicting values, citation scope, both streaming routes,
 unit conversion, missing references and shared citations.

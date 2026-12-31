@@ -22,7 +22,7 @@ class HybridTests(TestCase):
         self.assertEqual(Retrieval([]).rank("missing", "hybrid"), [])
 
     def test_missing_encoder_does_not_fall_back_silently(self):
-        with patch.dict(os.environ, PAPERTRACE_MODELS=""):
+        with patch.dict(os.environ, VERISCOPE_MODELS=""):
             self.assertEqual(self.client.get("/search?q=test&mode=hybrid").status_code, 503)
 
     def test_synthesis_uses_ranking(self):
@@ -31,7 +31,7 @@ class HybridTests(TestCase):
             self.assertEqual(answer.call_args.args[1][0]["file"], "b")
 
     def test_cache_and_rerank(self):
-        with patch.dict(os.environ, PAPERTRACE_VECTOR_URL=""), patch("veriscope.retrieval.index.model") as load:
+        with patch.dict(os.environ, VERISCOPE_VECTOR_URL=""), patch("veriscope.retrieval.index.model") as load:
             encoder = load.return_value
             encoder.embed.side_effect = [np.array([[1,0],[0,1]]), np.array([[0,1]]), np.array([[0,1]])]
             encoder.rerank.return_value = [1,0]
@@ -40,7 +40,7 @@ class HybridTests(TestCase):
             self.assertEqual(r.rank("a", "rerank"), [1,0])
             self.assertEqual(encoder.embed.call_count, 3)
 
-    @skipUnless(os.getenv("PAPERTRACE_MODELS"), "requires both model bundles")
+    @skipUnless(os.getenv("VERISCOPE_MODELS"), "requires both model bundles")
     def test_real_models(self):
         for mode in ("hybrid", "rerank", "specter_hybrid", "specter_rerank"):
             hits = self.index.search("protein energy", mode)

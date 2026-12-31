@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from veriscope.api import app
+from veriscope import documents
 from veriscope.api import workspace
 
 
@@ -17,7 +18,7 @@ class WorkspaceTests(TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
-        self.enterContext(patch.object(workspace, "folder", self.folder))
+        self.enterContext(patch.object(documents, "folder", self.folder))
 
     def test_file_allowlist(self):
         (self.folder / "a.pdf").write_bytes(b"%PDF")
@@ -44,7 +45,7 @@ class WorkspaceTests(TestCase):
         engine = create_engine("sqlite:///" + str(self.folder / "audit.sqlite"))
         self.addCleanup(engine.dispose)
         self.enterContext(patch.object(workspace, "database", return_value=engine))
-        workspace.folder = Path(os.environ["QM9_PDFS"])
+        documents.folder = Path(os.environ["QM9_PDFS"])
         data = self.client.get("/tables", params=dict(file="2102.09844.pdf",q="QM9 EGNN DimeNet++ MAE")).json()
         self.assertEqual(data["tables"][0]["number"], "3")
         body = dict(left="EGNN", right="DimeNet++")
@@ -63,7 +64,7 @@ class LibraryImportTests(TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
-        self.enterContext(patch.object(workspace, "folder", self.folder))
+        self.enterContext(patch.object(documents, "folder", self.folder))
         self.enterContext(patch.object(app, "index", app.Index([])))
         self.enterContext(patch.object(app, "warnings", []))
         self.client = TestClient(app.app)

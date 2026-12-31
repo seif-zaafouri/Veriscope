@@ -4,14 +4,15 @@ from collections import Counter, deque
 from contextlib import contextmanager, nullcontext
 from functools import lru_cache
 from math import ceil
-import os
 from threading import Lock
 from time import monotonic
+
+from veriscope.config import setting
 
 
 @lru_cache(maxsize=1)
 def client():
-    if os.getenv("PAPERTRACE_TRACE") == "langfuse":
+    if setting("TRACE") == "langfuse":
         from langfuse import get_client
 
         return get_client()

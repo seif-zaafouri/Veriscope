@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import sys
 
-from veriscope.verification.claims import load_page, verify
 from experiments.extraction.evaluate_cells import read, ROOT
 from experiments.fetch_assets import check
-from veriscope.api import workspace
+from veriscope import documents
+from veriscope.verification.claims import load_page, verify
 
 
 def evaluate():
@@ -20,7 +20,7 @@ def evaluate():
             manifest[Path(name).name] = digest
     for p in pages:
         file = p["paper"]+".pdf"
-        check(workspace.folder/file, manifest[file])
+        check(documents.folder/file, manifest[file])
         source = load_page(file, int(p["page"]), p["table"])
         row = gold[p["paper"]]
         for name,key in (("first","a"),("second","b")):
@@ -39,6 +39,6 @@ def evaluate():
 
 
 if __name__ == "__main__":
-    workspace.folder = Path(sys.argv[1])
+    documents.folder = Path(sys.argv[1])
     for result in evaluate():
         print(json.dumps(result,ensure_ascii=False))

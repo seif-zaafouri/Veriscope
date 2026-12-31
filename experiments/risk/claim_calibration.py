@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import sys
 
-from veriscope.verification import claims
-from veriscope.api import workspace
 from experiments.extraction.evaluate_cells import ROOT, read
 from experiments.fetch_assets import check
+from veriscope import documents
+from veriscope.verification import claims
 
 
 def examples():
@@ -21,7 +21,7 @@ def examples():
     for p in pages:
         paper = p["paper"]
         file = paper + ".pdf"
-        check(workspace.folder/file, hashes[file])
+        check(documents.folder/file, hashes[file])
         source = claims.load_page(file, int(p["page"]), p["table"])
         row = gold[paper]
         split = {"train":"fit", "calibration":"fit", "test":"select", "new":"test"}[p["split"]]
@@ -90,5 +90,5 @@ def evaluate(rows):
 
 
 if __name__ == "__main__":
-    workspace.folder = Path(sys.argv[1])
+    documents.folder = Path(sys.argv[1])
     print(json.dumps(evaluate(list(examples())), ensure_ascii=False, indent=2))

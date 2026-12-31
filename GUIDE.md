@@ -6,7 +6,7 @@ with links back to the original PDF pages. No key or LLM required.
 
 ## Windows PowerShell · Python 3.12
 
-Double-click Lancer.cmd with Python 3.12 installed, or follow the manual steps below.
+Double-click Start.cmd with Python 3.12 installed, or follow the manual steps below.
 The launcher offers to fetch the two papers for the optional demo.
 
 Run from the repository root. The third command downloads just the two
@@ -18,7 +18,7 @@ public papers and verifies their hashes. Skip it for personal PDF search.
     .\.venv\Scripts\python.exe -m uvicorn veriscope.api.app:app --host 127.0.0.1
 
 Open http://127.0.0.1:8000. Use trusted PDFs in papers/ or set
-PAPERTRACE_PAPERS before startup. Import trusted text PDFs in Bibliothèque (24 MiB, 300 pages per file).
+VERISCOPE_PAPERS before startup. Import trusted text PDFs in Library (24 MiB, 300 pages per file).
 Imports refresh the index automatically in the single-worker Python server.
 Restart after changing files outside the app. The Compose mount is read-only,
 so add files from the host and restart the web service in that setup.
@@ -27,10 +27,10 @@ before clearing site data. Blue overlays apply to the verified DimeNet++ vs
 EGNN comparison only.
 Keep the server on localhost. It serves the PDFs without authentication.
 
-1. In Recherche → Tableaux select 2102.09844.pdf and search for "QM9 DimeNet++ EGNN MAE".
+1. In Search → Tables select 2102.09844.pdf and search for "QM9 DimeNet++ EGNN MAE".
    Open the page link to inspect table 3. The parser uses text order and
    numeric blocks. Check column alignment in the original.
-2. In Comparaison choose EGNN and DimeNet++, U0, and two tables. The graph
+2. In Compare choose EGNN and DimeNet++, U0, and two tables. The graph
    finds 11 and 6 meV and flags different splits. Try a one-table budget
    to see abstention. Only these two pinned PDF layouts support this audit.
 3. Passages searches across files. Optional synthesis is separate from
@@ -39,7 +39,7 @@ Keep the server on localhost. It serves the PDFs without authentication.
 ## Storage and containers
 
 Measurements are upserted by SQLAlchemy into ~/.papertrace-evidence.sqlite
-by default. Set PAPERTRACE_DATABASE_URL to a PostgreSQL SQLAlchemy URL to
+by default. Set VERISCOPE_DATABASE_URL to a PostgreSQL SQLAlchemy URL to
 switch databases. The web graph is per-request. For checkpointed sessions
 use the [agent CLI](experiments/agent/README.md).
 
@@ -47,7 +47,7 @@ Alternatively, prepare papers/ on the host, set POSTGRES_PASSWORD in your
 shell, then run docker compose up --build. Compose runs a CPU web service
 on localhost:8000 with a read-only papers mount and a PostgreSQL 16 named
 volume. The default image has no model server. Use the Python setup above
-for local generation. Docker was not exercised in the development sandbox.
+for local generation.
 
 ## Hybrid retrieval
 
@@ -56,14 +56,14 @@ environment on an AVX2 CPU, run these PowerShell commands from the project root.
 
     python -m pip install -r requirements.txt
     python -m experiments.fetch_assets models --specter
-    $env:PAPERTRACE_MODELS = (Resolve-Path models).Path
+    $env:VERISCOPE_MODELS = (Resolve-Path models).Path
     python -m uvicorn veriscope.api.app:app --host 127.0.0.1
 
-Alternatively, launch Lancer.cmd after downloading the weights. The model
+Alternatively, launch Start.cmd after downloading the weights. The model
 files are pinned by SHA-256 and excluded from Git. Omit --specter for the
 smaller MiniLM bundle. No keys or hosted inference are involved. Use
-Recherche → Passages → Classement to switch methods. The choice also
-applies to Synthèse locale. The QM9 graph has its own table routing.
+Search → Passages → Ranking to switch methods. The choice also
+applies to local generation. The QM9 graph has its own table routing.
 
 The first neural query builds the selected index and can be slow on CPU.
 Later queries reuse vectors until a PDF import or restart. RRF combines
@@ -79,7 +79,7 @@ With the weights in ./models and POSTGRES_PASSWORD configured, run
     docker compose -f compose.yaml -f compose.vector.yaml up --build
 
 For an existing PostgreSQL installation, install the vector extension
-and set PAPERTRACE_VECTOR_URL to a postgresql+psycopg SQLAlchemy URL.
+and set VERISCOPE_VECTOR_URL to a postgresql+psycopg SQLAlchemy URL.
 The first query creates the extension if needed and stores normalized
 embeddings by encoder and ordered corpus digest. SQL performs exact cosine
 search. The table contains vectors and indices, no raw text. Older corpus
@@ -97,7 +97,7 @@ Compare word unigrams/bigrams and within-word character 3–5 grams. Fusion comb
 
 ## Optional generation
 
-Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set PAPERTRACE_MODEL to another installed local model before startup. Synthesis uses the selected retrieval method and sends the query and up to five excerpts to that local endpoint. The app checks citation numbers for validity. Check factual support yourself. Model output may be incorrect. No Ollama is needed for search.
+Run a local Ollama instance on port 11434 with qwen2.5:3b installed, or set VERISCOPE_MODEL to another installed local model before startup. Synthesis uses the selected retrieval method and sends the query and up to five excerpts to that local endpoint. The app checks citation numbers for validity. Check factual support yourself. Model output may be incorrect. No Ollama is needed for search.
 
 ## Evaluation
 
@@ -106,13 +106,13 @@ With the virtual environment activated, run python -m unittest and python -m exp
 ## Optional GGUF backend
 
 Install llama-cpp-python==0.3.16 separately (a C++ toolchain may be
-needed). Set PAPERTRACE_GGUF to a local ChatML-compatible GGUF file before
+needed). Set VERISCOPE_GGUF to a local ChatML-compatible GGUF file before
 launching. The workspace selects GGUF when configured. Otherwise it offers
 Ollama. The older /answer route still supports constrained excerpt selection.
 
 ## Inspect a pair of published measurements
 
-In **Recherche → Tableaux**, select a paper. Enter a few search terms
+In **Search → Tables**, select a paper. Enter a few search terms
 or a PDF page number to bypass ranking. In a supported table, choose
 the target and conditions. Select **Retenir** on a model, then choose
 a second value in that table or another paper. Selecting a third replaces
@@ -140,9 +140,9 @@ review. The original QM9 LangGraph audit is still separate.
 
 ## Multi-step research
 
-Choose **Recherche → Passages → Recherche approfondie**. Enter a complete
+Choose **Search → Passages → Multi-step search**. Enter a complete
 question, for instance "What does EGNN stand for?" with the QM9 demo PDFs.
-**Explorer** runs locally without a model or key. **Poser la question**
+**Explore** runs locally without a model or key. **Ask**
 adds at most one synthesis step after the evidence checks. Open
 **Voir le parcours** to inspect the actual query strings, retrieval methods,
 missing subjects and links between subjects and returned passages.
@@ -173,9 +173,9 @@ The original search, chat and QM9 comparison remain available.
 
 ## Verify a claim
 
-Go to Recherche → Tableaux, choose a PDF and open a result. Expand
-**Vérifier une affirmation** under the extracted values. Edit the example
-and press **Vérifier dans ce tableau**. The server reopens the selected
+Go to Search → Tables, choose a PDF and open a result. Expand
+**Check a claim** under the extracted values. Edit the example
+and press **Check table**. The server reopens the selected
 page. This works without a model, API key or remote inference.
 
 With PaiNN (2102.03150.pdf, PDF page 7, Table II), try these statements.
@@ -208,8 +208,8 @@ page validation also apply here. See [the contrastive test](experiments/claims.m
 
 ## Cited conversations
 
-In Recherche → Passages, choose a ranking method and model. Rechercher
-only retrieves passages. Poser la question streams a draft and opens the
+In Search → Passages, choose a ranking method and model. Search
+only retrieves passages. Ask streams a draft and opens the
 first source in the reader. Select a numbered citation to inspect its page.
 An answer needs at least one valid reference and no malformed brackets.
 This check cannot establish factual support. Rejected text is replaced by
@@ -233,9 +233,9 @@ can share. Never commit API keys or put them in frontend code.
 
 | Provider | Secret | Model |
 |---|---|---|
-| OpenAI | OPENAI_API_KEY | PAPERTRACE_OPENAI_MODEL |
-| Mistral | MISTRAL_API_KEY | PAPERTRACE_MISTRAL_MODEL |
-| Claude | ANTHROPIC_API_KEY | PAPERTRACE_ANTHROPIC_MODEL |
+| OpenAI | OPENAI_API_KEY | VERISCOPE_OPENAI_MODEL |
+| Mistral | MISTRAL_API_KEY | VERISCOPE_MISTRAL_MODEL |
+| Claude | ANTHROPIC_API_KEY | VERISCOPE_ANTHROPIC_MODEL |
 
 Choose a text model supporting streaming chat, or Messages for Claude.
 Only the server reads the API key. GET /providers
@@ -243,8 +243,8 @@ exposes available names and model IDs only. The standalone Docker setup
 does not forward these secrets. The optional rates below are USD per
 million input and output tokens for the selected model.
 
-    PAPERTRACE_OPENAI_INPUT_USD_PER_M
-    PAPERTRACE_OPENAI_OUTPUT_USD_PER_M
+    VERISCOPE_OPENAI_INPUT_USD_PER_M
+    VERISCOPE_OPENAI_OUTPUT_USD_PER_M
 
 Replace OPENAI with MISTRAL or ANTHROPIC for the other adapters. Each
 completed request with usage and rates displays a simple estimate. It
@@ -259,7 +259,7 @@ The response is newline-delimited JSON. Expect sources, draft deltas, usage
 when available, then done with citations, abstain or error. Treat draft text
 as provisional. The app does not store conversations in a server database.
 
-Run python -m experiments.chat_eval with PAPERTRACE_GGUF configured to
+Run python -m experiments.chat_eval with VERISCOPE_GGUF configured to
 check citation behavior on the first 12 atomistic questions. This uses
 short annotated notes, not PDF page numbers. See [results](experiments/chat_eval.md).
 
@@ -283,7 +283,7 @@ drafts, page IDs, latency and a review of every answer.
 ### Optional English paraphrase verification
 
     python -m experiments.nli.fetch ../models/nli
-    PAPERTRACE_NLI=../models/nli python -m uvicorn veriscope.api.app:app
+    VERISCOPE_NLI=../models/nli python -m uvicorn veriscope.api.app:app
 
 The server checks cited text locally with a quantized DeBERTa model when
 literal matching is inconclusive. The default installation keeps the
@@ -292,8 +292,8 @@ See [the paired replay and its limits](experiments/nli/README.md).
 
 ### Retry a local research answer
 
-Choose a local model, enable **Recherche approfondie** and check
-**Vérifier et réessayer une fois** before asking a question. The server
+Choose a local model, enable **Multi-step search** and check
+**Verify and retry once** before asking a question. The server
 holds the draft until every claim passes verification and citations cover
 the search tasks. The optional English NLI reader improves paraphrase
 handling. Without it, many paraphrases will be withheld.
@@ -310,11 +310,11 @@ See [the paired Qwen run](experiments/repair.md) for costs and failures.
 
 ## Evidence review
 
-Veriscope keeps the original PAPERTRACE_ environment variables so that
+Veriscope keeps the original VERISCOPE_ environment variables so that
 existing libraries, model paths and scripts still work.
 
 Start the local reader, install a tool-capable Ollama model and set
-PAPERTRACE_MODEL to its installed name before launching Uvicorn.
+VERISCOPE_MODEL to its installed name before launching Uvicorn.
 The default is qwen2.5:3b. Try the two demo PDFs with the same question
 on both routes. Run these examples in a POSIX shell.
 
@@ -333,7 +333,7 @@ Read the returned steps before interpreting an abstention. The model may
 have found insufficient evidence, produced a free-text answer, attempted
 parallel calls or exhausted its eight turns. The reader discards free text.
 A supported claim can still be irrelevant or incomplete.
-Run the scripted examples with `python -m unittest test_reviewer`.
+Run the scripted examples with `python -m unittest tests.test_reviewer`.
 They exercise the protocol with fixed model responses.
 
 ## Shared imports
@@ -361,7 +361,7 @@ the HTTP 202 response.
 The last command needs Ollama reachable from the web container at
 host.docker.internal on port 11434. A host service listening only on
 loopback may be unreachable from Docker. For a native web process use
-the default loopback address. The operator can set PAPERTRACE_REVIEW_URL
+the default loopback address. The operator can set VERISCOPE_REVIEW_URL
 to a trusted local Ollama chat endpoint.
 
 PostgreSQL temporarily holds the upload. Redis carries only its digest.
@@ -397,12 +397,12 @@ Reported and abstained count outcomes, not answer accuracy.
 
 For optional tracing, install `python -m pip install -r requirements-tracing.txt`
 in the native web environment. Configure LANGFUSE_BASE_URL,
-LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, then set PAPERTRACE_TRACE=langfuse
+LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, then set VERISCOPE_TRACE=langfuse
 and restart the web process. Choose a local Langfuse instance to keep
 telemetry on your machine. Each review creates one trace with model and
 tool spans. The application records timing, tool names, token counts and
 outcomes. It omits the question, page contents, arguments and error text.
 
-Run `python -m unittest test_telemetry` to inspect this contract with an
+Run `python -m unittest tests.test_telemetry` to inspect this contract with an
 in-memory exporter. Tests in test_catalog require TEST_PG_URL pointing
 to a disposable PostgreSQL database with pgvector.

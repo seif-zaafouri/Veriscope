@@ -19,7 +19,7 @@ In particular, it does not measure the hosted models. The first retrieved
 passage remains visible in the UI even when a draft is withheld.
 
 To reproduce, install the optional GGUF dependency from the README, set
-PAPERTRACE_GGUF to the local file and run python -m experiments.chat_eval.
+VERISCOPE_GGUF to the local file and run python -m experiments.chat_eval.
 
 A separate live browser check on the two QM9 PDFs exposed a counterexample.
 Asked what EGNN stands for, the model cited a bibliography fragment on

@@ -1,7 +1,9 @@
 """One gold page per query. Run with no arguments for a synthetic smoke test."""
 import json
 import sys
-from veriscope.api.app import Index, index
+
+from veriscope.api.app import index
+from veriscope.retrieval.library import Index
 
 demo = [
     ("TabPFN uses in-context learning for tabular prediction.", "TabPFN"),

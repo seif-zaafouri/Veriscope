@@ -1,16 +1,16 @@
 """Ollama chooses the next action. Only checked statements can leave the loop."""
 
 import json
-import os
 from typing import Annotated
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from veriscope.agents import chat
-from veriscope.verification import claims
-from veriscope.tables.measurements import compare
 from veriscope.agents.telemetry import observe, runs
+from veriscope.config import setting
+from veriscope.tables.measurements import compare
+from veriscope.verification import claims
 
 
 class Arguments(BaseModel):
@@ -74,7 +74,7 @@ Use one tool call per turn. You have eight calls including export."""
 
 def call_model(messages):
     response = httpx.post(
-        os.getenv("PAPERTRACE_REVIEW_URL", chat.ENDPOINTS["ollama"]),
+        setting("REVIEW_URL", chat.ENDPOINTS["ollama"]),
         json={
             "model": chat.providers()["ollama"],
             "messages": messages,

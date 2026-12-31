@@ -1,15 +1,15 @@
 """Compare evidence retrieval on notes and source retrieval on full papers."""
 import argparse
 from collections import defaultdict
-from veriscope.retrieval.index import BM25
 from pathlib import Path
 from time import perf_counter
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from veriscope.api.app import Index
 from experiments.atom_eval import cases, corpus, sources
+from veriscope.retrieval.index import BM25
+from veriscope.retrieval.library import Index
 from veriscope.retrieval.semantic import MiniLM, fuse
 
 

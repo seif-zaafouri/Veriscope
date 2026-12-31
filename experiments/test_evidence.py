@@ -1,7 +1,7 @@
 import unittest
 
-from veriscope.api.app import Index
 from experiments.evidence import documents, expand, measure, probes
+from veriscope.retrieval.library import Index
 
 
 class EvidenceTests(unittest.TestCase):

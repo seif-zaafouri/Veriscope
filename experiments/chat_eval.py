@@ -1,16 +1,16 @@
 """Smoke test on the first 12 single-source questions. IDs identify notes, not PDF pages."""
 import json
-import os
 from pathlib import Path
 
-from veriscope.api.app import Index
-from veriscope.agents.chat import Request, stream
 from experiments.atom_eval import corpus, cases
+from veriscope.agents.chat import Request, stream
+from veriscope.config import required
+from veriscope.retrieval.library import Index
 
 
 def run():
-    if not Path(os.environ["PAPERTRACE_GGUF"]).is_file():
-        raise ValueError("Set PAPERTRACE_GGUF to a ChatML model")
+    if not Path(required("GGUF")).is_file():
+        raise ValueError("Set VERISCOPE_GGUF to a ChatML model")
     index = Index((str(i), 1, text) for i, text in corpus.items())
     for case in cases[:12]:
         hits = index.search(case.question, "bm25", 3)

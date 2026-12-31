@@ -3,7 +3,6 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from hashlib import sha256
 from math import log1p
-import os
 from pathlib import Path
 import re
 from threading import Lock
@@ -11,6 +10,7 @@ from threading import Lock
 import numpy as np
 from sqlalchemy import create_engine, text
 
+from veriscope.config import setting
 from veriscope.retrieval.semantic import MiniLM, fuse
 
 
@@ -49,7 +49,7 @@ class Unavailable(Exception):
 
 
 def configured():
-    root = os.getenv("PAPERTRACE_MODELS")
+    root = setting("MODELS")
     if not root:
         return []
     return [key for key in ("sentence-transformers", "cross-encoder", "specter")
@@ -59,7 +59,7 @@ def configured():
 @lru_cache(maxsize=3)
 def model(root, name):
     if name not in configured():
-        raise Unavailable("Missing model. Check PAPERTRACE_MODELS.")
+        raise Unavailable("Missing model. Check VERISCOPE_MODELS.")
     try:
         return MiniLM(Path(root)/name, 256 if name == "sentence-transformers" else 512,
                       cls=name == "specter")
@@ -106,8 +106,8 @@ class Retrieval:
         self.lock = Lock()
 
     def dense(self, query, name):
-        encoder = model(os.getenv("PAPERTRACE_MODELS"), name)
-        url = os.getenv("PAPERTRACE_VECTOR_URL")
+        encoder = model(setting("MODELS"), name)
+        url = setting("VECTOR_URL")
         with self.lock:
             if name not in self.vectors:
                 self.vectors[name] = (PgVectors(url, encoder, name, self.docs) if url
@@ -128,6 +128,6 @@ class Retrieval:
             return ids
         ranked = fuse(self.bm25.search(query), ids)
         if mode.endswith("rerank"):
-            cross = model(os.getenv("PAPERTRACE_MODELS"), "cross-encoder")
+            cross = model(setting("MODELS"), "cross-encoder")
             return cross.rerank(query, self.docs, ranked[:20]) + ranked[20:]
         return ranked

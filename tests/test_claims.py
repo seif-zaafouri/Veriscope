@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from veriscope.api import app
 from veriscope.verification import claims
-from veriscope.api import workspace
+from veriscope import documents
 from veriscope.tables.measurements import Cell
 
 
@@ -82,9 +82,9 @@ class ClaimTests(TestCase):
         self.assertEqual(self.client.post("/verify",json=body).status_code,404)
         self.assertEqual(self.client.post("/verify",json=dict(body, cells=[])).status_code,422)
 
-    @skipUnless(os.getenv("PAPERTRACE_TABLE_PDFS"), "set PAPERTRACE_TABLE_PDFS")
+    @skipUnless(os.getenv("VERISCOPE_TABLE_PDFS"), "set VERISCOPE_TABLE_PDFS")
     def test_real_paper(self):
-        with patch.object(workspace,"folder",Path(os.environ["PAPERTRACE_TABLE_PDFS"])):
+        with patch.object(documents,"folder",Path(os.environ["VERISCOPE_TABLE_PDFS"])):
             body = dict(file="2102.03150.pdf",page=7,table="II",text="PaiNN reports 5.85 meV on QM9 U0")
             self.assertEqual(self.client.post("/verify",json=body).json()["status"],"supported")
             wrong = self.client.post("/verify",json=dict(body,table="XX"))

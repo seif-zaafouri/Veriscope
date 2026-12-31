@@ -45,7 +45,7 @@ previous worker before starting the next one.
 
 In a second terminal, run the producer. Repeat with concurrency 2 and 4.
 
-    docker compose -p vsbench -f compose.yaml -f compose.imports.yaml run --rm worker python -m experiments.import_bench --disposable
+    docker compose -p vsbench -f compose.yaml -f compose.imports.yaml run --rm -v ./experiments:/app/experiments:ro worker python -m experiments.import_bench --disposable
 
 ## What happens if the worker is offline?
 

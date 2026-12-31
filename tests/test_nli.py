@@ -7,7 +7,7 @@ from veriscope.verification import claims
 from veriscope.verification import nli
 
 
-@patch.dict(os.environ, PAPERTRACE_NLI="model")
+@patch.dict(os.environ, VERISCOPE_NLI="model")
 class SemanticChecks(TestCase):
     def setUp(self):
         self.page = claims.Page("test.pdf", 1, "The network can predict tensorial properties.", [])

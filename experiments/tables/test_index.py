@@ -1,6 +1,7 @@
 from unittest import TestCase
 
 from .benchmark import papers
+
 from veriscope.tables.index import Paper, extract
 
 

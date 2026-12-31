@@ -3,7 +3,7 @@ services:
     image: pgvector/pgvector:pg16
   web:
     environment:
-      PAPERTRACE_MODELS: /models
-      PAPERTRACE_VECTOR_URL: postgresql+psycopg://papertrace@db/papertrace
+      VERISCOPE_MODELS: /models
+      VERISCOPE_VECTOR_URL: postgresql+psycopg://papertrace@db/papertrace
     volumes:
       - ./models:/models:ro

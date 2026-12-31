@@ -15,7 +15,7 @@ class ChatTests(TestCase):
         self.client = TestClient(app.app)
         index = app.Index([("paper.pdf", 7, "SchNet uses continuous filters")])
         self.enterContext(patch.object(app, "index", index))
-        self.enterContext(patch.dict(os.environ, OPENAI_API_KEY="test-key", PAPERTRACE_OPENAI_MODEL="demo"))
+        self.enterContext(patch.dict(os.environ, OPENAI_API_KEY="test-key", VERISCOPE_OPENAI_MODEL="demo"))
         self.body = dict(question="SchNet filters?", provider="openai", allow_external=True)
 
     def ask(self, **fields):
@@ -77,7 +77,7 @@ class ChatTests(TestCase):
             return httpx.Response(200,text='data: {"choices":[{"delta":{"content":"yes [1]"}}],"usage":{"prompt_tokens":20,"completion_tokens":5}}\n\ndata: [DONE]\n')
         client = httpx.Client(transport=httpx.MockTransport(send))
         with patch("veriscope.agents.chat.httpx.Client", return_value=client), patch.dict(os.environ,
-              PAPERTRACE_OPENAI_INPUT_USD_PER_M="2",PAPERTRACE_OPENAI_OUTPUT_USD_PER_M="4"):
+              VERISCOPE_OPENAI_INPUT_USD_PER_M="2",VERISCOPE_OPENAI_OUTPUT_USD_PER_M="4"):
             data = self.events()
         self.assertEqual(len(seen),2)
         self.assertEqual(data[-2]["usd"],0.00006)

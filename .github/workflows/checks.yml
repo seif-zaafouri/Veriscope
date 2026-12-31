@@ -34,24 +34,13 @@ jobs:
         env:
           POSTGRES_PASSWORD: ephemeral
       - run: docker build -t veriscope:ci .
-      - name: Smoke test container
-        run: |
-          docker run -d --name reader -p 127.0.0.1:8000:8000 veriscope:ci
-          trap 'docker logs reader; docker rm -f reader' EXIT
-          for attempt in {1..30}; do
-            if curl -fs --max-time 3 http://127.0.0.1:8000/status > status.json; then
-              python -c 'import json; assert json.load(open("status.json"))["chunks"] == 0'
-              exit 0
-            fi
-            sleep 2
-          done
-          exit 1
       - name: Check PDF import, search and notes on desktop and mobile
         run: |
           python -m pip install playwright
-          docker run -d --name preview -p 127.0.0.1:8000:8000 veriscope:ci
-          trap 'docker logs preview; docker rm -f preview' EXIT
-          curl --retry 12 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8000/status
+          docker run -d --name reader -p 127.0.0.1:8000:8000 veriscope:ci
+          trap 'docker logs reader; docker rm -f reader' EXIT
+          curl --retry 15 --retry-all-errors --retry-delay 2 --max-time 3 -fsS http://127.0.0.1:8000/status -o status.json
+          python -c 'import json; assert json.load(open("status.json"))["chunks"] == 0'
           python tests/reader_browser.py
       - uses: actions/upload-artifact@v4
         if: always()

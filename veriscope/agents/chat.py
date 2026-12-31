@@ -10,6 +10,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 from veriscope.agents import inference
+from veriscope.config import required, setting
 from veriscope.verification import claims
 
 ENDPOINTS = {
@@ -40,11 +41,11 @@ class Request(BaseModel):
 
 
 def providers():
-    models = {"ollama": os.getenv("PAPERTRACE_MODEL", "qwen2.5:3b")}
-    if os.getenv("PAPERTRACE_GGUF"):
+    models = {"ollama": setting("MODEL", "qwen2.5:3b")}
+    if setting("GGUF"):
         models["gguf"] = "GGUF"
     for name in sorted(REMOTE):
-        model = os.getenv(f"PAPERTRACE_{name.upper()}_MODEL")
+        model = setting(f"{name.upper()}_MODEL")
         if model and os.getenv(name.upper()+"_API_KEY"):
             models[name] = model
     return models
@@ -122,7 +123,7 @@ def decode(lines, name, usage):
 def generate(name, model, question, usage):
     if name == "gguf":
         with inference.lock:
-            llm = inference.load(os.environ["PAPERTRACE_GGUF"])
+            llm = inference.load(required("GGUF"))
             messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
             for part in llm.create_chat_completion(messages=messages, max_tokens=400,
                                                    temperature=0, stream=True):
@@ -150,7 +151,7 @@ def price(name, usage):
     if name not in REMOTE:
         return 0
     try:
-        rates = [float(os.environ[f"PAPERTRACE_{name.upper()}_{key.upper()}_USD_PER_M"])
+        rates = [float(required(f"{name.upper()}_{key.upper()}_USD_PER_M"))
                  for key in ("input", "output")]
         if all(math.isfinite(x) and 0 <= x < 1e6 for x in rates):
             return (rates[0]*usage["input"] + rates[1]*usage["output"]) / 1e6

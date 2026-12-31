@@ -1,13 +1,12 @@
 """Run with celery -A jobs worker. Retry transient database failures only."""
 
-import os
-
 from celery import Celery, Task
 from sqlalchemy.exc import OperationalError
 
+from veriscope.config import required
 from veriscope.ingestion import catalog
 
-queue = Celery("imports", broker=os.environ["PAPERTRACE_BROKER"])
+queue = Celery("imports", broker=required("BROKER"))
 queue.conf.update(
     worker_prefetch_multiplier=1,
     task_ignore_result=True,

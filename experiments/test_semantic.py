@@ -1,10 +1,11 @@
 from unittest import TestCase
 from unittest.mock import Mock
+
 import numpy as np
 
 from experiments.atom_eval import bm25, cases, corpus
-from veriscope.retrieval.semantic import MiniLM, fuse
 from experiments.semantic_eval import BM25
+from veriscope.retrieval.semantic import MiniLM, fuse
 
 
 class RankingTests(TestCase):

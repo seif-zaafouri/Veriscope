@@ -4,7 +4,6 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
-
 from veriscope.tables.index import Paper, decode
 
 

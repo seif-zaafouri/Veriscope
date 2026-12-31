@@ -4,8 +4,8 @@ from pathlib import Path
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 
-from veriscope.tables.conditions import Ollama
 from veriscope.agents.workflow import Request, build, read_pages
+from veriscope.tables.conditions import Ollama
 
 
 def main():

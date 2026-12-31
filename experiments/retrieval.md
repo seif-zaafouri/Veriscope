@@ -65,8 +65,8 @@ the gain extends down to zero. Keep reranking optional given its latency.
 
 ## Reproduction
 
-Use the environment in the root README with PAPERTRACE_MODELS pointing
-to the absolute models folder, PAPERTRACE_VECTOR_URL unset and
+Use the environment in the root README with VERISCOPE_MODELS pointing
+to the absolute models folder, VERISCOPE_VECTOR_URL unset and
 OPENBLAS_NUM_THREADS=1. Use an empty papers/ directory for the benchmark.
 
     python -m experiments.fetch_assets models --specter --pdfs

@@ -16,7 +16,7 @@ behind a claim. Search and the worked example run without an API key or LLM.
 
 Use Python 3.12 in a virtual environment. These commands install the
 dependencies, download the two public demo papers and start the reader.
-On Windows you can also use [Lancer.cmd](Lancer.cmd).
+On Windows you can also use [Start.cmd](Start.cmd).
 
 ```sh
 python -m pip install -r requirements.txt
@@ -24,10 +24,10 @@ python -m experiments.tables.demo
 python -m uvicorn veriscope.api.app:app --host 127.0.0.1 --no-access-log
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000), select **Comparaison** and
+Open [localhost:8000](http://127.0.0.1:8000), select **Compare** and
 keep the defaults. Inspect the highlighted cells and the caption. The
 overlay is specific to the two demo papers. For your own PDFs, skip the
-download, import files in **Bibliothèque** and search under **Recherche**.
+download, import files in **Library** and search under **Search**.
 
 ## How it works
 

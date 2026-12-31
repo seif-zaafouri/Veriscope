@@ -1,19 +1,19 @@
 """Compare actual chat and research streams. Keep discarded drafts for review."""
 import csv
 import json
-import os
 from pathlib import Path
+from shutil import copyfile
 import sys
 from tempfile import TemporaryDirectory
-from shutil import copyfile
 from time import perf_counter
 
+from experiments.fetch_assets import check
 from veriscope.agents import chat
 from veriscope.agents import inference
 from veriscope.agents import research
-from veriscope.api import workspace
-from veriscope.api.app import Index, pages
-from experiments.fetch_assets import check
+from veriscope import documents
+from veriscope.config import required
+from veriscope.retrieval.library import Index, pages
 
 ROOT = Path(__file__).parent
 
@@ -32,7 +32,7 @@ def prepare(folder):
             manifest[Path(name).name] = digest
     for name in names:
         check(folder/name, manifest[name])
-    workspace.folder = folder
+    documents.folder = folder
     warnings = []
     with TemporaryDirectory() as tmp:
         for name in names:
@@ -78,7 +78,7 @@ def trial(index, q, method):
 
 if __name__ == "__main__":
     index = prepare(Path(sys.argv[1]))
-    inference.load(os.environ["PAPERTRACE_GGUF"])
+    inference.load(required("GGUF"))
     for n, q in enumerate(questions()):
         for method in (("bm25","research") if n%2==0 else ("research","bm25")):
             print(json.dumps(trial(index, q, method), ensure_ascii=False), flush=True)

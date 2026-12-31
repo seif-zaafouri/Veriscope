@@ -1,13 +1,13 @@
 """Download only the two verified QM9 papers into the local library."""
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from experiments.fetch_assets import fetch
+from veriscope.config import setting
 
 
 def main():
-    folder = Path(os.getenv("PAPERTRACE_PAPERS", Path(__file__).resolve().parents[2] / "papers"))
+    folder = Path(setting("PAPERS", Path(__file__).resolve().parents[2] / "papers"))
     folder.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory() as tmp:
         root = Path(tmp)

@@ -4,9 +4,9 @@ from pathlib import Path
 from typing import Literal, TypedDict
 
 import httpx
-import pypdfium2 as pdfium
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+import pypdfium2 as pdfium
 
 from veriscope.retrieval.index import BM25
 from veriscope.tables.conditions import propose
@@ -89,6 +89,8 @@ def compare_experiments(state):
 
 
 def build(pages, digests, saver, provider=None, pause=False):
+    ranker = BM25(pages)
+
     def initialize(state):
         req = Request.model_validate(state["request"])
         return dict(request=req.model_dump(), visited=[], observations=[], spent=0,
@@ -97,7 +99,7 @@ def build(pages, digests, saver, provider=None, pause=False):
     def search_papers(side):
         def search(state):
             q = state["request"][side] + " " + state["query"]
-            return {side+"_hits": BM25(pages).search(q)}
+            return {side+"_hits": ranker.search(q)}
         return search
 
     def retrieve_evidence(state):

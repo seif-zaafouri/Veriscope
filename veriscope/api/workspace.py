@@ -1,11 +1,8 @@
 """Local research routes. Never accept a path or a provider URL from the browser."""
-from functools import lru_cache
 from dataclasses import asdict
-from veriscope.tables.measurements import read_cells, compare as check_cells
+from functools import lru_cache
 from pathlib import Path
-from threading import Lock
 from typing import Literal
-import os
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -13,42 +10,32 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import create_engine
 from sqlalchemy.exc import SQLAlchemyError
 
+from veriscope import documents
+from veriscope.config import setting
 from veriscope.tables.index import Paper, decode
+from veriscope.tables.measurements import read_cells, compare as check_cells
 from veriscope.tables.qm9 import Measurement
 from veriscope.tables.store import save
 
 router = APIRouter()
-folder = Path(os.getenv("PAPERTRACE_PAPERS", Path.cwd() / "papers"))
-pdf_lock = Lock()
 demo = ("2011.14115.pdf", "2102.09844.pdf")
-
-
-def files():
-    return {p.name: p for p in folder.glob("*.pdf") if p.is_file() and not p.is_symlink()}
-
-
-def resolve(name):
-    path = files().get(name)
-    if not path:
-        raise HTTPException(404, "Document not found.")
-    return path
 
 
 @router.get("/library")
 def library():
-    papers = sorted(files())
+    papers = sorted(documents.files())
     return dict(files=papers, comparison=all(name in papers for name in demo),
-                provider="GGUF" if os.getenv("PAPERTRACE_GGUF") else "Ollama")
+                provider="GGUF" if setting("GGUF") else "Ollama")
 
 
 @router.get("/paper")
 def pdf(file: str):
-    return FileResponse(resolve(file), media_type="application/pdf")
+    return FileResponse(documents.resolve(file), media_type="application/pdf")
 
 
 @lru_cache(maxsize=4)
 def table_index(path, revision):
-    with pdf_lock:
+    with documents.pdf_lock:
         return Paper(decode(path))
 
 
@@ -57,7 +44,7 @@ def tables(file: str, q: str = Query("", max_length=500),
            page: int | None = Query(None, ge=1)):
     if page is None and len(q.strip()) < 2:
         raise HTTPException(422, "Enter a page or search query.")
-    path = resolve(file)
+    path = documents.resolve(file)
     try:
         index = table_index(path, path.stat().st_mtime_ns)
         if page is None:
@@ -88,7 +75,7 @@ class Reference(BaseModel):
     id: str = Field(pattern=r"^[0-9a-f]{64}$")
 
     def resolve_cell(self):
-        path = resolve(self.file)
+        path = documents.resolve(self.file)
         try:
             index = table_index(path, path.stat().st_mtime_ns)
         except (ValueError, OSError, RuntimeError) as exc:
@@ -122,7 +109,7 @@ class Comparison(BaseModel):
 @lru_cache(maxsize=1)
 def database():
     default = "sqlite:///" + str(Path.home() / ".papertrace-evidence.sqlite")
-    return create_engine(os.getenv("PAPERTRACE_DATABASE_URL", default), pool_pre_ping=True)
+    return create_engine(setting("DATABASE_URL", default), pool_pre_ping=True)
 
 
 @router.post("/compare")
@@ -131,10 +118,10 @@ def compare(request: Comparison):
     if request.left.casefold() == request.right.casefold():
         raise HTTPException(422, "Choose two different architectures.")
     for name in demo:
-        resolve(name)
+        documents.resolve(name)
     try:
-        with pdf_lock:
-            pages, digests = read_pages(folder)
+        with documents.pdf_lock:
+            pages, digests = read_pages(documents.folder)
     except (ValueError, OSError, RuntimeError) as exc:
         raise HTTPException(422, "Check both QM9 PDF versions.") from exc
     state = build(pages, digests, None).invoke({"request": request.model_dump()},

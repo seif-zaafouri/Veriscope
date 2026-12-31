@@ -1,7 +1,7 @@
 """Bounded, deterministic query planning for the user's local index."""
 from functools import lru_cache
-import json
 from itertools import chain
+import json
 import re
 from typing import TypedDict
 

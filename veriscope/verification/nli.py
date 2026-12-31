@@ -2,12 +2,13 @@
 from functools import lru_cache
 import json
 import logging
-import os
 from pathlib import Path
 import re
 import unicodedata
 
 import numpy as np
+
+from veriscope.config import setting
 from veriscope.retrieval.semantic import MiniLM
 
 LABELS = ("contradiction", "entailment", "neutral")
@@ -64,7 +65,7 @@ def predict(model, pairs):
 
 
 def assess(text, pages):
-    folder = os.getenv("PAPERTRACE_NLI")
+    folder = setting("NLI")
     # Leave quantities to the structured reader. A tensor rank is a text descriptor.
     if (not folder or len(text)>400 or len(text.split())<4 or len(pages)>3 or BIB.search(text)
             or re.search(r"\d", re.sub(r"\brank-\d+\b", "", text))):

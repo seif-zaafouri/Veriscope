@@ -1,9 +1,9 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from veriscope.api.app import Index
 from experiments.atom_eval import cases, corpus
 from experiments.local_review import METHODS, measure, summary
+from veriscope.retrieval.library import Index
 
 
 def call(name, **args):
@@ -123,7 +123,7 @@ class LocalReviewTests(TestCase):
     def test_model_selection_is_shared_by_all_three_paths(self):
         index = Index([("1", 1, corpus[1])])
         with (
-            patch.dict("os.environ", PAPERTRACE_MODEL="qwen2.5:7b"),
+            patch.dict("os.environ", VERISCOPE_MODEL="qwen2.5:7b"),
             patch("veriscope.agents.chat.generate", return_value=["UNKNOWN"]) as generate,
             patch("veriscope.agents.reviewer.httpx.post") as post,
         ):

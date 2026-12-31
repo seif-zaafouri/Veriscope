@@ -47,14 +47,14 @@ Install the project requirements, then run from the repository root.
 
     python -m experiments.fetch_assets ../assets --tables
     python -m experiments.nli.fetch ../models/nli
-    PAPERTRACE_NLI=../models/nli python -m experiments.nli.replay ../assets/atoms > replay.json
+    VERISCOPE_NLI=../models/nli python -m experiments.nli.replay ../assets/atoms > replay.json
 
 The fetcher checks the hashes of the tokenizer, config and AVX2 ONNX
 weights from cross-encoder/nli-deberta-v3-small. To generate new drafts
 install llama-cpp-python==0.3.16 and use the official Qwen/Qwen2.5-1.5B-Instruct-GGUF
 file qwen2.5-1.5b-instruct-q4_k_m.gguf. The runner checks its SHA-256.
 
-    PAPERTRACE_GGUF=/path/to/model.gguf python -m experiments.nli.generate ../assets/atoms > fresh.jsonl
+    VERISCOPE_GGUF=/path/to/model.gguf python -m experiments.nli.generate ../assets/atoms > fresh.jsonl
 
 The replay uses committed drafts for paired comparisons. Review the new
 outputs before replacing larger.jsonl. The server loads weights on first

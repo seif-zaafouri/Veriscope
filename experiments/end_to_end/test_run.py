@@ -4,10 +4,11 @@ from pathlib import Path
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from veriscope.verification import claims
-from veriscope.api import workspace
 from .run import ROOT, collect
 from .score import saved
+
+from veriscope import documents
+from veriscope.verification import claims
 
 
 class BenchmarkTests(TestCase):
@@ -32,11 +33,11 @@ class BenchmarkTests(TestCase):
         self.assertEqual([m["cited_support"] for m in methods], [0,2,0])
         self.assertEqual([m["unsupported_drafts"] for m in methods], [6,2,2])
 
-    @skipUnless(os.getenv("PAPERTRACE_TABLE_PDFS"), "set PAPERTRACE_TABLE_PDFS")
-    @patch.dict(os.environ, PAPERTRACE_NLI="")
+    @skipUnless(os.getenv("VERISCOPE_TABLE_PDFS"), "set VERISCOPE_TABLE_PDFS")
+    @patch.dict(os.environ, VERISCOPE_NLI="")
     def test_replay(self):
         rows = (ROOT/"run.jsonl").read_text(encoding="utf-8").splitlines()
-        with patch.object(workspace, "folder", Path(os.environ["PAPERTRACE_TABLE_PDFS"])):
+        with patch.object(documents, "folder", Path(os.environ["VERISCOPE_TABLE_PDFS"])):
             for row in map(json.loads, rows):
                 if row["outcome"]!="done":
                     continue

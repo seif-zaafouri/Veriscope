@@ -52,9 +52,9 @@ the five PDF hashes, indexes full papers, uses up to three excerpts
 ChatML prompt and greedy decoding. Timing excludes indexing and loading.
 
     python -m experiments.fetch_assets ../assets --tables
-    PAPERTRACE_GGUF=/path/to/qwen.gguf python -m experiments.end_to_end.run ../assets/atoms > fresh.jsonl
+    VERISCOPE_GGUF=/path/to/qwen.gguf python -m experiments.end_to_end.run ../assets/atoms > fresh.jsonl
     python -m experiments.end_to_end.score
-    PAPERTRACE_TABLE_PDFS=../assets/atoms python -m unittest experiments.end_to_end.test_run
+    VERISCOPE_TABLE_PDFS=../assets/atoms python -m unittest experiments.end_to_end.test_run
 
 The scorer reads the committed run. Review new drafts and their cited
 pages before replacing the paired run and review files. The sample is

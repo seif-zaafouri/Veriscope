@@ -8,10 +8,10 @@ import re
 from fastapi import HTTPException
 import pypdfium2 as pdfium
 
-from veriscope.api import workspace
-from veriscope.verification import nli
+from veriscope import documents
 from veriscope.tables.index import extract
 from veriscope.tables.measurements import read_cells
+from veriscope.verification import nli
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "data" / "claim_model.json"
 CALIBRATION = json.loads(MODEL_PATH.read_text())
@@ -42,8 +42,8 @@ class Page:
 
 
 def load_page(file, page, table=None):
-    path = workspace.resolve(file)
-    with workspace.pdf_lock, pdfium.PdfDocument(path) as pdf:
+    path = documents.resolve(file)
+    with documents.pdf_lock, pdfium.PdfDocument(path) as pdf:
         if page < 1 or page > len(pdf):
             raise HTTPException(404, "Page not found.")
         obj = pdf[page-1]

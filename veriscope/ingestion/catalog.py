@@ -3,15 +3,15 @@
 from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
-import os
 
 from pypdf import PdfReader
 from sqlalchemy import create_engine, text
 
-from veriscope.verification import claims
-from veriscope.tables.measurements import read_cells
+from veriscope.config import required, setting
 from veriscope.retrieval.index import model
 from veriscope.tables.index import extract
+from veriscope.tables.measurements import read_cells
+from veriscope.verification import claims
 
 SCHEMA = (
     "CREATE EXTENSION IF NOT EXISTS vector",
@@ -30,7 +30,7 @@ SCHEMA = (
 
 @lru_cache(maxsize=1)
 def database():
-    return create_engine(os.environ["PAPERTRACE_DATABASE_URL"], pool_pre_ping=True)
+    return create_engine(required("DATABASE_URL"), pool_pre_ping=True)
 
 
 def initialize():
@@ -80,7 +80,7 @@ def chunks(payload):
 
 
 def encode(texts):
-    root = os.getenv("PAPERTRACE_MODELS")
+    root = setting("MODELS")
     if not root:
         return [None] * len(texts)
     vectors = model(root, "sentence-transformers").embed(texts)
@@ -134,7 +134,7 @@ def search(query, dense=False, k=3):
         where = "embedding IS NOT NULL"
         query = encode([query])[0]
         if query is None:
-            raise ValueError("Dense search requires PAPERTRACE_MODELS")
+            raise ValueError("Dense search requires VERISCOPE_MODELS")
     else:
         terms = "to_tsvector('simple',body)"
         q = "websearch_to_tsquery('simple',:q)"

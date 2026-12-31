@@ -1,8 +1,8 @@
 x-settings: &settings
-  PAPERTRACE_DATABASE_URL: postgresql+psycopg://papertrace@db/papertrace
+  VERISCOPE_DATABASE_URL: postgresql+psycopg://papertrace@db/papertrace
   PGPASSWORD: ${POSTGRES_PASSWORD:?Set a local database password}
-  PAPERTRACE_BROKER: redis://broker:6379/0
-  PAPERTRACE_MODELS: ${IMPORT_MODELS:-}
+  VERISCOPE_BROKER: redis://broker:6379/0
+  VERISCOPE_MODELS: ${IMPORT_MODELS:-}
 
 services:
   db:
@@ -38,8 +38,8 @@ services:
   web:
     environment:
       <<: *settings
-      PAPERTRACE_REVIEW_URL: http://host.docker.internal:11434/api/chat
-      PAPERTRACE_MODEL: ${PAPERTRACE_MODEL:-qwen2.5:3b}
+      VERISCOPE_REVIEW_URL: http://host.docker.internal:11434/api/chat
+      VERISCOPE_MODEL: ${VERISCOPE_MODEL:-${PAPERTRACE_MODEL:-qwen2.5:3b}}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

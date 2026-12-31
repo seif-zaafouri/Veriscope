@@ -3,10 +3,10 @@ import argparse
 from collections import Counter
 from dataclasses import dataclass, replace
 import json
-from veriscope.retrieval.index import BM25
 from pathlib import Path
 
-from veriscope.api.app import Index
+from veriscope.retrieval.index import BM25
+from veriscope.retrieval.library import Index
 
 ROOT = Path(__file__).with_name("atom")
 
