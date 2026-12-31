@@ -3,7 +3,7 @@
 We tested the BM25 implementation on 2,067 paragraphs from 48 articles
 in [SQuAD v1.1 dev](https://rajpurkar.github.io/SQuAD-explorer/).
 These articles were separate from the atomistic PDFs used to build
-PaperTrace. The corpus is public and could have appeared in model training.
+Veriscope. The corpus is public and could have appeared in model training.
 This test bypasses PDF parsing and uses the fixed index of all paragraphs.
 
 ## Split conformal sets

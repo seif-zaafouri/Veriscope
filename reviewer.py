@@ -152,14 +152,34 @@ class Review:
         return result
 
 
-def run(question, review):
+def recovery_message(reason, checks):
+    mistake = (
+        "No tool was called"
+        if reason == "no_tool_call"
+        else "Multiple calls were discarded"
+    )
+    return dict(
+        role="user",
+        content=(
+            f"{mistake}. Return exactly one tool call. Verified check IDs: {list(checks)}. "
+            "If these checks answer the question, call export_report with their IDs. "
+            "Otherwise search for missing evidence or verify a claim. "
+            "If evidence is insufficient, call export_report with checks=[]."
+        ),
+    )
+
+
+def run(question, review, *, retry_protocol=False):
     messages = [
         dict(role="system", content=SYSTEM),
         dict(role="user", content=question),
     ]
     steps = []
+    verdicts = []
+    reason = "budget_exhausted"
+    retry_reason = None
     with runs.track() as stats:
-        for _ in range(8):
+        for turn in range(1, 9):
             with observe("ollama", "generation") as fields:
                 response = call_model(messages)
                 for key, field in (
@@ -170,11 +190,25 @@ def run(question, review):
                     stats[field] += fields[field]
             message = response["message"]
             calls = message.get("tool_calls") or []
+            if response.get("done_reason") == "length":
+                reason = "truncated"
+                break
             if len(calls) != 1:
+                failure = "multiple_calls" if calls else "no_tool_call"
+                stats["invalid_calls"] += 1
+                if retry_protocol and retry_reason is None and turn < 8:
+                    # Never execute a partial batch or feed unverified prose back as evidence.
+                    retry_reason = failure
+                    stats["protocol_retries"] += 1
+                    messages.append(recovery_message(failure, review.checks))
+                    continue
+                reason = failure
                 break
             fn = calls[0]["function"]
             name = fn["name"]
             if name not in TOOLS:
+                reason = "unknown_tool"
+                stats["invalid_calls"] += 1
                 break
             messages.append(message)
             steps.append(name)
@@ -191,6 +225,9 @@ def run(question, review):
                     }
                 else:
                     if isinstance(args, Verify):
+                        verdicts.append(
+                            dict(source=args.source, status=result["status"])
+                        )
                         stats["verified" if "check" in result else "rejected"] += 1
                     if isinstance(args, Export):
                         if result:
@@ -200,7 +237,11 @@ def run(question, review):
                                 checks=result,
                                 comparisons=review.comparisons,
                                 steps=steps,
+                                reason="exported",
+                                retry_reason=retry_reason,
+                                verdicts=verdicts,
                             )
+                        reason = "empty_export"
                         break
             messages.append(
                 dict(
@@ -210,4 +251,11 @@ def run(question, review):
                 )
             )
         stats["abstained"] += 1
-        return dict(status="abstained", checks=[], steps=steps)
+        return dict(
+            status="abstained",
+            checks=[],
+            steps=steps,
+            reason=reason,
+            retry_reason=retry_reason,
+            verdicts=verdicts,
+        )

@@ -9,3 +9,5 @@ gold.json
 papers/*.pdf
 *.gguf
 models/
+
+local-review*.jsonl

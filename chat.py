@@ -166,7 +166,7 @@ def event(kind, **data):
 def stream(req, model, hits, feedback=''):
     yield event("sources", hits=hits, model=model)
     if not hits:
-        yield event("abstain", message="Aucun passage trouvé.")
+        yield event("abstain", reason="no_hits", message="Aucun passage trouvé.")
         return
     usage, answer = {}, ""
     try:
@@ -182,7 +182,8 @@ def stream(req, model, hits, feedback=''):
         refs = list(dict.fromkeys(int(n) for n in re.findall(r"\[([1-9]\d{0,2})\]", answer)))
         rest = re.sub(r"\[[1-9]\d{0,2}\]", "", answer).strip()
         if not rest or not refs or "[" in rest or "]" in rest or max(refs) > len(hits) or rest.startswith("UNKNOWN"):
-            yield event("abstain", message="Preuves insuffisantes ou références invalides. Consulte les extraits.")
+            reason = "unknown" if rest.rstrip(".!?") == "UNKNOWN" and not refs else "invalid_citations"
+            yield event("abstain", reason=reason, message="Preuves insuffisantes ou références invalides. Consulte les extraits.")
             return
         citations = [dict(id=i, file=hits[i-1]["file"], page=hits[i-1]["page"]) for i in refs]
         checks = claims.audit(answer, citations)
