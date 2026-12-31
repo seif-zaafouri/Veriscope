@@ -158,14 +158,16 @@ def opposing_claims(hits):
 
 def reconcile(state):
     text = " ".join(h["text"][:850] for h in state["hits"])
+    blocked = bool(state["missing"])
     warning = ""
     if opposing_claims(state["hits"]):
+        blocked = True
         warning = "The sources may disagree. Check both passages."
     elif re.search(r"different (?:train/val/test |data )?(?:splits|partitions)|partitions différentes", text, re.I):
+        blocked = True
         warning = "Different splits detected. Direct comparison blocked."
     elif len(state["tasks"]) > 1 and len({h["file"] for h in state["hits"]}) < 2:
         warning = "Only one document covers the subquestions."
-    blocked = bool(state["missing"]) or warning.startswith(("Partitions", "Formulations"))
     return dict(warning=warning, decision="abstain" if blocked else "ready")
 
 

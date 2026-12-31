@@ -70,6 +70,14 @@ class ResearchTests(TestCase):
                      [("a",1,"Atlas uses different partitions to test rotations.")]]:
             self.assertEqual(research.run(app.Index(docs),"Is Atlas invariant to rotations?")["decision"],"abstain")
 
+    def test_single_document_warning_is_advisory(self):
+        state = dict(hits=[dict(file="a", text="Both topics appear here.")],
+                     tasks=["first", "second"], missing=[])
+        result = research.reconcile(state)
+        self.assertTrue(result["warning"])
+        self.assertEqual(result["decision"], "ready")
+        self.assertEqual(research.reconcile(dict(state, missing=["second"]))["decision"], "abstain")
+
     def test_reference_noise(self):
         hit = dict(text="Smith, 2019. Atlas, 2020. IEEE pp. 54. arXiv:10")
         self.assertEqual(research.check(("Atlas","Atlas",False),hit),"references")
