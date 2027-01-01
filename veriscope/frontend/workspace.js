@@ -1,3 +1,4 @@
+const demo = typeof demoIndex !== 'undefined'
 const el = id => document.getElementById(id)
 const out = el('out')
 let activeChat = null, turns = []
@@ -139,9 +140,15 @@ el('form').onsubmit = async event => {
     ? 'Searching… Embedding papers for the first time can take a few minutes.'
     : 'Working…'
   try {
-    const res = await fetch(url, options), data = await res.json()
+    let data
+    if (demo) {
+      data = searchPages(await demoIndex, params.get('q'))
+    } else {
+      const res = await fetch(url, options)
+      data = await res.json()
+      if (!res.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Check the form fields.')
+    }
     if (id !== sequence) return
-    if (!res.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Check the form fields.')
     el('note').textContent = ''
     if (tab === 'compare') return verdict(data)
     const hits = tab === 'tables' ? data.tables : data
@@ -212,7 +219,7 @@ async function read(file, page = 1, reveal = true, highlight = null) {
   el('filename').title = file
   el('page').textContent = 'p. ' + page
   el('prev').disabled = el('next').disabled = true
-  el('pdf').href = '/paper?' + new URLSearchParams({file}) + '#page=' + page
+  el('pdf').href = demo ? file + '#page=' + page : '/paper?' + new URLSearchParams({file}) + '#page=' + page
   el('cite').disabled = false
   viewer.hidden = true
   el('empty').hidden = false
@@ -220,7 +227,7 @@ async function read(file, page = 1, reveal = true, highlight = null) {
   if (reveal && innerWidth <= 800) document.querySelector('.reader').scrollIntoView()
   showFiles()
   try {
-    const res = await fetch('/page?' + new URLSearchParams({file,page}))
+    const res = await fetch(demo ? file + '-' + page + '.png' : '/page?' + new URLSearchParams({file,page}))
     if (!res.ok) throw Error('Page unavailable. Open the original PDF.')
     const blob = await res.blob()
     if (id !== pageRequest) return
@@ -228,7 +235,7 @@ async function read(file, page = 1, reveal = true, highlight = null) {
     image.src = URL.createObjectURL(blob)
     await image.decode()
     if (id !== pageRequest) return
-    const total = Number(res.headers.get('X-Pages'))
+    const total = demo ? library.counts[file] : Number(res.headers.get('X-Pages'))
     el('page').textContent = page + ' / ' + total
     el('prev').disabled = page <= 1
     el('next').disabled = page >= total
@@ -302,6 +309,7 @@ function showFiles() {
     const row = add(list,'article')
     row.classList.toggle('active', current?.file === file)
     add(row,'button',file).onclick = () => read(file)
+    if (demo) continue
     add(row,'button','Tables →').onclick = () => {
       el('tablepage').value = ''
       el('file').value = file
@@ -313,6 +321,13 @@ function showFiles() {
 }
 el('filter').oninput = showFiles
 async function reloadLibrary() {
+  if (demo) {
+    const {counts, rows} = await demoIndex
+    library = {files: Object.keys(counts).sort(), counts}
+    el('status').textContent = library.files.length + ' sample PDFs · ' + rows.length + ' pages'
+    showFiles()
+    return
+  }
   const [lib,status] = await Promise.all(['/library','/status'].map(url=>fetch(url).then(r=>r.json())))
   library = lib
   const methods = el('mode')
@@ -365,6 +380,7 @@ for (const id of ['cite','prev','next']) el(id).disabled = true
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>select(b.dataset.kind))
 select('library')
 reloadLibrary().then(()=>{
+  if (demo) return setupDemo()
   let last
   try {last = JSON.parse(localStorage.getItem('papertrace:position'))} catch {}
   if (last && library.files.includes(last.file) && Number.isInteger(last.page)) read(last.file,last.page,false)
@@ -373,7 +389,7 @@ reloadLibrary().then(()=>{
 
 
 const provider = el('provider')
-fetch('/providers').then(r => r.json()).then(models => {
+if (!demo) fetch('/providers').then(r => r.json()).then(models => {
   const labels = {gguf:'GGUF local',ollama:'Ollama local',openai:'OpenAI',mistral:'Mistral',anthropic:'Claude'}
   for (const [name,model] of Object.entries(models)) {
     add(provider,'option',name==='gguf' ? labels[name] : labels[name]+' · '+model).value = name
@@ -424,6 +440,10 @@ provider.onchange = correctionOption
 el('multi').onchange = () => {
   correctionOption()
   el('go').textContent = el('multi').checked ? 'Explore' : 'Search'
+  if (demo) {
+    el('hint').textContent = 'Demo · Search two sample PDFs with BM25. Run locally to import papers or ask a model.'
+    return
+  }
   el('hint').textContent = el('multi').checked
     ? 'Explore finds sources without a model. Ask generates an answer when the sources cover every topic.'
     : 'Open a result to read the original page.'
