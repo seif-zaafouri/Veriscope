@@ -3,6 +3,8 @@
 Search across research PDFs and read each result on the original page.
 Save quotes with page numbers, [compare table entries](docs/README.md#compare-tables), and export your notes.
 
+[Try the demo](https://seif-zaafouri.github.io/Veriscope/) with two sample PDFs. Install locally to import your own papers or use Ollama.
+
 ![Search results beside the original PDF page](docs/reader.jpg)
 
 ## Get started
